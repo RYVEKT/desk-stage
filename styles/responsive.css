@@ -1,0 +1,197 @@
+@media (max-width: 1023px) {
+  .ryvekt-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rf-brand {
+    grid-column: span 2;
+  }
+
+  .rf-col {
+    grid-column: span 1;
+  }
+
+  .rf-status {
+    grid-column: span 2;
+  }
+
+  .rf-col a {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .ba-after-layout {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .ba-connectors,
+  .ba-out-arrow {
+    display: none;
+  }
+
+  .ba-flow-arrow {
+    display: block;
+  }
+
+  .ruled-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .cta-box {
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 960px) {
+  .demo-body {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-view {
+    border-right: 0;
+    border-bottom: 1px solid var(--line-hairline);
+  }
+
+  .demo-canvas-wrap {
+    min-height: 0;
+    height: 400px;
+    flex: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .site-nav {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  .demo-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .domain-tab {
+    border-right: 0;
+    border-bottom: 1px solid var(--line-hairline);
+    justify-content: flex-start;
+  }
+
+  .domain-tab:last-child {
+    border-bottom: 0;
+  }
+
+  .arch-diagram {
+    padding: 16px;
+    overflow-x: visible;
+  }
+
+  .arch-svg-desktop {
+    display: none;
+  }
+
+  .arch-flow-mobile {
+    display: flex;
+  }
+}
+
+@media (max-width: 639px) {
+  .section {
+    padding: 64px 0;
+  }
+
+  .section-tight-top {
+    padding: 48px 0 64px;
+  }
+
+  .cta-section {
+    padding: 56px 0 64px;
+  }
+
+  .ryvekt-footer-inner {
+    padding-top: 56px;
+  }
+
+  .rf-meta {
+    margin-top: 48px;
+  }
+
+  .day-canvas {
+    height: 240px;
+  }
+
+  .hero-canvas {
+    height: 300px;
+  }
+
+  .demo-canvas-wrap {
+    height: 300px;
+  }
+
+  .print-bar {
+    gap: 12px;
+    padding: 10px 16px;
+  }
+
+  .print-play {
+    min-width: 116px;
+    padding: 0 10px;
+  }
+
+  .print-layer {
+    font-size: 12px;
+    min-width: 10ch;
+  }
+
+  .ba-controls,
+  .ba-stage,
+  .demo-controls {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .hero-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand-sep,
+  .brand-sub {
+    display: none;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .now-dot,
+  .specimen-pulse {
+    animation: none;
+  }
+
+  .skip-link,
+  .cta-btn,
+  .cta-btn-secondary,
+  .seg-btn,
+  .domain-tab,
+  .print-play,
+  .site-nav a,
+  .rf-col a,
+  .notif-box {
+    transition: none;
+  }
+}

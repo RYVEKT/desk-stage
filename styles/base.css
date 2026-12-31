@@ -1,0 +1,184 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-ground);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-ground);
+  color: var(--ink-primary);
+  font-feature-settings: "palt" 1;
+}
+
+::selection {
+  background-color: rgba(0, 85, 255, 0.12);
+  color: var(--ink-primary);
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  background-color: var(--ink-primary);
+  color: var(--ink-on-accent);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 16px;
+  border-radius: var(--radius-btn);
+  transform: translateY(-140%);
+  transition: transform 0.15s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--accent-action);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Japanese line breaking: scope auto-phrase to headings and prose only */
+p, li, h1, h2, h3 {
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+p, li {
+  text-wrap: pretty;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+.nw {
+  display: inline-block;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-action);
+  outline-offset: 2px;
+  border-radius: var(--radius-btn);
+}
+
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 clamp(20px, 3vw, 40px);
+}
+
+.hidden,
+[hidden] {
+  display: none !important;
+}
+
+.ext-arrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  margin-left: 3px;
+  opacity: 0.72;
+}
+
+/* ryvekt-web Typography Roles */
+.micro-label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12.5px;
+  line-height: 20px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
+}
+
+.accent-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background-color: var(--accent-action);
+  flex-shrink: 0;
+}
+
+.jp-body {
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+}
+
+.specimen-grid {
+  background-image: radial-gradient(rgba(113, 113, 122, 0.22) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@keyframes specimen-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.specimen-pulse {
+  animation: specimen-pulse 2.4s ease-in-out infinite;
+}
+
+/* Pixel sprite canvas */
+.pixel-canvas {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+  flex-shrink: 0;
+}
+

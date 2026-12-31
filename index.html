@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DESK STAGE — 推しの世界を、自分の部屋に。 | RYVEKT</title>
+  <meta name="description" content="クリエイターの許諾を受けた小物の3Dデータに、名前や寸法を入れて1点ずつ形にするサービスの構想。ミニ舞台、ミニテレビ、ぬい用ヘッドホンのデモを試せます。">
+  <link rel="icon" href="favicon.svg?v=20261231-1" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DESK STAGE — 推しの世界を、自分の部屋に。">
+  <meta property="og:description" content="クリエイターの許諾を受けた小物の3Dデータに、名前や寸法を入れて1点ずつ形にするサービスの構想。ミニ舞台、ミニテレビ、ぬい用ヘッドホンのデモを試せます。">
+  <meta property="og:url" content="https://ryvekt.github.io/desk-stage/">
+  <meta property="og:image" content="https://ryvekt.github.io/desk-stage/og-image.png?v=20261231-1">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/tokens.css?v=20261231-1">
+  <link rel="stylesheet" href="styles/base.css?v=20261231-1">
+  <link rel="stylesheet" href="styles/layout.css?v=20261231-1">
+  <link rel="stylesheet" href="styles/components.css?v=20261231-1">
+  <link rel="stylesheet" href="styles/sections.css?v=20261231-1">
+  <link rel="stylesheet" href="styles/responsive.css?v=20261231-1">
+</head>
+<body id="top">
+  <a href="#main" class="skip-link">本文へ移動</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="DESK STAGE トップ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <rect width="24" height="24" rx="6" fill="#0055FF"/>
+            <path d="M5 5h14v3H5zM5 9.5h2.5V15H5zM16.5 9.5H19V15h-2.5zM4 16.5h16V19H4z" fill="#FFFFFF"/>
+            <path d="M12 9.6l.9 1.8 2 .3-1.45 1.4.35 2L12 14.15l-1.8.95.35-2L9.1 11.7l2-.3z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="brand-name">DESK STAGE</span>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-sub">RYVEKT</span>
+      </a>
+
+      <nav class="site-nav" aria-label="ページ内ナビゲーション">
+        <a href="#why" data-nav-target="why">Overview</a>
+        <a href="#demo" data-nav-target="demo">Demo</a>
+        <a href="#architecture" data-nav-target="architecture">Architecture</a>
+        <a href="https://ryvekt-web.pages.dev/" class="nav-external" target="_blank" rel="noopener noreferrer">RYVEKT<span class="ext-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a>
+      </nav>
+
+      <button
+        type="button"
+        id="btn-mobile-menu"
+        class="mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-menu-panel"
+        aria-label="メニューを開閉"
+      >
+        <span id="menu-line-1"></span>
+        <span id="menu-line-2"></span>
+      </button>
+    </div>
+
+    <nav id="mobile-menu-panel" class="mobile-menu-panel" aria-label="モバイルナビゲーション" hidden>
+      <a href="#why"><span>Overview</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2192;</span></a>
+      <a href="#demo"><span>Demo</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2192;</span></a>
+      <a href="#architecture"><span>Architecture</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2192;</span></a>
+      <a href="https://ryvekt-web.pages.dev/" target="_blank" rel="noopener noreferrer"><span>RYVEKT Web</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a>
+    </nav>
+  </header>
+
+
+  <main id="main" tabindex="-1">
+    <!-- 00 / HERO -->
+    <section class="section section-tight-top">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="accent-dot" aria-hidden="true"></span>
+            <span class="micro-label">DESK STAGE — BY RYVEKT</span>
+          </div>
+          <h1 class="hero-title"><span class="nw">推しの世界を、</span><span class="nw">自分の部屋に。</span></h1>
+          <p class="hero-body jp-body">クリエイターの許諾を受けた小物の3Dデータに、名前や寸法を入れて、1点ずつ形にするサービスを構想しています。家の3Dプリンターで印刷するか、できあがった品を受け取ります。</p>
+          <div class="hero-cta-row">
+            <a href="#demo" class="cta-btn">
+              <span>デモで1つ仕上げる</span>
+              <span class="mono" aria-hidden="true">&#x2193;&#xFE0E;</span>
+            </a>
+            <a href="#architecture" class="cta-btn-secondary">
+              <span>仕組みを見る</span>
+              <span class="mono" aria-hidden="true">&#x2193;&#xFE0E;</span>
+            </a>
+          </div>
+          <p class="hero-note">いまは構想段階です。販売や受注はまだ行っていません。</p>
+        </div>
+
+        <div class="specimen-card">
+          <div class="specimen-bar">
+            <div class="specimen-bar-left">
+              <span class="now-dot" aria-hidden="true"></span>
+              <span class="micro-label">PRINT SPECIMEN</span>
+            </div>
+            <span class="mono hero-layer" id="hero-layer" aria-hidden="true">LAYER 000</span>
+          </div>
+          <div class="specimen-grid">
+            <canvas id="hero-canvas" class="viewer-canvas hero-canvas" tabindex="0" role="img" aria-label="ミニ舞台が下から1層ずつ印刷され、できあがるとアクリルスタンドが立つ立体の見本。左右の矢印キーで回せます"></canvas>
+            <p id="hero-fallback" class="viewer-fallback" hidden>お使いの環境では立体の見本を表示できません。</p>
+          </div>
+          <div class="hero-specimen-foot">
+            <span>MINI STAGE · 150 mm</span>
+            <span>CONCEPT IMAGE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 / OVERVIEW -->
+    <section class="section section-alt" id="why">
+      <div class="container">
+        <div class="section-label">
+          <span class="accent-dot" aria-hidden="true"></span>
+          <span>01 / OVERVIEW</span>
+        </div>
+        <h2 class="section-title"><span class="nw">量産品には、自分の名前も、</span><span class="nw">うちの子の寸法も入らない。</span></h2>
+        <p class="section-lead jp-body">アクスタやチェキ、ぬいは手元に増えていきます。けれど、飾る場所や着せる小物は、決まった大きさと形から選ぶことがほとんどです。<span class="nw">DESK STAGE</span>は、手持ちの公式グッズはそのまま主役にして、そのまわりの小物をその人の一点に仕上げます。</p>
+
+        <div class="ba-panel">
+          <div class="ba-controls">
+            <span class="ba-caption">手持ちのグッズと数値から、その人だけの1点を組み立てる</span>
+            <span class="micro-label" style="color: var(--ink-muted);">ONE-OFF FITTING</span>
+          </div>
+
+          <div class="ba-stage specimen-grid">
+            <div class="ba-after-layout">
+              <div class="ba-inputs">
+                <div class="ba-input-row"><span>許諾済みの3Dデータ</span><span>監修つき</span></div>
+                <div class="ba-input-row"><span>アクスタ・チェキ</span><span>高さと種類</span></div>
+                <div class="ba-input-row"><span>ぬい</span><span>頭の幅</span></div>
+                <div class="ba-input-row"><span>名前・記念日</span><span>入れる文字</span></div>
+                <div class="ba-input-row"><span>飾る場所</span><span>幅と色</span></div>
+              </div>
+
+              <svg class="ba-connectors" width="44" height="246" viewBox="0 0 44 246" fill="none" aria-hidden="true">
+                <path d="M0 21.5 H22 V123 H44" stroke="#A1A1AA" stroke-width="1"/>
+                <path d="M0 72 H22 V123" stroke="#A1A1AA" stroke-width="1"/>
+                <path d="M0 123 H44" stroke="#09090B" stroke-width="1.2"/>
+                <path d="M0 173.5 H22 V123" stroke="#A1A1AA" stroke-width="1"/>
+                <path d="M0 224.5 H22 V123" stroke="#A1A1AA" stroke-width="1"/>
+              </svg>
+
+              <svg class="ba-flow-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <line x1="12" y1="2" x2="12" y2="20" stroke="#09090B" stroke-width="1.2"/>
+                <polyline points="7,15 12,20 17,15" stroke="#09090B" stroke-width="1.2" fill="none"/>
+              </svg>
+
+              <div class="ba-core-box">
+                <div class="ba-core-title">DESK STAGE（1点ごとの仕上げ）</div>
+                <ul class="ba-core-list">
+                  <li>数値に合わせて、形と差し込み口を作り直す</li>
+                  <li>文字の大きさと、印刷機に収まるかを確かめる</li>
+                  <li>印刷できない寸法は、直し方を示して止める</li>
+                </ul>
+              </div>
+
+              <svg class="ba-out-arrow" width="36" height="24" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+                <line x1="0" y1="12" x2="32" y2="12" stroke="#0055FF" stroke-width="1.5"/>
+                <polyline points="27,7 32,12 27,17" stroke="#0055FF" stroke-width="1.5" fill="none"/>
+              </svg>
+
+              <svg class="ba-flow-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <line x1="12" y1="2" x2="12" y2="20" stroke="#0055FF" stroke-width="1.5"/>
+                <polyline points="7,15 12,20 17,15" stroke="#0055FF" stroke-width="1.5" fill="none"/>
+              </svg>
+
+              <div class="ba-output-card">
+                <div class="notif-kicker">家で印刷、または届く</div>
+                <div class="notif-title">名前入りのミニ舞台 幅150 mm</div>
+                <div class="notif-reason"><span class="nw">高さ90 mmのアクスタに</span><span class="nw">合わせた差し込み口</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / INTERACTIVE DEMO -->
+    <section class="section" id="demo">
+      <div class="container">
+        <div class="section-label">
+          <span class="accent-dot" aria-hidden="true"></span>
+          <span>02 / INTERACTIVE DEMO</span>
+        </div>
+        <h2 class="section-title"><span class="nw">数値と文字を入れると、</span><span class="nw">形が変わる。</span></h2>
+        <p class="section-lead jp-body">最初に試作したい3点です。寸法や文字を変えると、立体と印刷の判定がその場で変わります。立体は横になぞると回せます。</p>
+
+        <div class="demo-shell">
+          <div class="demo-tabs" role="tablist" aria-label="小物の選択">
+            <button type="button" id="tab-stage" class="domain-tab active" data-product="stage" role="tab" aria-selected="true" aria-controls="demo-panel" tabindex="0">拡張式のミニ舞台</button>
+            <button type="button" id="tab-tv" class="domain-tab" data-product="tv" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1">チェキを差すミニテレビ</button>
+            <button type="button" id="tab-phones" class="domain-tab" data-product="phones" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1">ぬい用ヘッドホン</button>
+          </div>
+
+          <div class="demo-body" id="demo-panel" role="tabpanel" aria-labelledby="tab-stage">
+            <div class="demo-view specimen-grid">
+              <div class="demo-canvas-wrap"><canvas id="demo-canvas" class="viewer-canvas demo-canvas" tabindex="0" role="img" aria-label="小物の立体プレビュー"></canvas></div>
+              <p id="demo-fallback" class="viewer-fallback" hidden>お使いの環境では立体を表示できません。寸法と判定は、このまま確かめられます。</p>
+              <div class="print-bar">
+                <button type="button" id="print-play" class="print-play" aria-pressed="false">
+                  <svg class="play-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>
+                  <span class="play-label">印刷を見る</span>
+                </button>
+                <input type="range" id="print-range" min="0" max="100" value="100" aria-label="印刷の進み具合">
+                <span class="mono print-layer" id="print-layer"></span>
+              </div>
+            </div>
+
+            <div class="demo-controls">
+              <p class="product-note" id="product-note"></p>
+              <div class="field">
+                <div class="field-head"><label for="text-input" id="text-label">入れる文字</label></div>
+                <input type="text" id="text-input" class="text-input" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="fields" id="fields"></div>
+              <div class="field">
+                <div class="field-head"><span id="color-label">色の組み合わせ</span><span class="field-value" id="color-name"></span></div>
+                <div class="swatches" id="colors" role="group" aria-labelledby="color-label"></div>
+              </div>
+              <label class="goods-check"><input type="checkbox" id="goods-toggle" checked><span id="goods-label">グッズを合わせる</span></label>
+
+              <div class="demo-result">
+                <div class="notif-box" id="verdict" role="status">
+                  <div class="notif-kicker" id="verdict-kicker"></div>
+                  <div class="notif-title" id="verdict-title"></div>
+                  <div class="notif-reason" id="verdict-reason"></div>
+                </div>
+                <dl class="spec-list">
+                  <div><dt>仕上がり</dt><dd id="out-size"></dd></div>
+                  <div><dt>積み重ね</dt><dd id="out-layers"></dd></div>
+                  <div><dt>文字</dt><dd id="out-text"></dd></div>
+                  <div><dt>はめ合わせ</dt><dd id="out-gap"></dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="demo-footnote">※形と判定の基準は、動きを伝えるための仮の設定です。印刷の向きや層の見え方も簡略にしています。実際の値は試作で確かめて決めます。入れた文字はこの画面の中だけで使い、送信しません。</p>
+      </div>
+    </section>
+
+    <!-- 03 / ARCHITECTURE -->
+    <section class="section section-alt" id="architecture">
+      <div class="container">
+        <div class="section-label">
+          <span class="accent-dot" aria-hidden="true"></span>
+          <span>03 / ARCHITECTURE</span>
+        </div>
+        <h2 class="section-title"><span class="nw">裏側の仕組み：</span><span class="nw">License → Fit → Print</span></h2>
+        <p class="section-lead jp-body">許諾、仕上げ、印刷を1本の流れにします。クリエイターの作業は監修だけ、ファンの作業は数値と文字を入れるだけにする計画です。</p>
+
+        <div class="arch-diagram">
+          <svg class="arch-svg-desktop" viewBox="0 0 920 170" fill="none" role="img" aria-label="LicenseからFitを経てPrintに進む流れの図。印刷できない寸法は、直し方を示して止める">
+            <rect x="1" y="24" width="224" height="80" rx="6" fill="#FFFFFF" stroke="#09090B"/>
+            <text x="16" y="50" fill="#71717A" font-family="JetBrains Mono, monospace" font-size="12.5">01</text>
+            <text x="40" y="50" fill="#09090B" font-family="Inter, sans-serif" font-size="17" font-weight="600">License</text>
+            <text x="16" y="80" fill="#52525B" font-family="Noto Sans JP, sans-serif" font-size="13.5">クリエイターが許諾・監修</text>
+            <line x1="225" y1="64" x2="294" y2="64" stroke="#09090B" stroke-width="1.2"/>
+            <polyline points="288,59 294,64 288,69" stroke="#09090B" stroke-width="1.2"/>
+            <rect x="295" y="24" width="276" height="80" rx="6" fill="#FFFFFF" stroke="#09090B"/>
+            <text x="310" y="50" fill="#71717A" font-family="JetBrains Mono, monospace" font-size="12.5">02</text>
+            <text x="334" y="50" fill="#09090B" font-family="Inter, sans-serif" font-size="17" font-weight="600">Fit</text>
+            <text x="310" y="80" fill="#52525B" font-family="Noto Sans JP, sans-serif" font-size="13.5">名前と寸法を入れて、形を仕上げる</text>
+            <path d="M500 104 V140 H366 V108" stroke="#71717A" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <polyline points="361,114 366,108 371,114" stroke="#71717A" stroke-width="1.2"/>
+            <text x="433" y="162" text-anchor="middle" fill="#52525B" font-family="Noto Sans JP, sans-serif" font-size="13">数値を変えるたびに確かめ直す</text>
+            <line x1="571" y1="50" x2="640" y2="50" stroke="#0055FF" stroke-width="1.5"/>
+            <polyline points="634,45 640,50 634,55" stroke="#0055FF" stroke-width="1.5"/>
+            <rect x="641" y="14" width="278" height="66" rx="6" fill="#EFF6FF" stroke="#0055FF" stroke-width="1.2"/>
+            <text x="656" y="40" fill="#0055FF" font-family="JetBrains Mono, monospace" font-size="12.5">03</text>
+            <text x="680" y="40" fill="#09090B" font-family="Inter, sans-serif" font-size="17" font-weight="600">Print</text>
+            <text x="656" y="64" fill="#09090B" font-family="Noto Sans JP, sans-serif" font-size="13.5">家で印刷、または作って届ける</text>
+            <path d="M571 84 H606 V120 H640" stroke="#C2410C" stroke-width="1.2"/>
+            <polyline points="634,115 640,120 634,125" stroke="#C2410C" stroke-width="1.2"/>
+            <rect x="641" y="96" width="278" height="48" rx="6" fill="#FFF7ED" stroke="#C2410C"/>
+            <text x="656" y="125" fill="#C2410C" font-family="Noto Sans JP, sans-serif" font-size="13.5" font-weight="500">印刷できない寸法：直し方を示す</text>
+          </svg>
+
+          <div class="arch-flow-mobile" aria-label="LicenseからFitを経てPrintに進む縦の流れ図" role="group">
+            <div class="arch-node">
+              <div class="arch-node-head"><span class="arch-node-num mono">01</span><span class="arch-node-title">License</span></div>
+              <p class="arch-node-desc">クリエイターが許諾・監修</p>
+            </div>
+            <svg class="arch-mobile-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <line x1="12" y1="2" x2="12" y2="20" stroke="#09090B" stroke-width="1.2"/>
+              <polyline points="7,15 12,20 17,15" stroke="#09090B" stroke-width="1.2" fill="none"/>
+            </svg>
+            <div class="arch-node">
+              <div class="arch-node-head"><span class="arch-node-num mono">02</span><span class="arch-node-title">Fit</span></div>
+              <p class="arch-node-desc">名前と寸法を入れて、形を仕上げる</p>
+              <div class="arch-loop-note">↻ 数値を変えるたびに確かめ直す</div>
+            </div>
+            <svg class="arch-mobile-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <line x1="12" y1="2" x2="12" y2="20" stroke="#0055FF" stroke-width="1.5"/>
+              <polyline points="7,15 12,20 17,15" stroke="#0055FF" stroke-width="1.5" fill="none"/>
+            </svg>
+            <div class="arch-node is-action">
+              <div class="arch-node-head"><span class="arch-node-num mono">03</span><span class="arch-node-title">Print</span></div>
+              <p class="arch-node-desc">家で印刷、または作って届ける</p>
+            </div>
+            <div class="arch-node is-warn">
+              <p class="arch-node-desc">印刷できない寸法：直し方を示す</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ruled-list">
+          <div class="ruled-row">
+            <div class="ruled-label"><span class="step-num mono">01</span><div>License<span class="ruled-sub">許諾と監修から始める</span></div></div>
+            <p class="ruled-desc">扱うのは、クリエイターが認めた形だけです。無許諾のキャラクターや作品は扱いません。顔の再現は手持ちの公式グッズに任せ、単色から2色で映える小物に絞ります。</p>
+          </div>
+          <div class="ruled-row">
+            <div class="ruled-label"><span class="step-num mono">02</span><div>Fit<span class="ruled-sub">その人の寸法に合わせる</span></div></div>
+            <p class="ruled-desc">数値を入れると形が決まる設計を使い、文字の大きさや差し込みのすき間を確かめてから印刷に進みます。AIは、まず寸法合わせの手伝いに使う考えです。</p>
+          </div>
+          <div class="ruled-row">
+            <div class="ruled-label"><span class="step-num mono">03</span><div>Print<span class="ruled-sub">家でも、届けてもらっても</span></div></div>
+            <p class="ruled-desc">3Dプリンターがある人は家で印刷し、ない人には作って届けます。はじめは完成品から試し、家での印刷は、データを印刷機へ直接送る方式を計画しています。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 / CONTACT -->
+    <section class="section cta-section" aria-labelledby="cta-heading">
+      <div class="container">
+        <div class="section-label">
+          <span class="accent-dot" aria-hidden="true"></span>
+          <span>04 / CONTACT</span>
+        </div>
+        <div class="cta-box">
+          <div class="cta-box-copy">
+            <h2 class="cta-box-title" id="cta-heading">試作の前に、話を聞かせてください</h2>
+            <p class="cta-box-desc">グッズを作るクリエイターの方、アクスタやぬいを飾っている方のご意見をお待ちしています。どんな小物がほしいか、何に困っているかを教えてください。</p>
+          </div>
+          <div class="cta-actions">
+            <a href="https://ryvekt-web.pages.dev/#contact" class="cta-btn" target="_blank" rel="noopener noreferrer">お問い合わせ<span class="ext-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a>
+            <a href="https://ryvekt-web.pages.dev/" class="cta-btn-secondary" target="_blank" rel="noopener noreferrer">RYVEKTについて<span class="ext-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 背景色 #0a1230 は js/desk-scene.js の NIGHT と同色（壁へ継ぎ目なくつなぐ） -->
+  <footer class="ryvekt-footer">
+    <div class="ryvekt-footer-inner">
+      <div class="ryvekt-footer-grid">
+        <div class="rf-brand">
+          <p class="rf-wordmark">DESK STAGE</p>
+          <p class="rf-tagline">推しの世界を、自分の部屋に。</p>
+          <p class="rf-sub micro-label">BY RYVEKT — TOKYO × SYDNEY</p>
+        </div>
+
+        <nav aria-label="フッターナビゲーション" class="rf-col">
+          <ul>
+            <li><a href="#why">Overview</a></li>
+            <li><a href="#demo">Demo</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="https://ryvekt-web.pages.dev/#contact" target="_blank" rel="noopener noreferrer">Contact <span class="rf-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a></li>
+          </ul>
+        </nav>
+
+        <ul class="rf-col">
+          <li><a href="https://ryvekt.github.io/life-os/" target="_blank" rel="noopener noreferrer">LIFE OS <span class="rf-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a></li>
+          <li><a href="https://restpilot-v2-3x3.pages.dev/" target="_blank" rel="noopener noreferrer">RestPilot <span class="rf-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a></li>
+          <li><a href="https://floor-os-demo.pages.dev/" target="_blank" rel="noopener noreferrer">Floor OS <span class="rf-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a></li>
+          <li><a href="https://ryvekt-web.pages.dev/" target="_blank" rel="noopener noreferrer">RYVEKT Web <span class="rf-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a></li>
+        </ul>
+
+        <div class="rf-status">
+          <p class="rf-status-label micro-label"><span class="rf-status-dot" aria-hidden="true"></span>Status</p>
+          <p class="rf-status-val">CONCEPT</p>
+        </div>
+      </div>
+
+      <div class="rf-meta">
+        <p>© 2026 RYVEKT — DESK STAGE（仮称）</p>
+        <p class="rf-day" aria-hidden="true"><span id="day-clock" class="rf-clock">15:00</span> <span id="day-label" class="rf-day-label">ミニ舞台を印刷</span></p>
+      </div>
+    </div>
+
+    <canvas id="desk-scene" role="img" aria-label="机の上の1日のピクセルアニメーション。3Dプリンターがミニ舞台を印刷し、手がアクリルスタンドを立て、ぬいがヘッドホンを着け、夜になると机の上で小さな公演が始まる" class="day-canvas"></canvas>
+  </footer>
+
+  <script type="module" src="js/main.js?v=20261231-1"></script>
+</body>
+</html>

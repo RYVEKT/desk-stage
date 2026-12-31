@@ -1,0 +1,162 @@
+/* CTA Buttons (ryvekt-web Swiss 3px radius) */
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  background-color: var(--ink-primary);
+  color: var(--ink-on-accent);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 0 24px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--ink-primary);
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.cta-btn:hover {
+  background-color: var(--accent-action);
+  border-color: var(--accent-action);
+  color: var(--ink-on-accent);
+}
+
+.cta-btn:active {
+  transform: scale(0.99);
+}
+
+.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  background-color: var(--bg-white);
+  color: var(--ink-primary);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 0 22px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--line-control);
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.cta-btn-secondary:hover {
+  background-color: var(--bg-surface);
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+
+.cta-btn-secondary:active {
+  transform: scale(0.99);
+}
+
+/* Segmented Control (Swiss 3px radius) */
+.segmented {
+  display: inline-flex;
+  background-color: var(--bg-hover);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-btn);
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: 2px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.seg-btn:hover:not(.active):not(:disabled) {
+  color: var(--ink-primary);
+}
+
+.seg-btn.active {
+  background-color: var(--ink-primary);
+  color: var(--ink-on-accent);
+}
+
+.specimen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line-hairline);
+  background-color: var(--bg-surface);
+}
+
+.specimen-bar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.now-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent-action);
+  flex-shrink: 0;
+  animation: calm-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes calm-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Notification / Action Card */
+.notif-box {
+  border: 1px solid var(--accent-action-border);
+  border-left: 3px solid var(--accent-action);
+  background-color: var(--accent-action-soft);
+  border-radius: var(--radius-sm);
+  padding: 13px 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.notif-box.warn {
+  border-color: var(--accent-warn-border);
+  border-left-color: var(--accent-warn);
+  background-color: var(--accent-warn-soft);
+}
+
+.notif-kicker {
+  font-size: 12.5px;
+  color: var(--accent-action);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  margin-bottom: 3px;
+}
+
+.notif-box.warn .notif-kicker {
+  color: var(--accent-warn);
+}
+
+.notif-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink-primary);
+  margin-bottom: 4px;
+}
+
+.notif-reason {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
