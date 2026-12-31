@@ -195,17 +195,27 @@
   max-width: 38em;
 }
 
-/* RYVEKT-style Navy Footer + 「机の上の1日」 Pixel Canvas */
+/* RYVEKT-style Navy Footer + 「机の上の1日」 3D scene (three.js) */
 .ryvekt-footer {
+  position: relative;
+  isolation: isolate;
   background-color: var(--bg-navy);
   color: #FFFFFF;
   overflow: hidden;
 }
 
 .ryvekt-footer-inner {
+  position: relative;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: 72px clamp(20px, 3vw, 40px) 0;
+  padding: 72px clamp(20px, 3vw, 40px) 24px;
+  pointer-events: none; /* 文字のないところは、後ろの3Dシーンをなぞれるようにする */
+}
+
+.ryvekt-footer-inner a,
+.ryvekt-footer-inner button,
+.ryvekt-footer-inner p {
+  pointer-events: auto;
 }
 
 .ryvekt-footer-grid {
@@ -218,25 +228,17 @@
   grid-column: span 6;
 }
 
-.rf-wordmark {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(36px, 4.5vw, 54px);
-  line-height: 1;
-  letter-spacing: 0.16em;
-  color: #FFFFFF;
-  margin: 0;
-}
-
 .rf-tagline {
-  margin: 22px 0 0;
-  font-size: 16.5px;
-  line-height: 1.85;
-  color: #B4C0E0;
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
 }
 
 .rf-sub {
-  margin: 6px 0 0;
+  margin: 10px 0 0;
   color: #8FA0CC;
 }
 
@@ -301,7 +303,7 @@ ul.rf-col {
 }
 
 .rf-meta {
-  margin-top: 64px;
+  margin-top: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -336,10 +338,91 @@ ul.rf-col {
   font-variant-numeric: tabular-nums;
 }
 
-.day-canvas {
+.footer-poster,
+.footer-canvas,
+.footer-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.footer-poster img {
   display: block;
   width: 100%;
-  height: 360px;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+.footer-canvas {
+  display: block;
+  opacity: 0;
+  touch-action: pan-y;
+  cursor: grab;
+  transition: opacity 0.9s ease;
+}
+
+.footer-canvas:active {
+  cursor: grabbing;
+}
+
+.is-3d .footer-canvas {
+  opacity: 1;
+}
+
+/* 上の文字と下の行を読みやすくする暗がり。--head は文字の区画の高さで、footer.js が入れる */
+.footer-shade {
+  --head: 330px;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--bg-navy) 0, rgba(10, 18, 48, 0.9) calc(var(--head) * 0.45), rgba(10, 18, 48, 0.74) calc(var(--head) - 48px), rgba(10, 18, 48, 0) calc(var(--head) + 110px)),
+    linear-gradient(to top, rgba(10, 18, 48, 0.94) 0, rgba(10, 18, 48, 0.72) 52px, rgba(10, 18, 48, 0) 130px);
+}
+
+.footer-stage {
+  height: clamp(460px, 44vw, 640px);
+}
+
+.footer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  visibility: hidden;
+}
+
+.is-3d .footer-controls {
+  visibility: visible;
+}
+
+.view-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(143, 160, 204, 0.4);
+  border-radius: var(--radius-btn);
+  background-color: rgba(10, 18, 48, 0.6);
+  color: #C6D0EC;
+  font-size: 13px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.view-btn:hover {
+  border-color: #8FB4FF;
+  color: #FFFFFF;
+}
+
+.view-btn.active {
+  background-color: #FFFFFF;
+  border-color: #FFFFFF;
+  color: var(--ink-primary);
+}
+
+.footer-pause {
+  margin-left: 8px;
+  min-width: 68px;
+}
+
+.ryvekt-footer a:focus-visible,
+.ryvekt-footer button:focus-visible {
+  outline-color: #8FB4FF;
 }

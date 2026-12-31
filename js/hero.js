@@ -1,6 +1,6 @@
-import { createViewer } from "./model3d.js?v=20261231-1";
-import { PRODUCTS, COLORS, LAYER, drawText } from "./products.js?v=20261231-1";
-import { enableRotate, still, whileVisible } from "./viewer-ui.js?v=20261231-1";
+import { createViewer } from "./model3d.js?v=20261231-2";
+import { PRODUCTS, COLORS, LAYER, drawText } from "./products.js?v=20261231-2";
+import { enableRotate, still, whileVisible } from "./viewer-ui.js?v=20261231-2";
 
 const PRINT_SEC = 10;
 const HOLD_SEC = 7;
