@@ -121,12 +121,34 @@
     padding-top: 56px;
   }
 
-  .rf-meta {
-    margin-top: 48px;
+  .footer-stage {
+    height: 480px;
   }
 
-  .day-canvas {
-    height: 240px;
+  .rf-meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-controls {
+    order: -1;
+    width: 100%;
+  }
+
+  .view-btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0 8px;
+  }
+
+  .footer-pause {
+    margin-left: 0;
+  }
+
+  .footer-shade {
+    background:
+      linear-gradient(to bottom, var(--bg-navy) 0, rgba(10, 18, 48, 0.9) calc(var(--head) * 0.6), rgba(10, 18, 48, 0.8) calc(var(--head) - 40px), rgba(10, 18, 48, 0) calc(var(--head) + 90px)),
+      linear-gradient(to top, rgba(10, 18, 48, 0.96) 0, rgba(10, 18, 48, 0.8) 120px, rgba(10, 18, 48, 0) 210px);
   }
 
   .hero-canvas {
@@ -191,6 +213,8 @@
   .print-play,
   .site-nav a,
   .rf-col a,
+  .footer-canvas,
+  .view-btn,
   .notif-box {
     transition: none;
   }

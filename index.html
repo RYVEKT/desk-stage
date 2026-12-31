@@ -5,22 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DESK STAGE — 推しの世界を、自分の部屋に。 | RYVEKT</title>
   <meta name="description" content="クリエイターの許諾を受けた小物の3Dデータに、名前や寸法を入れて1点ずつ形にするサービスの構想。ミニ舞台、ミニテレビ、ぬい用ヘッドホンのデモを試せます。">
-  <link rel="icon" href="favicon.svg?v=20261231-1" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg?v=20261231-2" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:title" content="DESK STAGE — 推しの世界を、自分の部屋に。">
   <meta property="og:description" content="クリエイターの許諾を受けた小物の3Dデータに、名前や寸法を入れて1点ずつ形にするサービスの構想。ミニ舞台、ミニテレビ、ぬい用ヘッドホンのデモを試せます。">
   <meta property="og:url" content="https://ryvekt.github.io/desk-stage/">
-  <meta property="og:image" content="https://ryvekt.github.io/desk-stage/og-image.png?v=20261231-1">
+  <meta property="og:image" content="https://ryvekt.github.io/desk-stage/og-image.png?v=20261231-2">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=20261231-1">
-  <link rel="stylesheet" href="styles/base.css?v=20261231-1">
-  <link rel="stylesheet" href="styles/layout.css?v=20261231-1">
-  <link rel="stylesheet" href="styles/components.css?v=20261231-1">
-  <link rel="stylesheet" href="styles/sections.css?v=20261231-1">
-  <link rel="stylesheet" href="styles/responsive.css?v=20261231-1">
+  <link rel="stylesheet" href="styles/tokens.css?v=20261231-2">
+  <link rel="stylesheet" href="styles/base.css?v=20261231-2">
+  <link rel="stylesheet" href="styles/layout.css?v=20261231-2">
+  <link rel="stylesheet" href="styles/components.css?v=20261231-2">
+  <link rel="stylesheet" href="styles/sections.css?v=20261231-2">
+  <link rel="stylesheet" href="styles/responsive.css?v=20261231-2">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body id="top">
   <a href="#main" class="skip-link">本文へ移動</a>
@@ -349,12 +357,19 @@
     </section>
   </main>
 
-  <!-- 背景色 #0a1230 は js/desk-scene.js の NIGHT と同色（壁へ継ぎ目なくつなぐ） -->
-  <footer class="ryvekt-footer">
+  <!-- 背景色 #0a1230 は js/footer3d/index.js の NIGHT と同色（暗い壁へ継ぎ目なくつなぐ） -->
+  <footer class="ryvekt-footer" id="footer">
+    <!-- 3Dシーンの置き場所。読み込むまでと、使えない環境では静止画を見せる -->
+    <picture class="footer-poster" aria-hidden="true">
+      <source media="(max-width: 639px)" srcset="footer-narrow.jpg?v=20261231-2">
+      <img src="footer-wide.jpg?v=20261231-2" alt="" loading="lazy" decoding="async">
+    </picture>
+    <canvas id="footer-canvas" class="footer-canvas" role="img" aria-label="机の上の1日を描いた3Dアニメーション。3Dプリンターがミニ舞台を1層ずつ印刷し、アクリルスタンドが立ち、くまのぬいがヘッドホンを着けると、壁のネオン「DESK STAGE」が灯って机の上で小さな公演が始まる"></canvas>
+    <div class="footer-shade" aria-hidden="true"></div>
     <div class="ryvekt-footer-inner">
       <div class="ryvekt-footer-grid">
         <div class="rf-brand">
-          <p class="rf-wordmark">DESK STAGE</p>
+          <p class="visually-hidden">DESK STAGE</p>
           <p class="rf-tagline">推しの世界を、自分の部屋に。</p>
           <p class="rf-sub micro-label">BY RYVEKT — TOKYO × SYDNEY</p>
         </div>
@@ -381,15 +396,22 @@
         </div>
       </div>
 
+      <div class="footer-stage" id="footer-stage"></div>
+
       <div class="rf-meta">
         <p>© 2026 RYVEKT — DESK STAGE（仮称）</p>
-        <p class="rf-day" aria-hidden="true"><span id="day-clock" class="rf-clock">15:00</span> <span id="day-label" class="rf-day-label">ミニ舞台を印刷</span></p>
+        <div class="footer-controls" role="group" aria-label="3Dアニメーションの操作">
+          <button type="button" class="view-btn active" data-view="auto" aria-pressed="true">自動</button>
+          <button type="button" class="view-btn" data-view="printer" aria-pressed="false">プリンター</button>
+          <button type="button" class="view-btn" data-view="stage" aria-pressed="false">舞台</button>
+          <button type="button" class="view-btn" data-view="plush" aria-pressed="false">ぬい</button>
+          <button type="button" class="view-btn footer-pause" id="footer-pause" aria-pressed="false">止める</button>
+        </div>
+        <p class="rf-day" aria-hidden="true"><span id="day-clock" class="rf-clock">18:00</span> <span id="day-label" class="rf-day-label">ミニ舞台を印刷</span></p>
       </div>
     </div>
-
-    <canvas id="desk-scene" role="img" aria-label="机の上の1日のピクセルアニメーション。3Dプリンターがミニ舞台を印刷し、手がアクリルスタンドを立て、ぬいがヘッドホンを着け、夜になると机の上で小さな公演が始まる" class="day-canvas"></canvas>
   </footer>
 
-  <script type="module" src="js/main.js?v=20261231-1"></script>
+  <script type="module" src="js/main.js?v=20261231-2"></script>
 </body>
 </html>
