@@ -3,7 +3,7 @@ import { createHeroSceneRenderer } from "./hero-scenes.js?v=20270102-25";
 import { PRODUCTS, COLORS, LAYER, drawText } from "./products.js?v=20270102-23";
 import { still, whileVisible } from "./viewer-ui.js?v=20261231-2";
 
-const HOLD_SEC = 5;
+const HOLD_SEC = 7.5;
 
 const ICONS = {
   done: `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.3L4.9 8.6L9.5 3.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -181,7 +181,7 @@ function getTargetCamera(sceneId, mode, progress, holdElapsed) {
   );
   if (holdElapsed > 0) {
     // 左右に揺れ戻らず、一方向へ穏やかに減衰しながら落ち着く
-    const drift = 1 - Math.exp(-holdElapsed * 0.45);
+    const drift = 1 - Math.exp(-holdElapsed * 0.32);
     intro.yaw -= drift * 0.2;
     intro.zoom += drift * 0.04;
   }
@@ -202,11 +202,11 @@ const SCENES = [
     text: "HOME KEYS",
     colorId: "sage",
     steps: [
-      { title: "3Dデータを作成", sec: 2.6, status: "設計中", view: "AI設計モニター", mode: "cad" },
-      { title: "印刷の設定を決定", sec: 2.4, status: "スライス中", view: "AIスライス設定", mode: "slice" },
-      { title: "本体を準備", sec: 2.8, status: "自動整備・予熱", view: "本体カメラ（自動準備）", mode: "prep" },
-      { title: "印刷して見守る", sec: 6.5, status: "印刷中", view: "本体カメラ（見守り中）", mode: "print", print: true },
-      { title: "完了を知らせる", sec: 1.2, status: "完了", view: "本体カメラ", mode: "done" },
+      { title: "3Dデータを作成", sec: 4.2, status: "設計中", view: "AI設計モニター", mode: "cad" },
+      { title: "印刷の設定を決定", sec: 3.8, status: "スライス中", view: "AIスライス設定", mode: "slice" },
+      { title: "本体を準備", sec: 4.4, status: "自動整備・予熱", view: "本体カメラ（自動準備）", mode: "prep" },
+      { title: "印刷して見守る", sec: 7.5, status: "印刷中", view: "本体カメラ（見守り中）", mode: "print", print: true },
+      { title: "完了を知らせる", sec: 2.2, status: "完了", view: "本体カメラ", mode: "done" },
     ],
   },
   {
@@ -218,11 +218,11 @@ const SCENES = [
     text: "DESK DOCK",
     colorId: "terracotta",
     steps: [
-      { title: "状態を確認", sec: 2.4, status: "停止・スキャン中", view: "本体カメラ（異常検知）", mode: "inspect" },
-      { title: "原因を判断", sec: 2.4, status: "原因を分析中", view: "AI原因分析", mode: "diagnose" },
-      { title: "設定を直す", sec: 2.6, status: "温度・高さを再調整", view: "本体カメラ（再調整）", mode: "recal" },
-      { title: "もう一度印刷", sec: 6.5, status: "再印刷中", view: "本体カメラ（見守り中）", mode: "print", print: true },
-      { title: "完了を知らせる", sec: 1.2, status: "完了", view: "本体カメラ", mode: "done" },
+      { title: "状態を確認", sec: 4.2, status: "停止・スキャン中", view: "本体カメラ（異常検知）", mode: "inspect" },
+      { title: "原因を判断", sec: 4.0, status: "原因を分析中", view: "AI原因分析", mode: "diagnose" },
+      { title: "設定を直す", sec: 4.2, status: "温度・高さを再調整", view: "本体カメラ（再調整）", mode: "recal" },
+      { title: "もう一度印刷", sec: 7.5, status: "再印刷中", view: "本体カメラ（見守り中）", mode: "print", print: true },
+      { title: "完了を知らせる", sec: 2.2, status: "完了", view: "本体カメラ", mode: "done" },
     ],
   },
   {
@@ -235,11 +235,11 @@ const SCENES = [
     colorId: "cobalt",
     prevColorId: "terracotta",
     steps: [
-      { title: "ノズルを温める", sec: 2.2, status: "ノズル予熱中", view: "本体カメラ（予熱中）", mode: "heat" },
-      { title: "古い材料を送り出す", sec: 2.4, status: "自動排出中", view: "本体カメラ（自動排出）", mode: "unload" },
-      { title: "あなたの番です", detail: "青い材料をセットして、奥まで差し込んでください", sec: 3.0, status: "青い材料をセット", view: "交換ガイド", mode: "swap_user", you: true },
-      { title: "色が切り替わるまで流す", sec: 2.4, status: "色切り替え中", view: "本体カメラ（パージ中）", mode: "purge" },
-      { title: "印刷して見守る", sec: 6.5, status: "印刷中", view: "本体カメラ（見守り中）", mode: "print", print: true },
+      { title: "ノズルを温める", sec: 3.6, status: "ノズル予熱中", view: "本体カメラ（予熱中）", mode: "heat" },
+      { title: "古い材料を送り出す", sec: 4.0, status: "自動排出中", view: "本体カメラ（自動排出）", mode: "unload" },
+      { title: "あなたの番です", detail: "青い材料をセットして、奥まで差し込んでください", sec: 5.2, status: "青い材料をセット", view: "交換ガイド", mode: "swap_user", you: true },
+      { title: "色が切り替わるまで流す", sec: 4.0, status: "色切り替え中", view: "本体カメラ（パージ中）", mode: "purge" },
+      { title: "印刷して見守る", sec: 7.5, status: "印刷中", view: "本体カメラ（見守り中）", mode: "print", print: true },
     ],
   },
 ];
@@ -414,7 +414,7 @@ export function initHero() {
       cam.offset = [...target.offset];
       camSnap = false;
     } else {
-      const f = 1 - Math.exp(-dt * 5.2);
+      const f = 1 - Math.exp(-dt * 4.5);
       cam.yaw = lerp(cam.yaw, target.yaw, f);
       cam.pitch = lerp(cam.pitch, target.pitch, f);
       cam.zoom = lerp(cam.zoom, target.zoom, f);
