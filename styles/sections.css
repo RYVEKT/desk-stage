@@ -23,12 +23,17 @@
 }
 
 .hero-title {
-  font-size: clamp(36px, 4.5vw, 56px);
+  font-size: clamp(32px, 4vw, 50px);
   font-weight: 700;
-  line-height: 1.16;
-  letter-spacing: -0.035em;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
   color: var(--ink-primary);
   margin: 0 0 22px;
+}
+
+.hero-line {
+  display: block;
+  white-space: nowrap;
 }
 
 .hero-title-accent {
