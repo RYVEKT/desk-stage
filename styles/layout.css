@@ -41,21 +41,20 @@
 .section-title { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: -0.02em; }
 .is-3d-title {
   position: relative;
-  color: transparent !important;
   user-select: none;
   -webkit-user-select: none;
 }
-.is-3d-title em { color: transparent !important; }
+.is-3d-title.is-3d-active,
+.is-3d-title.is-3d-active em { color: transparent !important; }
 .title-3d-canvas {
   position: absolute;
-  inset: -26px -18px;
-  width: calc(100% + 36px);
-  height: calc(100% + 52px);
+  opacity: 0;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
+.is-3d-title.is-3d-active .title-3d-canvas { opacity: 1; }
 .title-3d-canvas.is-dragging { cursor: grabbing; }
 .section-lead { margin-top: 18px; color: var(--ink-soft); }
 
