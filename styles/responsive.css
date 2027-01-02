@@ -1,25 +1,3 @@
-@media (max-width: 1023px) {
-  .ryvekt-footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .rf-brand {
-    grid-column: span 2;
-  }
-
-  .rf-col {
-    grid-column: span 1;
-  }
-
-  .rf-status {
-    grid-column: span 2;
-  }
-
-  .rf-col a {
-    min-height: 44px;
-  }
-}
-
 @media (max-width: 960px) {
   .bento-why {
     grid-template-columns: 1fr;
@@ -54,6 +32,14 @@
   .story-step.is-active::before {
     display: none;
   }
+
+  .footer-directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-brand-col {
+    grid-column: span 2;
+  }
 }
 
 @media (max-width: 780px) {
@@ -67,6 +53,10 @@
 
   .usecase-bento {
     grid-template-columns: 1fr;
+  }
+
+  .hero-drag-hint {
+    display: none;
   }
 }
 
@@ -94,7 +84,6 @@
 
   .hero-prompt-bar {
     padding: 13px 16px;
-    justify-content: flex-start;
   }
 
   .hero-canvas {
@@ -111,7 +100,7 @@
   }
 
   .stage-viewport {
-    min-height: 350px;
+    min-height: 360px;
     padding: 24px 18px 20px;
   }
 
@@ -129,38 +118,13 @@
     padding: 84px 0;
   }
 
-  .ryvekt-footer-inner {
-    padding-top: 56px;
+  .footer-directory {
+    grid-template-columns: 1fr;
+    gap: 28px;
   }
 
-  .footer-stage {
-    height: 480px;
-  }
-
-  .rf-meta {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .footer-controls {
-    order: -1;
-    width: 100%;
-  }
-
-  .view-btn {
-    flex: 1 1 auto;
-    min-height: 44px;
-    padding: 0 8px;
-  }
-
-  .footer-pause {
-    margin-left: 0;
-  }
-
-  .footer-shade {
-    background:
-      linear-gradient(to bottom, var(--bg-navy) 0, rgba(10, 18, 48, 0.9) calc(var(--head) * 0.6), rgba(10, 18, 48, 0.8) calc(var(--head) - 40px), rgba(10, 18, 48, 0) calc(var(--head) + 90px)),
-      linear-gradient(to top, rgba(10, 18, 48, 0.96) 0, rgba(10, 18, 48, 0.8) 120px, rgba(10, 18, 48, 0) 210px);
+  .footer-brand-col {
+    grid-column: span 1;
   }
 }
 
@@ -190,7 +154,10 @@
     transition: none;
   }
 
-  .story-scene.is-active .hw-head {
+  .story-scene.is-active .hw-head,
+  .story-scene.is-active .scan-beam,
+  .story-scene.is-active .ai-node,
+  .story-scene.is-active .wifi-wave {
     animation: none;
   }
 
@@ -199,15 +166,19 @@
   .cta-link,
   .cta-chevron,
   .hero-switch-btn,
+  .hero-play-btn,
+  .hero-prompt-text,
+  .hero-progress-fill,
+  .flow-toggle-btn,
+  .flow-panel,
   .story-step,
   .story-scene,
   .story-rail-fill,
   .stage-pill,
   .usecase-tile,
   .site-nav a,
-  .rf-col a,
-  .footer-canvas,
-  .view-btn {
+  .footer-list a,
+  .footer-top-link {
     transition: none;
   }
 }

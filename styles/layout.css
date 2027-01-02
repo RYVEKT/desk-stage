@@ -202,240 +202,147 @@
   color: var(--ink-on-dark-muted);
 }
 
-/* RYVEKT-style Navy Footer + 3D scene (three.js) */
-.ryvekt-footer {
-  position: relative;
-  isolation: isolate;
-  background-color: var(--bg-navy);
-  color: #FFFFFF;
-  overflow: hidden;
+/* =========================================================
+   Apple-Style Architectural Footer (#F5F5F7)
+   ========================================================= */
+.site-footer {
+  background-color: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-top: 1px solid var(--line-hairline);
 }
 
-.ryvekt-footer-inner {
-  position: relative;
-  max-width: var(--container-max);
-  margin: 0 auto;
-  padding: 72px clamp(20px, 3vw, 40px) 24px;
-  pointer-events: none;
+.footer-inner {
+  padding-top: 40px;
+  padding-bottom: 44px;
 }
 
-.ryvekt-footer-inner a,
-.ryvekt-footer-inner button,
-.ryvekt-footer-inner p {
-  pointer-events: auto;
+.footer-notes {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line-hairline);
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--ink-muted);
 }
 
-.ryvekt-footer-grid {
+.footer-notes p {
+  margin: 0;
+}
+
+.footer-notes p + p {
+  margin-top: 6px;
+}
+
+.footer-directory {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 48px 32px;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 36px 28px;
+  padding: 36px 0 40px;
+  border-bottom: 1px solid var(--line-hairline);
 }
 
-.rf-brand {
-  grid-column: span 6;
+.footer-brand-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.rf-tagline {
-  margin: 0;
-  font-size: clamp(22px, 2.2vw, 30px);
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-  color: #FFFFFF;
-}
-
-.rf-sub {
-  margin: 10px 0 0;
-  color: #8FA0CC;
-}
-
-.rf-scene-note {
-  margin: 10px 0 0;
-  font-size: 13px;
-  color: #A6B6DC;
-  max-width: 34em;
-}
-
-.rf-col {
-  grid-column: span 2;
-}
-
-.rf-col ul,
-ul.rf-col {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.rf-col a {
+.footer-brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  font-size: 15.5px;
-  color: #FFFFFF;
-  transition: color 0.15s ease;
-}
-
-.rf-col a:hover {
-  color: #8FB4FF;
-}
-
-.rf-arrow {
-  font-family: var(--font-mono);
-  font-size: 13.5px;
-  color: #8FA0CC;
-}
-
-.rf-status {
-  grid-column: span 2;
-}
-
-.rf-status-label {
-  display: flex;
-  align-items: center;
   gap: 8px;
-  min-height: 36px;
-  color: #8FA0CC;
-  margin: 0;
-  white-space: nowrap;
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-.rf-status-dot {
+.footer-brand-copy {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-secondary);
+  max-width: 24em;
+}
+
+.footer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.footer-status-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--accent-brand-dark);
-  flex-shrink: 0;
+  background-color: var(--accent-brand);
 }
 
-.rf-status-val {
-  margin: 4px 0 0;
-  font-size: 14.5px;
-  color: #FFFFFF;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+.footer-col-title {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  letter-spacing: 0.01em;
 }
 
-.rf-meta {
-  margin-top: 0;
+.footer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.footer-list a {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  transition: color 0.15s ease;
+}
+
+.footer-list a:hover {
+  color: var(--ink-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-bottom {
+  padding-top: 22px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 32px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: #8FA0CC;
+  gap: 12px 24px;
+  font-size: 12px;
+  color: var(--ink-muted);
 }
 
-.rf-meta p {
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.footer-legal p {
   margin: 0;
 }
 
-.rf-day {
-  display: flex;
-  flex-direction: row-reverse;
+.footer-top-link {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  transition: color 0.15s ease;
 }
 
-.rf-day-label.is-proposed {
-  color: #8FB4FF;
-}
-
-.rf-clock {
-  display: inline-block;
-  width: 5ch;
-  text-align: right;
-  color: #FFFFFF;
-  font-variant-numeric: tabular-nums;
-}
-
-.footer-poster,
-.footer-canvas,
-.footer-shade {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.footer-poster img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 100%;
-}
-
-.footer-canvas {
-  display: block;
-  opacity: 0;
-  touch-action: pan-y;
-  cursor: grab;
-  transition: opacity 0.9s ease;
-}
-
-.footer-canvas:active {
-  cursor: grabbing;
-}
-
-.is-3d .footer-canvas {
-  opacity: 1;
-}
-
-.footer-shade {
-  --head: 330px;
-  pointer-events: none;
-  background:
-    linear-gradient(to bottom, var(--bg-navy) 0, rgba(10, 18, 48, 0.9) calc(var(--head) * 0.45), rgba(10, 18, 48, 0.74) calc(var(--head) - 48px), rgba(10, 18, 48, 0) calc(var(--head) + 110px)),
-    linear-gradient(to top, rgba(10, 18, 48, 0.94) 0, rgba(10, 18, 48, 0.72) 52px, rgba(10, 18, 48, 0) 130px);
-}
-
-.footer-stage {
-  height: clamp(460px, 44vw, 640px);
-}
-
-.footer-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  visibility: hidden;
-}
-
-.is-3d .footer-controls {
-  visibility: visible;
-}
-
-.view-btn {
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid rgba(143, 160, 204, 0.4);
-  border-radius: 6px;
-  background-color: rgba(10, 18, 48, 0.6);
-  color: #C6D0EC;
-  font-size: 13px;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.view-btn:hover {
-  border-color: #8FB4FF;
-  color: #FFFFFF;
-}
-
-.view-btn.active {
-  background-color: #FFFFFF;
-  border-color: #FFFFFF;
-  color: #09090B;
-}
-
-.footer-pause {
-  margin-left: 8px;
-  min-width: 68px;
-}
-
-.ryvekt-footer a:focus-visible,
-.ryvekt-footer button:focus-visible {
-  outline-color: #8FB4FF;
+.footer-top-link:hover {
+  color: var(--ink-primary);
 }
