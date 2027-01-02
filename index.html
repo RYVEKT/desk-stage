@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="styles/tokens.css?v=20270102-14">
   <link rel="stylesheet" href="styles/base.css?v=20270102-14">
   <link rel="stylesheet" href="styles/layout.css?v=20270102-14">
-  <link rel="stylesheet" href="styles/sections.css?v=20270102-15">
+  <link rel="stylesheet" href="styles/sections.css?v=20270102-19">
 </head>
 <body id="top">
   <a href="#main" class="skip-link">本文へ移動</a>
@@ -65,10 +65,6 @@
         </div>
 
         <div class="demo" id="demo">
-          <div class="demo-head">
-            <p class="demo-label">操作イメージ</p>
-            <p class="bubble bubble-me" id="demo-prompt">鍵と印鑑を分けて置けるトレイを作って</p>
-          </div>
           <div class="demo-stage">
             <canvas id="demo-canvas" class="demo-canvas" tabindex="0" role="img" aria-label="AIが操作している本体の様子を表す3Dプレビュー。ドラッグや矢印キーで回せます"></canvas>
             <p id="demo-fallback" class="demo-fallback" hidden>お使いの環境では3Dモデルを表示できません。</p>
@@ -76,9 +72,22 @@
             <span class="demo-status" id="demo-status"></span>
             <div class="demo-progress" aria-hidden="true"><i id="demo-progress"></i></div>
           </div>
-          <div class="demo-agent">
-            <p class="demo-agent-title">AIがプリンターを操作</p>
-            <ol class="demo-log" id="demo-log"></ol>
+          <div class="demo-chat">
+            <div class="demo-msg demo-msg-user">
+              <p class="demo-prompt" id="demo-prompt">鍵と印鑑を分けて置けるトレイを作って</p>
+            </div>
+            <div class="demo-msg demo-msg-ai">
+              <p class="demo-reply" id="demo-reply">幅145mm・名前入りで設計して、設定から印刷まで進めます。</p>
+              <div class="demo-activity" id="demo-activity">
+                <div class="demo-activity-head">
+                  <span class="demo-activity-dot" aria-hidden="true"></span>
+                  <strong class="demo-activity-title" id="demo-step-title"></strong>
+                  <span class="demo-activity-count" id="demo-step-count"></span>
+                </div>
+                <p class="demo-activity-detail" id="demo-step-detail"></p>
+                <ol class="demo-steps-bar" id="demo-steps-bar" aria-label="進行状況"></ol>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -244,6 +253,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/main.js?v=20270102-17"></script>
+  <script type="module" src="js/main.js?v=20270102-19"></script>
 </body>
 </html>
