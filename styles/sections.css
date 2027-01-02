@@ -325,16 +325,68 @@
   .steps { max-width: 520px; margin-inline: auto; }
 }
 @media (max-width: 640px) {
-  .tasks, .tasks tbody, .tasks tr, .tasks th, .tasks td { display: block; }
+  .tasks {
+    display: block;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
   .tasks thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .tasks tbody th, .tasks td, .tasks td:last-child { width: auto; padding: 4px 18px; border: 0; }
-  .tasks tbody th { padding-top: 16px; }
-  .tasks td:first-of-type { font-size: 13px; }
-  .tasks td:first-of-type::before { content: "これまで："; }
-  .tasks td:last-child { margin-top: 6px; padding-block: 10px; }
-  .tasks td:last-child::before { content: "AI："; color: var(--accent); }
-  .tasks tr { border-bottom: 1px solid var(--line); }
-  .tasks tbody tr:last-child { border: 0; }
+  .tasks tbody { display: flex; flex-direction: column; gap: 12px; }
+  .tasks tbody tr {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--card);
+  }
+  .tasks tbody th, .tasks td, .tasks td:last-child { width: auto; border: 0; }
+  .tasks tbody th {
+    padding: 0 0 12px;
+    font-size: 15.5px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .tasks td {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    line-height: 1.55;
+  }
+  .tasks td::before {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+  .tasks td:first-of-type {
+    background: var(--paper);
+    color: var(--ink-soft);
+    font-size: 13.5px;
+  }
+  .tasks td:first-of-type::before {
+    content: "これまで";
+    content: "これまで" / "";
+    color: var(--ink-faint);
+  }
+  .tasks td:last-child {
+    margin-top: 8px;
+    padding: 11px 12px;
+    border: 1px solid rgba(184, 67, 31, 0.16);
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .tasks td:last-child::before {
+    content: "Easy3DPrint";
+    content: "Easy3DPrint" / "";
+    color: var(--accent);
+  }
   .demo-controls { gap: 8px; }
   .chip { min-height: 40px; padding: 0 14px; font-size: 13px; }
   .uses { grid-template-columns: minmax(0, 1fr); }
