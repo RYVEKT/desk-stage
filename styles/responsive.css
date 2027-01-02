@@ -212,6 +212,10 @@
   .brand-sub {
     display: none;
   }
+
+  .hero-line {
+    white-space: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
