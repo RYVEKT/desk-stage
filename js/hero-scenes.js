@@ -1,6 +1,12 @@
 /**
  * ヒーロー3Dプレビュー用の具体的なシーン群（3Dモニター・3Dプリンター本体・各ステップ演出）。
  * 外部ライブラリは使わず、model3d.js のプリミティブと座標変換だけで構成する。
+ *
+ * 機械構造の整合性:
+ * - Xガントリーは Z軸支柱に沿って上下し、プリントヘッドは常に Xガントリー上（Y=0）を左右移動する。
+ * - ビルドプレート（造形物・プローブ点・パージ等を含む）は下部のY軸リニアレール上を前後スライドする（ベッドスリンガー方式）。
+ * - フレーム高さ（Z=258mm）は最大造形物＋付属品（134mm）＋ヘッド高（56mm）に対して干渉ゼロのクリアランスを確保する。
+ * - フィラメント経路はスプール上端から支柱外側のガイドリングを経由し、3次ベジェ曲線でヘッド上部へ滑らかに接続する。
  */
 import {
   createMesh,
@@ -8,20 +14,21 @@ import {
   roundRect,
   PROP,
   GLOW,
-  mat4Identity,
   mat4Mul,
   mat4Translate,
   mat4Scale,
   mat4RotateX,
   mat4RotateY,
   mat4RotateZ,
-} from "./model3d.js?v=20270102-21";
+} from "./model3d.js?v=20270102-22";
 
 const BED_Z = 34; // ビルドプレート上面の高さ (mm)
-const SPOOL_POS = [132, 8, 134];
+const FRAME_TOP_Z = 258;
+const SPOOL_POS = [132, 8, 152];
+const GUIDE_RING_POS = [114, 4, 260];
 
-const MONITOR_BOUNDS = { min: [-148, -76, -6], max: [148, 72, 188] };
-const PRINTER_BOUNDS = { min: [-122, -96, 0], max: [164, 96, 222] };
+const MONITOR_BOUNDS = { min: [-150, -78, -8], max: [150, 74, 190] };
+const PRINTER_BOUNDS = { min: [-126, -108, -2], max: [164, 108, 274] };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -40,9 +47,24 @@ function composeMat(tx, ty, tz, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) 
   return m;
 }
 
-/** 3Dデスクトップモニター（デスクマット・スタンド・画面フレーム・キーボード）を作る。 */
+/** 3次ベジェ曲線上の点 (t: 0..1)。 */
+function cubicBezier(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  const tt = t * t;
+  const uu = u * u;
+  const uuu = uu * u;
+  const ttt = tt * t;
+  return [
+    uuu * p0[0] + 3 * uu * t * p1[0] + 3 * u * tt * p2[0] + ttt * p3[0],
+    uuu * p0[1] + 3 * uu * t * p1[1] + 3 * u * tt * p2[1] + ttt * p3[1],
+    uuu * p0[2] + 3 * uu * t * p1[2] + 3 * u * tt * p2[2] + ttt * p3[2],
+  ];
+}
+
+/** 3Dデスクトップモニター（接地影・デスクマット・スタンド・画面フレーム・キーボード）を作る。 */
 function buildMonitorMesh() {
   const m = createMesh();
+  const shadow = { color: "#3A3127", alpha: 0.12, kind: GLOW };
   const desk = { color: "#E6DDD0", kind: PROP };
   const metal = { color: "#B8B2A8", kind: PROP };
   const stand = { color: "#3A3734", kind: PROP };
@@ -51,7 +73,8 @@ function buildMonitorMesh() {
   const keyBody = { color: "#F4EFE6", kind: PROP };
   const keyCap = { color: "#D8D1C6", kind: PROP };
 
-  // デスクマット
+  // 接地シャドウ & デスクマット
+  m.prism(roundRect(-147, -75, 147, 69, 14), "z", -4.6, -4.1, shadow);
   m.prism(roundRect(-144, -72, 144, 66, 12), "z", -4, 0, desk);
 
   // モニタースタンド台座＆支柱
@@ -90,62 +113,88 @@ function buildMonitorMesh() {
   return m;
 }
 
-/** 3Dプリンター本体の固定部分（ベース・ビルドプレート・フレーム・AIカメラ・スプール腕）。 */
+/** 3Dプリンター本体の固定フレーム（ベース・Y軸レール・Z支柱・トップビーム・AIカメラ・スプール腕）。 */
 function buildPrinterBaseMesh() {
   const m = createMesh();
+  const shadow = { color: "#3A3127", alpha: 0.14, kind: GLOW };
   const body = { color: "#F5F0E7", kind: PROP };
   const dark = { color: "#282624", kind: PROP };
   const trim = { color: "#3A3734", kind: PROP };
   const steel = { color: "#C6C1B9", kind: PROP };
-  const plate = { color: "#33312E", kind: PROP };
-  const plateGrid = { color: "#4A4742", kind: PROP };
   const accent = { color: "#E05A36", kind: PROP };
 
-  // ゴム足＋下部シャシー
+  // 接地シャドウ & ゴム足＋下部シャシー
+  m.prism(roundRect(-119, -89, 119, 89, 14), "z", -0.6, -0.1, shadow);
   m.prism(roundRect(-114, -84, 114, 84, 12), "z", 0, 6, dark);
-  m.prism(roundRect(-116, -86, 116, 86, 12), "z", 6, 26, body);
+  m.prism(roundRect(-116, -86, 116, 86, 12), "z", 6, 25, body);
 
-  // 前面の操作パネル枠（ミニ装飾）
+  // 前面の操作パネル枠 & 電源ボタン
   m.box(-96, -87.2, 10, -44, -85.5, 22, dark);
   m.box(-92, -87.6, 13, -52, -87.0, 19, { color: "#1C242E", kind: PROP });
+  m.cylinder("y", 88, 16, 3.2, -87.2, -85.6, trim, 16);
 
-  // ビルドプレート土台 + PEI磁気プレート
-  m.box(-94, -64, 26, 94, 64, 30, steel);
-  m.prism(roundRect(-96, -66, 96, 66, 5), "z", 30, BED_Z, plate);
-  // 前面のプレート持ち手タブ
-  m.prism(roundRect(-24, -74, 24, -65, 3), "z", 30.5, BED_Z, plate);
-  // プレート上のグリッド線
-  for (let gx = -80; gx <= 80; gx += 20) {
-    m.box(gx - 0.5, -62, BED_Z, gx + 0.5, 62, BED_Z + 0.35, plateGrid);
-  }
-  for (let gy = -60; gy <= 60; gy += 20) {
-    m.box(-90, gy - 0.5, BED_Z, 90, gy + 0.5, BED_Z + 0.35, plateGrid);
-  }
+  // ベース上面のY軸リニアレール（ベッドが前後スライドする機構）
+  m.box(-88, -74, 24.8, 88, 74, 25.6, trim);
+  m.cylinder("y", -52, 26.8, 2.0, -72, 72, steel, 14);
+  m.cylinder("y", 52, 26.8, 2.0, -72, 72, steel, 14);
 
-  // 左右Z軸支柱＆トップビーム
-  m.prism(roundRect(-112, -14, -98, 16, 4), "z", 24, 212, dark);
-  m.prism(roundRect(98, -14, 112, 16, 4), "z", 24, 212, dark);
-  m.prism(roundRect(-112, -14, 112, 16, 4), "z", 198, 214, dark);
+  // 左右Z軸支柱＆トップビーム（最大造形物＋ヘッド高に十分な Z=258mm）
+  m.prism(roundRect(-112, -14, -98, 16, 4), "z", 24, FRAME_TOP_Z - 2, dark);
+  m.prism(roundRect(98, -14, 112, 16, 4), "z", 24, FRAME_TOP_Z - 2, dark);
+  m.prism(roundRect(-112, -14, 112, 16, 4), "z", FRAME_TOP_Z - 16, FRAME_TOP_Z, dark);
   // トップビーム前面のアクセントライン
-  m.box(-92, -14.8, 204, 92, -13.6, 208, accent);
+  m.box(-92, -14.8, FRAME_TOP_Z - 10, 92, -13.6, FRAME_TOP_Z - 6, accent);
 
-  // Z軸リードスクリュー＆ガイドロッド
-  m.cylinder("z", -93, 2, 2.4, 26, 200, steel, 14);
-  m.cylinder("z", 93, 2, 2.4, 26, 200, steel, 14);
+  // Z軸リードスクリュー＆上部ベアリングキャップ
+  m.cylinder("z", -93, 2, 2.4, 25, FRAME_TOP_Z - 14, steel, 14);
+  m.cylinder("z", 93, 2, 2.4, 25, FRAME_TOP_Z - 14, steel, 14);
+  m.box(-98, -4, 25, -88, 8, 33, trim);
+  m.box(88, -4, 25, 98, 8, 33, trim);
 
   // 左上コーナーのAI見守りカメラ
-  m.box(-98, -22, 184, -80, -10, 198, trim);
-  m.cylinder("y", -89, 191, 4.5, -24, -21, steel, 16);
-  m.cylinder("y", -89, 191, 2.8, -24.6, -23.5, { color: "#151920", kind: PROP }, 14);
+  const camZ = FRAME_TOP_Z - 30;
+  m.box(-98, -22, camZ, -80, -10, camZ + 14, trim);
+  m.cylinder("y", -89, camZ + 7, 4.5, -24, -21, steel, 16);
+  m.cylinder("y", -89, camZ + 7, 2.8, -24.6, -23.5, { color: "#151920", kind: PROP }, 14);
+
+  // 右上フィラメントガイドアーム（支柱の外側から上部へ滑らかに導く）
+  m.box(106, -1, FRAME_TOP_Z - 8, 120, 9, FRAME_TOP_Z - 2, trim);
+  m.band(circle(GUIDE_RING_POS[0], GUIDE_RING_POS[2], 5.5, 20), circle(GUIDE_RING_POS[0], GUIDE_RING_POS[2], 3.2, 20), "y", 2, 6, steel);
 
   // 右側面スプールホルダー腕
-  m.box(110, 3, 129, 134, 13, 139, trim);
-  m.cylinder("x", 8, 134, 6.5, 112, 152, steel, 16);
+  m.box(110, 3, SPOOL_POS[2] - 5, 134, 13, SPOOL_POS[2] + 5, trim);
+  m.cylinder("x", SPOOL_POS[1], SPOOL_POS[2], 6.5, 112, 152, steel, 16);
 
   return m;
 }
 
-/** Z軸に沿って上下するXガントリー。基準 z=0 がレール下端。 */
+/** Y軸に沿って前後スライドするビルドプレート単体（ローカル Y=0 中心）。 */
+function buildBedMesh() {
+  const m = createMesh();
+  const steel = { color: "#B8B3AA", kind: PROP };
+  const trim = { color: "#3A3734", kind: PROP };
+  const plate = { color: "#33312E", kind: PROP };
+  const plateGrid = { color: "#4A4742", kind: PROP };
+
+  // Y軸リニアキャリッジ脚
+  m.box(-57, -28, 25.4, -47, 28, 29.5, trim);
+  m.box(47, -28, 25.4, 57, 28, 29.5, trim);
+  // アルミベース + PEI磁気ビルドプレート
+  m.box(-94, -64, 28.5, 94, 64, 30.8, steel);
+  m.prism(roundRect(-96, -66, 96, 66, 5), "z", 30.8, BED_Z, plate);
+  // 前面のプレート持ち手タブ
+  m.prism(roundRect(-24, -74, 24, -65, 3), "z", 31.2, BED_Z, plate);
+  // プレート上のグリッド線
+  for (let gx = -80; gx <= 80; gx += 20) {
+    m.box(gx - 0.45, -62, BED_Z, gx + 0.45, 62, BED_Z + 0.35, plateGrid);
+  }
+  for (let gy = -60; gy <= 60; gy += 20) {
+    m.box(-90, gy - 0.45, BED_Z, 90, gy + 0.45, BED_Z + 0.35, plateGrid);
+  }
+  return m;
+}
+
+/** Z軸に沿って上下するXガントリー（Y=0 中心、基準 z=0 がレール下端）。 */
 function buildGantryMesh() {
   const m = createMesh();
   const dark = { color: "#2D2B29", kind: PROP };
@@ -156,7 +205,7 @@ function buildGantryMesh() {
   return m;
 }
 
-/** プリントヘッド本体（ノズル先端がローカル原点 0,0,0）。 */
+/** プリントヘッド本体（ノズル先端がローカル原点 0,0,0。常に Y=0 のXガントリー上に装着）。 */
 function buildHeadBodyMesh() {
   const m = createMesh();
   const body = { color: "#2A2826", kind: PROP };
@@ -164,12 +213,15 @@ function buildHeadBodyMesh() {
   const metal = { color: "#B8B4AC", kind: PROP };
   const accent = { color: "#E05A36", kind: PROP };
 
+  // Xガントリー背面キャリッジ接続部
+  m.box(-16, 4, 21, 16, 13, 37, body);
+
   // ヒートブロック & ヒートシンク
   m.box(-7, -6, 7, 7, 6, 13, metal);
   m.cylinder("z", 0, 0, 4.5, 13, 18, metal, 14);
 
   // エクストルーダー筐体 & 前面カバー
-  m.prism(roundRect(-14, -12, 14, 12, 4), "z", 16, 44, body);
+  m.prism(roundRect(-14, -12, 14, 10, 4), "z", 16, 44, body);
   m.prism(roundRect(-12, -14, 12, -9, 3), "z", 18, 42, shroud);
   // 冷却ファンリング
   m.cylinder("y", 0, 30, 8, -15, -13.5, body, 18);
@@ -195,17 +247,14 @@ function buildSpoolMesh(filamentHex) {
   const spoke = { color: "#4D4944", kind: PROP };
   const fil = { color: filamentHex, kind: PROP };
 
-  // 左右フランジ
   m.band(circle(0, 0, 36, 28), circle(0, 0, 11, 28), "x", -15, -12, flange);
   m.band(circle(0, 0, 36, 28), circle(0, 0, 11, 28), "x", 12, 15, flange);
-  // 回転が分かりやすいスポーク模様（外側フランジ +X側）
   for (let i = 0; i < 4; i++) {
     const a = (i * Math.PI) / 2;
     const u = Math.cos(a) * 23;
     const v = Math.sin(a) * 23;
     m.cylinder("x", u, v, 3.4, 14.5, 16, spoke, 10);
   }
-  // 巻かれたフィラメント本体
   m.cylinder("x", 0, 0, 29, -12, 12, fil, 28);
   return m;
 }
@@ -218,23 +267,19 @@ function buildFxMeshes(viewer) {
     return viewer.uploadMesh(m);
   };
 
+  const camZ = FRAME_TOP_Z - 23;
+
   return {
-    // プリンター前面ステータスLED
     ledBar: mk((m) => m.box(-34, -87.2, 14, 72, -85.6, 18.5, { color: "#FFFFFF", kind: GLOW })),
-    // ビルドプレート加熱グロー
     bedGlow: mk((m) => m.box(-90, -60, BED_Z + 0.5, 90, 60, BED_Z + 1.0, { color: "#FF6A24", alpha: 0.48, kind: GLOW })),
-    // 緑キャリブレーションプローブ点（原点中心）
     probeDot: mk((m) => {
       m.cylinder("z", 0, 0, 5.2, 0, 0.9, { color: "#34D399", alpha: 0.9, kind: GLOW }, 18);
       m.band(circle(0, 0, 9.5, 22), circle(0, 0, 7.6, 22), "z", 0, 0.8, { color: "#34D399", alpha: 0.55, kind: GLOW });
     }),
-    // ノズル先端の溶融グロー（原点中心）
     hotTip: mk((m) => m.ellipsoid(0, 0, 0, 3.4, 3.4, 3.4, { color: "#FFAE42", alpha: 0.88, kind: GLOW }, 14)),
-    // 加熱ウェーブリング（ノズル周囲の熱演出）
     heatRing: mk((m) => m.band(circle(0, 0, 12, 22), circle(0, 0, 10, 22), "z", -0.8, 0.8, { color: "#FF7B2E", alpha: 0.72, kind: GLOW })),
-    // AIカメラの見守りスキャンコーン（左上カメラから下向き）
     camCone: mk((m) => {
-      const tip = [-89, -22, 190];
+      const tip = [-89, -22, camZ];
       const base = [
         [-66, -42, BED_Z + 1],
         [46, -42, BED_Z + 1],
@@ -248,12 +293,10 @@ function buildFxMeshes(viewer) {
         m.quad(tip, a, b, tip, [0, -1, 0], st);
       }
     }),
-    // 異常検知の警告ボックス（剥がれた角を囲む）
     warnBox: mk((m) => {
       const st = { color: "#EF4444", alpha: 0.9, kind: GLOW };
       const r = 1.1;
       const x0 = -24, x1 = 24, y0 = -22, y1 = 22, z0 = 0, z1 = 26;
-      // 下枠・上枠・柱
       m.box(x0, y0, z0, x1, y0 + r, z0 + r, st);
       m.box(x0, y1 - r, z0, x1, y1, z0 + r, st);
       m.box(x0, y0, z0, x0 + r, y1, z0 + r, st);
@@ -267,7 +310,6 @@ function buildFxMeshes(viewer) {
       m.box(x0, y1 - r, z0, x0 + r, y1, z1, st);
       m.box(x1 - r, y1 - r, z0, x1, y1, z1, st);
     }),
-    // 失敗時の緩んだフィラメント糸くず（テラコッタ色）
     spaghetti: mk((m) => {
       const st = { color: "#E05A36", kind: PROP };
       m.rod(-14, 4, -2, 13, -14, 0.9, st);
@@ -275,32 +317,25 @@ function buildFxMeshes(viewer) {
       m.rod(-18, 9, -6, 17, -8, 0.85, st);
       m.rod(-8, 3, 6, 15, -16, 0.85, st);
     }),
-    // 定着改善用のブリム枠（ビルドプレート上）
     brimFrame: mk((m) => {
       const st = { color: "#E05A36", alpha: 0.72, kind: GLOW };
       m.band(roundRect(-72, -52, 72, 52, 12), roundRect(-64, -44, 64, 44, 9), "z", BED_Z + 0.5, BED_Z + 1.2, st);
     }),
-    // プライム／パージライン（プレート前端）
     purgeLine: mk((m) => m.box(0, -1.6, 0, 1, 1.6, 1.4, { color: "#FFFFFF", kind: GLOW })),
-    // ガイド矢印（下向き・原点先端）
     arrowDown: mk((m) => {
       const st = { color: "#E05A36", alpha: 0.95, kind: GLOW };
       m.coneZ(0, 0, 0, 0.5, 14, 9, st, 14);
       m.cylinder("z", 0, 0, 3.6, 14, 30, st, 14);
     }),
-    // ガイドリング（スプール交換位置を示す）
     guideRing: mk((m) => m.band(circle(0, 0, 44, 28), circle(0, 0, 39, 28), "x", -2, 2, { color: "#E05A36", alpha: 0.85, kind: GLOW })),
-    // 汎用円柱（フィラメント線・パージコイル用、z=0..1, r=1）
     unitCyl: mk((m) => m.cylinder("z", 0, 0, 1, 0, 1, { color: "#FFFFFF", kind: GLOW }, 14)),
-    // CAD用ホログリッド台座（モニター前）
     cadPad: mk((m) => {
       const st = { color: "#38BDF8", alpha: 0.42, kind: GLOW };
-      m.band(roundRect(-56, -40, 56, 40, 6), roundRect(-54, -38, 54, 38, 5), "z", -0.5, 0.5, st);
-      for (let x = -40; x <= 40; x += 20) m.box(x - 0.35, -38, -0.2, x + 0.35, 38, 0.2, st);
-      for (let y = -20; y <= 20; y += 20) m.box(-54, y - 0.35, -0.2, 54, y + 0.35, 0.2, st);
+      m.band(roundRect(-52, -36, 52, 36, 6), roundRect(-50, -34, 50, 34, 5), "z", -0.5, 0.5, st);
+      for (let x = -40; x <= 40; x += 20) m.box(x - 0.35, -34, -0.2, x + 0.35, 34, 0.2, st);
+      for (let y = -20; y <= 20; y += 20) m.box(-50, y - 0.35, -0.2, 50, y + 0.35, 0.2, st);
     }),
-    // CADスキャンリング
-    cadScanRing: mk((m) => m.band(roundRect(-54, -38, 54, 38, 5), roundRect(-51, -35, 51, 35, 4), "z", -0.8, 0.8, { color: "#38BDF8", alpha: 0.85, kind: GLOW })),
+    cadScanRing: mk((m) => m.band(roundRect(-50, -34, 50, 34, 5), roundRect(-47, -31, 47, 31, 4), "z", -0.8, 0.8, { color: "#38BDF8", alpha: 0.85, kind: GLOW })),
   };
 }
 
@@ -308,18 +343,15 @@ function buildFxMeshes(viewer) {
 function drawMonitorScreen(ctx, w, h, mode, p, sceneMeta) {
   ctx.clearRect(0, 0, w, h);
 
-  // 全体背景（落ち着いたダークスレート）
   ctx.fillStyle = "#161B22";
   ctx.fillRect(0, 0, w, h);
 
-  // 上部ウィンドウバー
   ctx.fillStyle = "#212832";
-  ctx.fillRect(0, 0, w, 30);
-  const dots = ["#EF4444", "#F59E0B", "#22C55E"];
-  dots.forEach((c, i) => {
+  ctx.fillRect(0, 0, w, 34);
+  ["#EF4444", "#F59E0B", "#22C55E"].forEach((c, i) => {
     ctx.fillStyle = c;
     ctx.beginPath();
-    ctx.arc(16 + i * 14, 15, 4.2, 0, Math.PI * 2);
+    ctx.arc(18 + i * 16, 17, 4.6, 0, Math.PI * 2);
     ctx.fill();
   });
 
@@ -332,52 +364,41 @@ function drawMonitorScreen(ctx, w, h, mode, p, sceneMeta) {
   ctx.fillStyle = "#CBD5E1";
   ctx.font = '700 15px "Noto Sans JP", sans-serif';
   ctx.textBaseline = "middle";
-  ctx.fillText(title, 66, 15);
+  ctx.fillText(title, 74, 17);
 
-  // 左側ビューポート領域（3Dモデルが浮かぶ背景）
   const vpW = Math.round(w * 0.62);
   ctx.fillStyle = "#11161D";
-  ctx.fillRect(10, 38, vpW - 16, h - 48);
+  ctx.fillRect(10, 42, vpW - 16, h - 52);
 
-  // ビューポート内のグリッド
   ctx.strokeStyle = mode === "diagnose" ? "rgba(239,68,68,0.14)" : "rgba(56,189,248,0.14)";
   ctx.lineWidth = 1;
-  for (let x = 24; x < vpW - 8; x += 22) {
-    ctx.beginPath();
-    ctx.moveTo(x, 38);
-    ctx.lineTo(x, h - 10);
-    ctx.stroke();
+  for (let x = 24; x < vpW - 8; x += 24) {
+    ctx.beginPath(); ctx.moveTo(x, 42); ctx.lineTo(x, h - 10); ctx.stroke();
   }
-  for (let y = 52; y < h - 10; y += 22) {
-    ctx.beginPath();
-    ctx.moveTo(10, y);
-    ctx.lineTo(vpW - 6, y);
-    ctx.stroke();
+  for (let y = 56; y < h - 10; y += 24) {
+    ctx.beginPath(); ctx.moveTo(10, y); ctx.lineTo(vpW - 6, y); ctx.stroke();
   }
 
-  // 左上ステータスバッジ
   ctx.fillStyle = mode === "diagnose" ? "rgba(239,68,68,0.22)" : mode === "slice" ? "rgba(249,115,22,0.22)" : "rgba(56,189,248,0.22)";
-  ctx.fillRect(20, 48, 152, 26);
+  ctx.fillRect(20, 52, 152, 26);
   ctx.fillStyle = mode === "diagnose" ? "#FCA5A5" : mode === "slice" ? "#FDBA74" : "#7DD3FC";
   ctx.font = '700 13px "Noto Sans JP", sans-serif';
   ctx.fillText(
     mode === "cad" ? `生成中 ${Math.round(p * 100)}%` : mode === "slice" ? `スライス ${Math.round(p * 100)}%` : "異常箇所を特定",
     28,
-    61
+    65
   );
 
-  // 左下 XYZ軸ギズモ
-  const gx = 32, gy = h - 28;
+  const gx = 34, gy = h - 30;
   ctx.lineWidth = 2;
-  ctx.strokeStyle = "#F87171"; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + 16, gy); ctx.stroke();
-  ctx.strokeStyle = "#4ADE80"; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 9, gy + 9); ctx.stroke();
-  ctx.strokeStyle = "#60A5FA"; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy - 16); ctx.stroke();
+  ctx.strokeStyle = "#F87171"; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + 18, gy); ctx.stroke();
+  ctx.strokeStyle = "#4ADE80"; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 10, gy + 10); ctx.stroke();
+  ctx.strokeStyle = "#60A5FA"; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy - 18); ctx.stroke();
 
-  // 右側パラメータパネル
   const sx = vpW + 4;
   const sw = w - sx - 10;
   ctx.fillStyle = "#1C232D";
-  ctx.fillRect(sx, 38, sw, h - 48);
+  ctx.fillRect(sx, 42, sw, h - 52);
 
   const rows =
     mode === "cad"
@@ -405,7 +426,7 @@ function drawMonitorScreen(ctx, w, h, mode, p, sceneMeta) {
 
   ctx.font = '700 13.5px "Noto Sans JP", sans-serif';
   ctx.fillStyle = "#94A3B8";
-  ctx.fillText(mode === "cad" ? "AI 設計パラメータ" : mode === "slice" ? "AI 自動スライス" : "AI 診断と対策", sx + 12, 56);
+  ctx.fillText(mode === "cad" ? "AI 設計パラメータ" : mode === "slice" ? "AI 自動スライス" : "AI 診断と対策", sx + 12, 60);
 
   rows.forEach(([label, val, ok], i) => {
     const ry = 80 + i * 48;
@@ -424,7 +445,6 @@ function drawMonitorScreen(ctx, w, h, mode, p, sceneMeta) {
     }
   });
 
-  // 下部プログレスバー
   const barY = h - 24;
   ctx.fillStyle = "#2C3542";
   ctx.fillRect(sx + 10, barY, sw - 20, 8);
@@ -440,7 +460,6 @@ function segmentMatrix(a, b, r) {
   const len = Math.hypot(dx, dy, dz);
   if (len < 1e-4) return mat4Scale(0, 0, 0);
   const ux = dx / len, uy = dy / len, uz = dz / len;
-  // Z軸を (ux, uy, uz) へ合わせる直交基底
   const ref = Math.abs(uz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
   const rx0 = ref[1] * uz - ref[2] * uy;
   const ry0 = ref[2] * ux - ref[0] * uz;
@@ -458,11 +477,52 @@ function segmentMatrix(a, b, r) {
   ]);
 }
 
+/** 3次ベジェ曲線で滑らかなフィラメント経路を描画する。 */
+function pushFilamentCurve(items, unitCyl, headX, headZ, progress, colorHex) {
+  if (progress <= 0.02) return;
+  const tint = tintRGBA(colorHex, 1);
+
+  // 第1区間：スプール上端 → 支柱外側のガイドリング（支柱と交差しない外側経路）
+  const leg1 = [
+    [SPOOL_POS[0] - 6, SPOOL_POS[1], SPOOL_POS[2] + 29],
+    [138, 6, 212],
+    [128, 5, 254],
+    GUIDE_RING_POS,
+  ];
+  // 第2区間：ガイドリング → プリントヘッド上部カプラー（Y=0）
+  const leg2 = [
+    GUIDE_RING_POS,
+    [lerp(GUIDE_RING_POS[0], headX, 0.35), 2, Math.max(274, headZ + 96)],
+    [lerp(GUIDE_RING_POS[0], headX, 0.85), 0, Math.max(250, headZ + 82)],
+    [headX, 0, headZ + 52],
+  ];
+
+  const samples = [];
+  const n1 = 5;
+  const n2 = 7;
+  for (let i = 0; i <= n1; i++) samples.push(cubicBezier(...leg1, i / n1));
+  for (let i = 1; i <= n2; i++) samples.push(cubicBezier(...leg2, i / n2));
+
+  const totalSegs = samples.length - 1;
+  const drawAmt = clamp(progress, 0, 1) * totalSegs;
+  for (let i = 0; i < totalSegs; i++) {
+    const segP = clamp(drawAmt - i, 0, 1);
+    if (segP <= 0.01) break;
+    const a = samples[i];
+    const b = [
+      lerp(a[0], samples[i + 1][0], segP),
+      lerp(a[1], samples[i + 1][1], segP),
+      lerp(a[2], samples[i + 1][2], segP),
+    ];
+    items.push({ handle: unitCyl, matrix: segmentMatrix(a, b, 1.4), tint });
+  }
+}
+
 const PROBE_POINTS = [
-  [-58, -36],
-  [58, -36],
-  [58, 36],
-  [-58, 36],
+  [-54, -26],
+  [54, -26],
+  [54, 26],
+  [-54, 26],
   [0, 0],
 ];
 
@@ -478,6 +538,7 @@ const tintRGBA = (hexStr, a) => {
 export function createHeroSceneRenderer(viewer) {
   const monitorHandle = viewer.uploadMesh(buildMonitorMesh());
   const printerBaseHandle = viewer.uploadMesh(buildPrinterBaseMesh());
+  const bedHandle = viewer.uploadMesh(buildBedMesh());
   const gantryHandle = viewer.uploadMesh(buildGantryMesh());
   const headBodyHandle = viewer.uploadMesh(buildHeadBodyMesh());
   const nozzleHandle = viewer.uploadMesh(buildNozzleMesh());
@@ -501,12 +562,14 @@ export function createHeroSceneRenderer(viewer) {
     if (productHandle) viewer.disposeMesh(productHandle);
     productHandle = viewer.uploadMesh(model.mesh);
     const b = model.mesh.bounds;
+    const f = model.mesh.full;
     productMeta = {
       axis: model.axis,
       cx: (b.min[0] + b.max[0]) / 2,
       cy: (b.min[1] + b.max[1]) / 2,
       minZ: b.min[2],
       maxZ: b.max[2],
+      fullMaxZ: isFinite(f.max[2]) ? f.max[2] - b.min[2] : b.max[2] - b.min[2],
       w: b.max[0] - b.min[0],
       d: b.max[1] - b.min[1],
       h: b.max[2] - b.min[2],
@@ -524,29 +587,25 @@ export function createHeroSceneRenderer(viewer) {
 
     const p = clamp(progress, 0, 1);
     const maxDim = Math.max(productMeta.w, productMeta.d, productMeta.h, 1);
-    const scale = Math.min(0.62, 86 / maxDim);
-
-    // 左側ビューポートの中央手前に3Dモデルを浮かせて配置
+    // 回転してもモニター画面（y=23.6）に絶対に食い込まない距離とスケール
+    const scale = Math.min(0.55, 78 / maxDim);
     const anchorX = -32;
-    const anchorY = -4;
+    const anchorY = -16;
     const anchorZ = 76;
 
     const items = [{ handle: monitorHandle }];
 
-    // CAD台座グリッド
     const padScale = mode === "cad" ? easeOut(p * 3.2) : 1;
     items.push({
       handle: fx.cadPad,
-      matrix: composeMat(anchorX, anchorY, anchorZ - 4, 0.16, 0, 0, padScale * 0.85, padScale * 0.85, 1),
+      matrix: composeMat(anchorX, anchorY, anchorZ - 4, 0.16, 0, 0, padScale * 0.8, padScale * 0.8, 1),
       tint: mode === "diagnose" ? tintRGBA("#EF4444", 0.9) : mode === "slice" ? tintRGBA("#F97316", 0.85) : tintRGBA("#38BDF8", 0.85),
     });
 
-    // 3Dモデルの配置・アニメーション
     const rotZ = mode === "cad" ? -0.35 + p * 0.85 : mode === "slice" ? 0.35 + p * 0.4 : -0.32 + Math.sin(p * Math.PI * 2) * 0.14;
     const tiltX = mode === "diagnose" ? 0.18 : 0.22;
     const tiltY = mode === "diagnose" ? -0.22 : 0;
 
-    // モデル中心を原点に合わせてスケール＆回転
     const toOrigin = mat4Translate(-productMeta.cx, -productMeta.cy, -productMeta.minZ);
     const scaled = mat4Mul(mat4Scale(scale, scale, scale), toOrigin);
     const placed = mat4Mul(composeMat(anchorX, anchorY, anchorZ, tiltX, tiltY, rotZ), scaled);
@@ -562,11 +621,10 @@ export function createHeroSceneRenderer(viewer) {
         cadEffect: cadFx,
         showGoods: false,
       });
-      // 上昇するCADスキャンリング
       const ringZ = anchorZ + productMeta.h * scale * buildClip;
       items.push({
         handle: fx.cadScanRing,
-        matrix: composeMat(anchorX, anchorY, ringZ, tiltX, 0, rotZ, 0.84, 0.84, 1),
+        matrix: composeMat(anchorX, anchorY, ringZ, tiltX, 0, rotZ, 0.8, 0.8, 1),
         opacity: 1 - p * 0.4,
       });
     } else if (mode === "slice") {
@@ -579,15 +637,13 @@ export function createHeroSceneRenderer(viewer) {
         slicerZ,
         showGoods: false,
       });
-      // 走査面に合わせたオレンジ枠
       const ringZ = anchorZ + (slicerZ - productMeta.minZ) * scale;
       items.push({
         handle: fx.cadScanRing,
-        matrix: composeMat(anchorX, anchorY, ringZ, tiltX, 0, rotZ, 0.86, 0.86, 1),
+        matrix: composeMat(anchorX, anchorY, ringZ, tiltX, 0, rotZ, 0.82, 0.82, 1),
         tint: tintRGBA("#FF7A24", 1),
       });
     } else {
-      // diagnose: 1層目が浮いたスタンド＋赤い警告枠
       items.push({
         handle: productHandle,
         matrix: placed,
@@ -598,7 +654,7 @@ export function createHeroSceneRenderer(viewer) {
       const pulse = 0.55 + 0.45 * Math.sin(p * Math.PI * 6);
       items.push({
         handle: fx.warnBox,
-        matrix: composeMat(anchorX - 18, anchorY - 8, anchorZ - 4, tiltX, tiltY, rotZ, 0.8, 0.8, 0.8),
+        matrix: composeMat(anchorX - 18, anchorY - 6, anchorZ - 4, tiltX, tiltY, rotZ, 0.76, 0.76, 0.76),
         opacity: pulse,
       });
     }
@@ -617,9 +673,9 @@ export function createHeroSceneRenderer(viewer) {
     const p = clamp(progress, 0, 1);
     const items = [{ handle: printerBaseHandle }];
 
-    // 既定の状態
+    // ヘッドは常に Y=0 の Xガントリー上を移動し、ベッドが bedY だけ前後スライドする
     let headX = 0;
-    let headY = 0;
+    let bedY = 0;
     let headZ = BED_Z + 52;
     let bedHeat = 0;
     let nozzleHeat = 0;
@@ -633,10 +689,12 @@ export function createHeroSceneRenderer(viewer) {
     let productLiftZ = 0;
     let filamentHex = productMeta.colorHex;
     let showFilament = true;
-    let filamentProgress = 1; // 1=ヘッドまで到達、0=スプールへ収納済み
+    let filamentProgress = 1;
+
+    // ベッドと一緒に動くエフェクトを格納する配列
+    const bedItems = [];
 
     if (mode === "prep") {
-      // 自動水平出し（5点プローブ）→ 予熱 → プライムライン
       ledHex = "#F59E0B";
       bedHeat = easeOut(p) * 0.72;
       nozzleHeat = easeOut(p) * 0.85;
@@ -649,38 +707,40 @@ export function createHeroSceneRenderer(viewer) {
         const nextPt = PROBE_POINTS[idx];
         const moveT = easeInOut(clamp(local / 0.52, 0, 1));
         headX = lerp(prevPt[0], nextPt[0], moveT);
-        headY = lerp(prevPt[1], nextPt[1], moveT);
-        // タッチプローブの上下動作
+        const targetY = lerp(prevPt[1], nextPt[1], moveT);
+        bedY = -targetY;
         const dip = local > 0.52 ? Math.sin(((local - 0.52) / 0.48) * Math.PI) : 0;
         headZ = BED_Z + 18 - dip * 16.5;
 
-        // 測定済みの点に緑のキャリブレーションドットを表示
         const doneCount = idx + (local > 0.72 ? 1 : 0);
         for (let i = 0; i < doneCount; i++) {
-          items.push({
+          bedItems.push({
             handle: fx.probeDot,
-            matrix: composeMat(PROBE_POINTS[i][0], PROBE_POINTS[i][1], BED_Z + 0.6),
+            x: PROBE_POINTS[i][0],
+            y: PROBE_POINTS[i][1],
+            z: BED_Z + 0.6,
           });
         }
       } else {
-        // 5点すべて完了ドット維持 + 前端のプライムライン吐出
         for (const pt of PROBE_POINTS) {
-          items.push({ handle: fx.probeDot, matrix: composeMat(pt[0], pt[1], BED_Z + 0.6), opacity: 0.75 });
+          bedItems.push({ handle: fx.probeDot, x: pt[0], y: pt[1], z: BED_Z + 0.6, opacity: 0.75 });
         }
         const purgeP = (p - 0.72) / 0.28;
-        headX = lerp(-68, 68, easeInOut(purgeP));
-        headY = -56;
+        headX = lerp(-66, 66, easeInOut(purgeP));
+        bedY = 34; // 前端付近（ローカル y=-34）をノズル直下（ワールド Y=0）へ送る
         headZ = BED_Z + 1.4;
-        const len = Math.max(2, headX - -68);
-        items.push({
+        const len = Math.max(2, headX - -66);
+        bedItems.push({
           handle: fx.purgeLine,
-          matrix: composeMat(-68, -56, BED_Z + 0.4, 0, 0, 0, len, 1, 1),
+          x: -66,
+          y: -34,
+          z: BED_Z + 0.4,
+          sx: len,
           tint: tintRGBA(productMeta.colorHex, 1),
         });
-        items.push({ handle: fx.hotTip, matrix: composeMat(headX, headY, headZ) });
+        items.push({ handle: fx.hotTip, matrix: composeMat(headX, 0, headZ) });
       }
     } else if (mode === "print") {
-      // 積層印刷 + ヘッド追従 + スプール回転 + AIカメラ見守り
       ledHex = "#2F6B52";
       bedHeat = 0.48;
       nozzleHeat = 0.9;
@@ -689,134 +749,129 @@ export function createHeroSceneRenderer(viewer) {
       spoolAngle = -timeSec * 1.4;
 
       const curH = productMeta.h * productClip;
-      const halfW = productMeta.w * 0.42;
-      const halfD = productMeta.d * 0.36;
+      const halfW = productMeta.w * 0.4;
+      const halfD = Math.min(28, productMeta.d * 0.34);
       headX = Math.sin(timeSec * 5.2) * halfW;
-      headY = Math.cos(timeSec * 3.1) * halfD;
+      bedY = -Math.cos(timeSec * 3.1) * halfD;
       headZ = BED_Z + curH + 0.6;
 
-      items.push({ handle: fx.hotTip, matrix: composeMat(headX, headY, headZ) });
+      items.push({ handle: fx.hotTip, matrix: composeMat(headX, 0, headZ) });
       items.push({ handle: fx.camCone, opacity: 0.75 + 0.25 * Math.sin(timeSec * 3) });
     } else if (mode === "done") {
-      // 完了：ガントリー退避・緑LED・完成品＋使用小物
+      // 完了：付属品を含めた最大高さより十分に上へガントリーを退避し、ベッドを手前へ差し出す
       ledHex = "#22C55E";
       bedHeat = 0.08;
       nozzleHeat = 0.05;
       headX = 72;
-      headY = 18;
-      headZ = 136;
+      bedY = -14;
+      headZ = clamp(BED_Z + productMeta.fullMaxZ + 18, 150, 198);
       showProduct = true;
       productClip = 1;
       showGoods = true;
     } else if (mode === "inspect") {
-      // 失敗状態の確認：1層目が浮いた造形物 + 糸くず + AIカメラの赤スキャン＆警告枠
       ledHex = Math.sin(timeSec * 7) > 0 ? "#EF4444" : "#F59E0B";
       bedHeat = 0.12;
       nozzleHeat = 0.15;
       headX = 72;
-      headY = 18;
-      headZ = 122;
+      bedY = -6;
+      headZ = 148;
       showProduct = true;
       productClip = 0.18;
-      productTiltY = -0.19; // 左側がめくれ上がっている
+      productTiltY = -0.19;
       productLiftZ = 10;
 
-      // 緩んだ糸くず
-      items.push({
-        handle: fx.spaghetti,
-        matrix: composeMat(-34, -18, BED_Z + 1),
-      });
-      // AIカメラの異常スキャンコーン（赤系）
+      bedItems.push({ handle: fx.spaghetti, x: -34, y: -18, z: BED_Z + 1 });
       items.push({
         handle: fx.camCone,
         tint: tintRGBA("#EF4444", 0.9),
         opacity: 0.8 + 0.2 * Math.sin(timeSec * 6),
       });
-      // めくれ角の警告枠
-      items.push({
+      bedItems.push({
         handle: fx.warnBox,
-        matrix: composeMat(-40, -14, BED_Z + 1, 0, 0, 0, 1.05, 1.05, 0.9),
+        x: -40,
+        y: -14,
+        z: BED_Z + 1,
+        sx: 1.05,
+        sy: 1.05,
+        sz: 0.9,
         opacity: 0.5 + 0.5 * Math.sin(timeSec * 8),
       });
     } else if (mode === "recal") {
-      // 設定修正＆再調整：台をより高温に予熱 + ブリム追加 + Zオフセット補正
       ledHex = p > 0.8 ? "#22C55E" : "#F59E0B";
       bedHeat = lerp(0.35, 0.95, easeOut(p));
       nozzleHeat = lerp(0.4, 0.9, easeOut(p));
-      // 定着改善ブリム枠が浮かび上がる
-      items.push({ handle: fx.brimFrame, opacity: easeOut(p * 1.4) });
+      bedItems.push({ handle: fx.brimFrame, x: 0, y: 0, z: 0, opacity: easeOut(p * 1.4) });
 
-      // 中央＋左右2点でZオフセット微調整
       const pts = [[-48, 0], [0, 0], [48, 0]];
       const seg = p * pts.length;
       const idx = Math.min(pts.length - 1, Math.floor(seg));
       const local = seg - idx;
-      const prevPt = idx === 0 ? [55, 10] : pts[idx - 1];
+      const prevPt = idx === 0 ? [55, 0] : pts[idx - 1];
       const nextPt = pts[idx];
       const mv = easeInOut(clamp(local / 0.5, 0, 1));
       headX = lerp(prevPt[0], nextPt[0], mv);
-      headY = lerp(prevPt[1], nextPt[1], mv);
+      bedY = 0;
       const dip = local > 0.5 ? Math.sin(((local - 0.5) / 0.5) * Math.PI) : 0;
       headZ = BED_Z + 18 - dip * 16.5;
 
       const doneCount = idx + (local > 0.7 ? 1 : 0);
       for (let i = 0; i < doneCount; i++) {
-        items.push({ handle: fx.probeDot, matrix: composeMat(pts[i][0], pts[i][1], BED_Z + 0.8) });
+        bedItems.push({ handle: fx.probeDot, x: pts[i][0], y: pts[i][1], z: BED_Z + 0.8 });
       }
     } else if (mode === "heat") {
-      // ノズル予熱（古い材料を挿した状態でサービス位置へ移動し加熱）
       activeSpoolId = prevColorId;
       filamentHex = "#E05A36";
       ledHex = "#F59E0B";
       nozzleHeat = easeOut(p);
       headX = 0;
-      headY = -16;
-      headZ = BED_Z + 62;
+      bedY = 0;
+      headZ = BED_Z + 66;
 
-      // 上昇する熱リング演出
       for (let i = 0; i < 3; i++) {
         const phase = (p * 2.4 + i / 3) % 1;
         const sc = 0.9 + phase * 1.15;
         items.push({
           handle: fx.heatRing,
-          matrix: composeMat(headX, headY, headZ - 2 + phase * 28, 0, 0, 0, sc, sc, 1.4),
+          matrix: composeMat(headX, 0, headZ - 2 + phase * 28, 0, 0, 0, sc, sc, 1.4),
           opacity: (1 - phase * 0.85) * 0.9 * Math.max(0.35, nozzleHeat),
         });
       }
-      items.push({ handle: fx.hotTip, matrix: composeMat(headX, headY, headZ), opacity: nozzleHeat });
+      items.push({ handle: fx.hotTip, matrix: composeMat(headX, 0, headZ), opacity: nozzleHeat });
     } else if (mode === "unload") {
-      // 古い材料を自動で逆送・排出
       activeSpoolId = prevColorId;
       filamentHex = "#E05A36";
       ledHex = "#F59E0B";
       nozzleHeat = 0.85;
       headX = 0;
-      headY = -16;
-      headZ = BED_Z + 62;
-      spoolAngle = p * Math.PI * 3.5; // 逆回転で巻き取る
+      bedY = 0;
+      headZ = BED_Z + 66;
+      spoolAngle = p * Math.PI * 3.5;
       filamentProgress = clamp(1 - p * 0.78, 0.22, 1);
 
-      // 排出方向を示す動くビーズ（ヘッドからスプールへ）
+      // ガイド曲線に沿ってヘッドからスプール方向へ流れる排出ビーズ
       for (let i = 0; i < 4; i++) {
         const ph = (p * 2.6 + i / 4) % 1;
-        const bx = lerp(headX, SPOOL_POS[0] - 10, ph);
-        const bz = lerp(headZ + 54, SPOOL_POS[2] + 26, ph) + Math.sin(ph * Math.PI) * 32;
+        const pt = cubicBezier(
+          [headX, 0, headZ + 52],
+          [lerp(headX, GUIDE_RING_POS[0], 0.35), 1, Math.max(255, headZ + 82)],
+          [GUIDE_RING_POS[0], 4, 260],
+          [SPOOL_POS[0] - 6, SPOOL_POS[1], SPOOL_POS[2] + 29],
+          ph
+        );
         items.push({
           handle: fx.hotTip,
-          matrix: composeMat(bx, lerp(headY, SPOOL_POS[1], ph), bz, 0, 0, 0, 1.15, 1.15, 1.15),
+          matrix: composeMat(pt[0], pt[1], pt[2], 0, 0, 0, 1.1, 1.1, 1.1),
           tint: tintRGBA("#F59E0B", 1),
         });
       }
     } else if (mode === "swap_user") {
-      // あなたの番です：古いスプールが外れ、青いスプールをセットするガイド演出
       ledHex = "#E05A36";
       nozzleHeat = 0.7;
       headX = 0;
-      headY = -16;
-      headZ = BED_Z + 62;
+      bedY = 0;
+      headZ = BED_Z + 66;
       showFilament = false;
 
-      // 古いスプールが右へ外れて消える
       const outP = clamp(p / 0.42, 0, 1);
       if (outP < 0.98) {
         items.push({
@@ -825,7 +880,6 @@ export function createHeroSceneRenderer(viewer) {
           opacity: 1 - outP,
         });
       }
-      // 新しい青いスプールが右からスライド装着
       const inP = clamp((p - 0.28) / 0.45, 0, 1);
       if (inP > 0.01) {
         items.push({
@@ -834,7 +888,6 @@ export function createHeroSceneRenderer(viewer) {
           opacity: easeOut(inP),
         });
       }
-      // スプール位置の点滅ガイドリング & 差込矢印
       const pulse = 0.55 + 0.45 * Math.sin(p * Math.PI * 6);
       items.push({
         handle: fx.guideRing,
@@ -844,66 +897,73 @@ export function createHeroSceneRenderer(viewer) {
       const bob = Math.sin(p * Math.PI * 6) * 6;
       items.push({
         handle: fx.arrowDown,
-        matrix: composeMat(headX, headY, headZ + 66 + bob),
+        matrix: composeMat(headX, 0, headZ + 66 + bob),
         opacity: 0.95,
       });
-      // 後半で新しい青フィラメントが差し込まれていく
       if (p > 0.65) {
         showFilament = true;
         filamentHex = productMeta.colorHex;
         filamentProgress = (p - 0.65) / 0.35;
       }
     } else if (mode === "purge") {
-      // 色が切り替わるまでパージ吐出（テラコッタ → 混色 → コバルト青）
       activeSpoolId = productMeta.colorId;
       filamentHex = productMeta.colorHex;
       ledHex = p > 0.85 ? "#22C55E" : "#3A63D8";
       nozzleHeat = 0.92;
       headX = -52;
-      headY = -36;
+      bedY = 28; // ベッドの左手前（ローカル y=-28）をノズル直下（Y=0）へ
       headZ = BED_Z + 30;
       spoolAngle = -p * Math.PI * 2.5;
 
-      // ノズル直下に溜まるパージコイル（色が徐々に青へ切り替わる）
       const rings = 9;
       const shown = Math.max(1, Math.ceil(p * rings));
       const palette = ["#E05A36", "#D95D48", "#B55D76", "#8360A8", "#5862C6", "#3A63D8", "#3A63D8", "#3A63D8", "#3A63D8"];
       for (let i = 0; i < shown; i++) {
         const ang = i * 1.1;
-        const r = 6 - i * 0.35;
-        const cx = headX + Math.cos(ang) * 2.2;
-        const cy = headY + Math.sin(ang) * 2.2;
-        const cz = BED_Z + 1 + i * 2.5;
-        items.push({
+        const r = Math.max(2.5, 6 - i * 0.35);
+        bedItems.push({
           handle: fx.unitCyl,
-          matrix: composeMat(cx, cy, cz, 0, 0, 0, Math.max(2.5, r), Math.max(2.5, r), 2.3),
+          x: headX + Math.cos(ang) * 2.2,
+          y: -28 + Math.sin(ang) * 2.2,
+          z: BED_Z + 1 + i * 2.5,
+          sx: r,
+          sy: r,
+          sz: 2.3,
           tint: tintRGBA(palette[i], 1),
         });
       }
-      // 垂れ下がる溶融ストランド
       const streamColor = p < 0.35 ? "#E05A36" : p < 0.6 ? "#8360A8" : "#3A63D8";
       items.push({
         handle: fx.unitCyl,
-        matrix: segmentMatrix([headX, headY, BED_Z + shown * 2.4], [headX, headY, headZ], 1.4),
+        matrix: segmentMatrix([headX, 0, BED_Z + shown * 2.4], [headX, 0, headZ], 1.4),
         tint: tintRGBA(streamColor, 1),
       });
-      items.push({ handle: fx.hotTip, matrix: composeMat(headX, headY, headZ) });
+      items.push({ handle: fx.hotTip, matrix: composeMat(headX, 0, headZ) });
     }
 
     // 共通：ステータスLEDバー
     items.push({ handle: fx.ledBar, tint: tintRGBA(ledHex, 1) });
 
-    // 共通：ヒートベッド発光
+    // 共通：Y軸スライドするビルドプレート本体＆ベッド上の要素
+    items.push({ handle: bedHandle, matrix: mat4Translate(0, bedY, 0) });
     if (bedHeat > 0.02) {
-      items.push({ handle: fx.bedGlow, opacity: bedHeat });
+      items.push({ handle: fx.bedGlow, matrix: mat4Translate(0, bedY, 0), opacity: bedHeat });
+    }
+    for (const bi of bedItems) {
+      items.push({
+        handle: bi.handle,
+        matrix: composeMat(bi.x || 0, (bi.y || 0) + bedY, bi.z || 0, 0, 0, 0, bi.sx ?? 1, bi.sy ?? 1, bi.sz ?? 1),
+        opacity: bi.opacity ?? 1,
+        tint: bi.tint,
+      });
     }
 
-    // 共通：Xガントリー・プリントヘッド・ノズル
+    // 共通：Xガントリー・プリントヘッド・ノズル（常に Y=0 で機械的に噛み合う）
     items.push({ handle: gantryHandle, matrix: composeMat(0, 0, headZ + 24) });
-    items.push({ handle: headBodyHandle, matrix: composeMat(headX, headY, headZ) });
+    items.push({ handle: headBodyHandle, matrix: composeMat(headX, 0, headZ) });
     items.push({
       handle: nozzleHandle,
-      matrix: composeMat(headX, headY, headZ),
+      matrix: composeMat(headX, 0, headZ),
       tint: nozzleHeat > 0.05 ? tintRGBA("#FF6E1E", nozzleHeat * 0.78) : undefined,
     });
 
@@ -915,36 +975,15 @@ export function createHeroSceneRenderer(viewer) {
       });
     }
 
-    // 共通：スプールからヘッドへのフィラメントガイド線
-    if (showFilament && filamentProgress > 0.02) {
-      const p0 = [SPOOL_POS[0] - 8, SPOOL_POS[1], SPOOL_POS[2] + 26];
-      const p1 = [108, 6, 192];
-      const p2 = [lerp(108, headX, 0.55), lerp(6, headY, 0.55), Math.min(208, Math.max(headZ + 68, 196))];
-      const p3 = [headX, headY, headZ + 52];
-      const pts = [p0, p1, p2, p3];
-      const totalSegs = pts.length - 1;
-      const drawAmt = filamentProgress * totalSegs;
-      for (let i = 0; i < totalSegs; i++) {
-        const segP = clamp(drawAmt - i, 0, 1);
-        if (segP <= 0.01) break;
-        const a = pts[i];
-        const b = [
-          lerp(a[0], pts[i + 1][0], segP),
-          lerp(a[1], pts[i + 1][1], segP),
-          lerp(a[2], pts[i + 1][2], segP),
-        ];
-        items.push({
-          handle: fx.unitCyl,
-          matrix: segmentMatrix(a, b, 1.45),
-          tint: tintRGBA(filamentHex, 1),
-        });
-      }
+    // 共通：滑らかな3次ベジェフィラメント経路
+    if (showFilament) {
+      pushFilamentCurve(items, fx.unitCyl, headX, headZ, filamentProgress, filamentHex);
     }
 
-    // 共通：造形中の製品モデル
+    // 共通：造形中の製品モデル（ビルドプレートと一緒に bedY だけ移動）
     if (showProduct && productHandle) {
       const toCenter = mat4Translate(-productMeta.cx, -productMeta.cy, -productMeta.minZ);
-      const placed = mat4Mul(composeMat(0, 0, BED_Z + productLiftZ, 0, productTiltY, 0), toCenter);
+      const placed = mat4Mul(composeMat(0, bedY, BED_Z + productLiftZ, 0, productTiltY, 0), toCenter);
       items.push({
         handle: productHandle,
         matrix: placed,

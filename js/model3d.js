@@ -107,13 +107,18 @@ void main() {
     }
   }
 
-  float key = max(dot(n, normalize(vec3(-0.45, -0.7, 0.85))), 0.0);
-  float fill = max(dot(n, normalize(vec3(0.8, -0.3, 0.2))), 0.0);
-  vec3 lit = col * (0.74 + 0.30 * key + 0.11 * fill);
+  vec3 keyDir = normalize(vec3(-0.45, -0.72, 0.86));
+  vec3 fillDir = normalize(vec3(0.82, -0.28, 0.24));
+  float key = max(dot(n, keyDir), 0.0);
+  float fill = max(dot(n, fillDir), 0.0);
+  float hemi = mix(0.66, 0.78, n.z * 0.5 + 0.5);
+  vec3 lit = col * (hemi + 0.32 * key + 0.11 * fill);
 
   if (isProp) {
-    float rim = pow(1.0 - max(dot(n, eye), 0.0), 3.0);
-    lit += rim * 0.07;
+    vec3 halfVec = normalize(keyDir + eye);
+    float spec = pow(max(dot(n, halfVec), 0.0), 28.0);
+    float rim = pow(1.0 - max(dot(n, eye), 0.0), 3.2);
+    lit += vec3(spec * 0.14 + rim * 0.06);
     if (uTint.a > 0.001) {
       lit = mix(lit, uTint.rgb, uTint.a);
     }
