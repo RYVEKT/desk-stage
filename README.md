@@ -25,10 +25,10 @@ Hero (AI operation demo) → 任せられること → 仕組み → 使い道 �
 ├── styles/
 │   ├── tokens.css       # Colors, type, spacing
 │   ├── base.css         # Reset, Japanese typography, reduced motion
-│   ├── layout.css       # Header, footer, buttons, section rhythm
+│   ├── layout.css       # Footer, buttons, section rhythm
 │   └── sections.css     # Page sections and their breakpoints
 └── js/
-    ├── main.js          # Mobile menu and current-section marker
+    ├── main.js          # Entry point (initializes hero demo)
     ├── hero.js          # Hero demo: a request, the AI operating the printer, and a 3D camera view
     ├── viewer-ui.js     # Rotation and visibility loop
     ├── model3d.js       # Small WebGL viewer and mesh builder
