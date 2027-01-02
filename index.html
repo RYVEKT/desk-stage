@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="styles/tokens.css?v=20270102-14">
   <link rel="stylesheet" href="styles/base.css?v=20270102-14">
   <link rel="stylesheet" href="styles/layout.css?v=20270102-14">
-  <link rel="stylesheet" href="styles/sections.css?v=20270102-18">
+  <link rel="stylesheet" href="styles/sections.css?v=20270102-15">
 </head>
 <body id="top">
   <a href="#main" class="skip-link">本文へ移動</a>
@@ -65,36 +65,20 @@
         </div>
 
         <div class="demo" id="demo">
-          <div class="demo-user">
-            <div class="demo-bar">
-              <p class="demo-zone-label">ユーザーの操作画面</p>
-              <button type="button" class="demo-replay" id="demo-replay">もう一度見る</button>
-            </div>
-            <div class="demo-chat" aria-live="polite">
-              <p class="bubble bubble-me" id="demo-prompt">鍵と印鑑を分けて置けるトレイを作って</p>
-              <div class="demo-reply-row">
-                <span class="demo-ai-badge" aria-hidden="true">AI</span>
-                <p class="bubble bubble-ai" id="demo-reply">幅145mm・名前入りで設計しました。設定を合わせて印刷を始めます。</p>
-              </div>
-            </div>
+          <div class="demo-head">
+            <p class="demo-label">操作イメージ</p>
+            <p class="bubble bubble-me" id="demo-prompt">鍵と印鑑を分けて置けるトレイを作って</p>
           </div>
-
-          <div class="demo-printer">
-            <div class="demo-bar demo-bar-printer">
-              <p class="demo-agent-title">AIが本体を自動操作</p>
-              <span class="demo-hint">ドラッグで回転</span>
-            </div>
-            <div class="demo-stage" id="demo-stage">
-              <canvas id="demo-canvas" class="demo-canvas" tabindex="0" role="img" aria-label="AIが操作している本体の様子を表す3Dプレビュー。ドラッグや矢印キーで回せます"></canvas>
-              <p id="demo-fallback" class="demo-fallback" hidden>お使いの環境では3Dモデルを表示できません。</p>
-              <span class="demo-view" id="demo-view"></span>
-              <span class="demo-status" id="demo-status"></span>
-              <span class="demo-telemetry" id="demo-telemetry"></span>
-              <div class="demo-progress" aria-hidden="true"><i id="demo-progress"></i></div>
-            </div>
-            <div class="demo-agent">
-              <ol class="demo-log" id="demo-log"></ol>
-            </div>
+          <div class="demo-stage">
+            <canvas id="demo-canvas" class="demo-canvas" tabindex="0" role="img" aria-label="AIが操作している本体の様子を表す3Dプレビュー。ドラッグや矢印キーで回せます"></canvas>
+            <p id="demo-fallback" class="demo-fallback" hidden>お使いの環境では3Dモデルを表示できません。</p>
+            <span class="demo-view" id="demo-view"></span>
+            <span class="demo-status" id="demo-status"></span>
+            <div class="demo-progress" aria-hidden="true"><i id="demo-progress"></i></div>
+          </div>
+          <div class="demo-agent">
+            <p class="demo-agent-title">AIがプリンターを操作</p>
+            <ol class="demo-log" id="demo-log"></ol>
           </div>
         </div>
       </div>
@@ -260,6 +244,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/main.js?v=20270102-18"></script>
+  <script type="module" src="js/main.js?v=20270102-17"></script>
 </body>
 </html>
