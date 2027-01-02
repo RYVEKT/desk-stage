@@ -29,7 +29,7 @@ function initSectionNavSpy() {
     }
   });
 
-  const topSections = [document.querySelector(".section-tight-top")].filter(Boolean);
+  const topSections = [document.querySelector(".section-hero")].filter(Boolean);
 
   let currentId = null;
 

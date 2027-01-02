@@ -1,67 +1,56 @@
 :root {
-  /* Surfaces — Warm Home Product (A) × Minimal Hardware Launch (C) */
-  --bg-ground: #F7F5F0;
-  --bg-surface: #EFECE4;
-  --bg-surface-subtle: #E7E3D8;
-  --bg-hover: #ECE8DE;
+  /* Surfaces — Apple Product Launch System */
+  --bg-ground: #FFFFFF;
+  --bg-surface: #F5F5F7;
+  --bg-surface-elevated: #FBFBFD;
+  --bg-hover: #E8E8ED;
   --bg-white: #FFFFFF;
-  --bg-dark: #191817;
-  --bg-dark-card: #23211F;
+  --bg-dark: #000000;
+  --bg-dark-card: #161617;
   --bg-navy: #0A1230; /* Preserved for .ryvekt-footer 3D scene */
 
   /* Ink */
-  --ink-primary: #1C1B19;
-  --ink-secondary: #57534E;
-  --ink-muted: #78716C;
-  --ink-subtle: #A8A29E;
+  --ink-primary: #1D1D1F;
+  --ink-secondary: #6E6E73;
+  --ink-muted: #86868B;
+  --ink-subtle: #A1A1A6;
   --ink-on-accent: #FFFFFF;
-  --ink-on-dark: #F7F5F0;
-  --ink-on-dark-muted: #A8A29E;
+  --ink-on-dark: #F5F5F7;
+  --ink-on-dark-muted: #86868B;
 
-  /* Borders & Hairlines */
-  --line-hairline: rgba(28, 27, 25, 0.09);
-  --line-control: rgba(28, 27, 25, 0.16);
-  --line-strong: rgba(28, 27, 25, 0.28);
-  --line-dark: rgba(247, 245, 240, 0.12);
-  --line-swatch: rgba(28, 27, 25, 0.18);
+  /* Hairlines */
+  --line-hairline: rgba(0, 0, 0, 0.08);
+  --line-control: rgba(0, 0, 0, 0.14);
+  --line-strong: rgba(0, 0, 0, 0.24);
+  --line-dark: rgba(255, 255, 255, 0.1);
 
-  /* Brand & Semantic Accents */
-  --accent-brand: #E05A36;
-  --accent-brand-hover: #C84B2A;
-  --accent-brand-soft: #FDF1EC;
-  --accent-brand-border: #F5CFC2;
-  --accent-action: #1C1B19;
-  --accent-action-hover: #33312E;
+  /* Brand & Interactive Accents */
+  --accent-brand: #0071E3;
+  --accent-brand-hover: #0077ED;
+  --accent-brand-dark: #2997FF;
+  --accent-brand-soft: rgba(0, 113, 227, 0.08);
+  --accent-brand-border: rgba(0, 113, 227, 0.2);
 
-  --accent-ok: #15803D;
-  --accent-ok-ink: #14532D;
-  --accent-ok-soft: #ECFDF3;
-  --accent-ok-border: #BBF7D0;
+  /* Subtle Studio Elevation */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04);
+  --shadow-stage: 0 32px 80px -36px rgba(0, 0, 0, 0.16);
 
-  --accent-warn: #C2410C;
-  --accent-warn-ink: #9A3412;
-  --accent-warn-soft: #FFF7ED;
-  --accent-warn-border: #FED7AA;
-
-  /* Elevation */
-  --shadow-sm: 0 1px 2px rgba(28, 27, 25, 0.05);
-  --shadow-card: 0 1px 2px rgba(28, 27, 25, 0.04), 0 14px 36px -14px rgba(28, 27, 25, 0.09);
-  --shadow-device: 0 24px 60px -22px rgba(28, 27, 25, 0.16), 0 4px 12px rgba(28, 27, 25, 0.05);
-
-  /* Typography */
-  --font-display: "Plus Jakarta Sans", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
-  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Typography — Apple System Japanese First */
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
 
   /* Geometry */
   --radius-btn: 9999px;
   --radius-sm: 12px;
-  --radius-md: 20px;
+  --radius-md: 22px;
   --radius-lg: 28px;
+  --radius-xl: 34px;
   --radius-pill: 9999px;
 
   /* Layout */
-  --content-max: 1140px;
+  --content-max: 1120px;
   --container-max: 1360px; /* Preserved for .ryvekt-footer */
-  --header-height: 68px;
+  --header-height: 52px;
 }
