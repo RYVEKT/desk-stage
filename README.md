@@ -12,7 +12,7 @@ Static HTML + CSS + native ES Modules. No build step and no JavaScript library.
 
 ## Page
 
-Hero (AI operation demo) → 任せる → 仕組み → 使い道 → お問い合わせ
+Hero (AI operation demo) → 任せられること → 仕組み → 使い道 → お問い合わせ
 
 ## Structure
 

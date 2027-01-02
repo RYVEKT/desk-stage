@@ -31,7 +31,7 @@
         Easy3DPrint <small>by RYVEKT</small>
       </a>
       <nav class="site-nav" aria-label="ページ内ナビゲーション">
-        <a href="#why">任せる</a>
+        <a href="#why">任せられること</a>
         <a href="#how">仕組み</a>
         <a href="#usecases">使い道</a>
       </nav>
@@ -39,7 +39,7 @@
       <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu">メニュー</button>
     </div>
     <nav class="mobile-menu container" id="mobile-menu" aria-label="モバイルナビゲーション" hidden>
-      <a href="#why">任せる</a>
+      <a href="#why">任せられること</a>
       <a href="#how">仕組み</a>
       <a href="#usecases">使い道</a>
     </nav>
@@ -53,7 +53,7 @@
             <span><em>AIに話すだけ</em>で使える</span>
             <span>3Dプリンター</span>
           </h1>
-          <p class="hero-body">作りたいものや困りごとを言葉で伝えるだけで、設計や印刷設定から本体の操作・見守り・手入れの案内までAI経由で行えます。誰もが簡単に使える3Dプリンターの構想です。</p>
+          <p class="hero-body">作りたいものや困りごとを言葉で伝えるだけで、設計や印刷設定から本体の操作・見守り・手入れの案内までAIに任せられます。誰もが簡単に使える3Dプリンターの構想です。</p>
           <div class="hero-scenes">
             <p class="hero-scenes-label" id="hero-scenes-label">イメージを見てみる</p>
             <div class="demo-controls" role="group" aria-labelledby="hero-scenes-label">
@@ -70,8 +70,8 @@
             <p class="bubble bubble-me" id="demo-prompt">鍵と印鑑を分けて置けるトレイを作って</p>
           </div>
           <div class="demo-stage">
-            <canvas id="demo-canvas" class="demo-canvas" tabindex="0" role="img" aria-label="AIが操作している本体の様子を表す3Dの見本。ドラッグや矢印キーで回せます"></canvas>
-            <p id="demo-fallback" class="demo-fallback" hidden>お使いの環境では立体の見本を表示できません。</p>
+            <canvas id="demo-canvas" class="demo-canvas" tabindex="0" role="img" aria-label="AIが操作している本体の様子を表す3Dプレビュー。ドラッグや矢印キーで回せます"></canvas>
+            <p id="demo-fallback" class="demo-fallback" hidden>お使いの環境では3Dモデルを表示できません。</p>
             <span class="demo-view" id="demo-view"></span>
             <span class="demo-status" id="demo-status"></span>
             <div class="demo-progress" aria-hidden="true"><i id="demo-progress"></i></div>
@@ -87,21 +87,21 @@
     <section class="section section-deep" id="why" aria-labelledby="why-title">
       <div class="container">
         <div class="section-head">
-          <p class="kicker">任せる</p>
+          <p class="kicker">任せられること</p>
           <h2 class="section-title" id="why-title"><span class="nw">印刷そのものより難しい</span><span class="nw">「操作と運用」</span></h2>
-          <p class="section-lead">3Dプリンターは本体を買ってから覚えることがいくつもあります。そうした作業の一つひとつをAI経由で終えられるようにします。</p>
+          <p class="section-lead">3Dプリンターは本体を買ってから覚えることがいくつもあります。そうした手間を一つひとつAIに任せられるようにします。</p>
         </div>
         <table class="tasks">
           <thead>
             <tr><th scope="col">やること</th><th scope="col">これまで（自分で）</th><th scope="col">Easy3DPrint（AIを通して）</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">3Dデータを作る</th><td>CADソフトを覚えて描く</td><td>欲しい形を伝えるだけでAIが生成</td></tr>
+            <tr><th scope="row">3Dデータを作る</th><td>CADソフトを覚えて設計する</td><td>欲しい形を伝えるだけでAIが生成</td></tr>
             <tr><th scope="row">印刷の設定</th><td>スライサーで数値を調整</td><td>材料と形に合う条件をAIが自動設定</td></tr>
-            <tr><th scope="row">本体の準備と操作</th><td>水平や温度を手で合わせる</td><td>AIが本体に指示して動かす</td></tr>
+            <tr><th scope="row">本体の準備と操作</th><td>水平出しや温度設定を手動で行う</td><td>AIが本体に指示して動かす</td></tr>
             <tr><th scope="row">印刷中の見守り</th><td>ときどき様子を見に行く</td><td>AIが監視して異常時に自動停止</td></tr>
             <tr><th scope="row">失敗したとき</th><td>原因を調べて何度も試す</td><td>AIが原因を推定して設定を直し再印刷</td></tr>
-            <tr><th scope="row">手入れと材料</th><td>時期も手順も自分で調べる</td><td>適切なタイミングでAIが手順を案内</td></tr>
+            <tr><th scope="row">手入れと材料交換</th><td>時期も手順も自分で調べる</td><td>適切なタイミングでAIが手順を案内</td></tr>
           </tbody>
         </table>
         <p class="tasks-note">人が行うのは会話と、材料を差し込んだり完成品を取り出したりする手作業だけです。</p>
@@ -113,7 +113,7 @@
         <div class="section-head">
           <p class="kicker">仕組み</p>
           <h2 class="section-title" id="how-title"><span class="nw">人と本体のあいだに</span><span class="nw">AIが入る仕組み</span></h2>
-          <p class="section-lead">本体の状態を読み、判断し、操作する。この往復をAIが受け持つので、設定画面や数値と向き合う必要がありません。</p>
+          <p class="section-lead">本体の状態を読み取り、判断して操作する。この一連の流れをAIが担うので、設定画面や数値と向き合う必要がありません。</p>
         </div>
         <ol class="steps">
           <li class="step">
@@ -125,7 +125,7 @@
             <div class="step-text">
               <span class="step-num">01</span>
               <h3>人が話す</h3>
-              <p>使うのは会話だけ。AIは分からないことを聞き返し、始める前に内容を確かめます。</p>
+              <p>操作は会話だけ。AIは分からない点を聞き返し、印刷前に内容を確認します。</p>
             </div>
           </li>
           <li class="step">
@@ -155,7 +155,7 @@
             <div class="step-text">
               <span class="step-num">03</span>
               <h3>本体が状態を返す</h3>
-              <p>温度、進み具合、カメラの映像をAIが受け取り、次の操作や人への知らせを決めます。</p>
+              <p>温度、進み具合、カメラの映像をAIが受け取り、次の操作を行うか、人に知らせるかを判断します。</p>
             </div>
           </li>
         </ol>
@@ -188,7 +188,7 @@
             <img src="assets/tag.webp" width="720" height="540" alt="名前が浮き出た紺色の迷子札" loading="lazy">
             <div>
               <h3>名入れのギフト</h3>
-              <p>キーホルダー、ペットの迷子札、記念日のプレート。ひとつだけの贈りものに。</p>
+              <p>キーホルダー、ペットの迷子札、記念日のプレート。世界にひとつだけの贈りものを作れます。</p>
             </div>
           </li>
           <li class="use">
@@ -205,7 +205,7 @@
     <section class="section cta" aria-labelledby="cta-title">
       <div class="container">
         <h2 class="section-title" id="cta-title"><span class="nw">この構想へのご意見を</span><span class="nw">お聞かせください</span></h2>
-        <p>「こんなものが作れたら面白い」というアイデアや、ハードウェア・AI開発へのご関心をお待ちしています。</p>
+        <p>「こんなものが作れたら面白い」というアイデアや、ハードウェア・AI開発に関心のある方からのご連絡をお待ちしています。</p>
         <div class="cta-actions">
           <a class="btn btn-primary" href="https://ryvekt-web.pages.dev/#contact" target="_blank" rel="noopener noreferrer">お問い合わせ <span aria-hidden="true">↗&#xFE0E;</span></a>
           <a class="btn btn-ghost" href="https://ryvekt-web.pages.dev/" target="_blank" rel="noopener noreferrer">RYVEKTについて</a>
@@ -219,7 +219,7 @@
       <div class="footer-grid">
         <div class="footer-about">
           <a href="#top" class="brand"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1F1C19"/><path d="M16 6.2L24.2 10.8L16 15.4L7.8 10.8Z" fill="#F08A63"/><path d="M7.8 15.2L16 19.8L24.2 15.2M7.8 20.1L16 24.7L24.2 20.1" stroke="#FAF7F2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Easy3DPrint</a>
-          <p>RYVEKT によるビジネス構想（仮称）です。ページ内の寸法や画面は体験を伝えるための構想モデルです。</p>
+          <p>RYVEKT によるビジネス構想（仮称）です。ページ内の寸法や画面は体験を伝えるためのイメージです。</p>
         </div>
         <div>
           <h2>RYVEKT プロジェクト</h2>
@@ -244,6 +244,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/main.js?v=20270102-16"></script>
+  <script type="module" src="js/main.js?v=20270102-17"></script>
 </body>
 </html>
