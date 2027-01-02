@@ -15,12 +15,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=20270102-7">
-  <link rel="stylesheet" href="styles/base.css?v=20270102-7">
-  <link rel="stylesheet" href="styles/layout.css?v=20270102-7">
-  <link rel="stylesheet" href="styles/components.css?v=20270102-7">
-  <link rel="stylesheet" href="styles/sections.css?v=20270102-7">
-  <link rel="stylesheet" href="styles/responsive.css?v=20270102-7">
+  <link rel="stylesheet" href="styles/tokens.css?v=20270102-8">
+  <link rel="stylesheet" href="styles/base.css?v=20270102-8">
+  <link rel="stylesheet" href="styles/layout.css?v=20270102-8">
+  <link rel="stylesheet" href="styles/components.css?v=20270102-8">
+  <link rel="stylesheet" href="styles/sections.css?v=20270102-8">
+  <link rel="stylesheet" href="styles/responsive.css?v=20270102-8">
   <script type="importmap">
     {
       "imports": {
@@ -81,7 +81,7 @@
     <!-- 00 / Hero -->
     <section class="section section-tight-top">
       <div class="container hero-grid">
-        <div>
+        <div class="hero-copy">
           <h1 class="hero-title">
             <span class="hero-line">3Dプリンターを、</span>
             <span class="hero-line hero-title-accent">みんなの道具に。</span>
@@ -97,7 +97,7 @@
         <div class="preview-card">
           <div class="hero-prompt-bar">
             <span class="hero-prompt-tag">AI 設計</span>
-            <p class="hero-prompt-text" id="hero-prompt-text">「スマホと充電ケーブル3本をすっきり置けるスタンド」</p>
+            <p class="hero-prompt-text" id="hero-prompt-text">「スマホとケーブル3本を置けるスタンド」</p>
           </div>
           <div class="preview-stage">
             <canvas id="hero-canvas" class="viewer-canvas hero-canvas" tabindex="0" role="img" aria-label="AIが設計した3Dモデルが下から1層ずつ印刷される立体プレビュー。ドラッグや左右の矢印キーで回せます"></canvas>
@@ -115,48 +115,61 @@
       </div>
     </section>
 
-    <!-- 01 / Why — Core Problem Diagrams -->
+    <!-- 01 / Why — Side-by-Side Architectural Diagrams -->
     <section class="section section-alt" id="why">
       <div class="container">
-        <p class="section-eyebrow">01 / Why</p>
-        <h2 class="section-title"><span class="nw">なぜ、3Dプリンターだけ</span><span class="nw">みんなの道具にならないのか。</span></h2>
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">01 / Why</p>
+            <h2 class="section-title"><span class="nw">なぜ、3Dプリンターだけ</span><span class="nw">みんなの道具にならないのか。</span></h2>
+          </div>
+          <p class="section-aside">市場は成熟しても、使う人はまだ一部。途中の専門工程を丸ごと省くのが鍵です。</p>
+        </div>
 
-        <div class="diagram-stack">
+        <div class="diagram-grid">
           <!-- Diagram 1: Adoption Gap Bars -->
           <div class="diagram-card" data-reveal>
             <div class="diagram-head">
               <h3 class="diagram-title">身近なデバイスとの普及ギャップ</h3>
-              <span class="diagram-sub">市場は成熟しても、使う人はまだ一部</span>
+              <span class="diagram-sub">日常の浸透度イメージ</span>
             </div>
             <div class="gap-bars" role="list" aria-label="デバイスごとの浸透イメージ">
-              <div class="gap-row" role="listitem">
-                <span class="gap-name">スマートフォン</span>
+              <div class="gap-item" role="listitem">
+                <div class="gap-meta">
+                  <span class="gap-name">スマートフォン</span>
+                  <span class="gap-tag">誰もが日常で使う</span>
+                </div>
                 <div class="gap-track"><div class="gap-fill" style="--w: 96%"></div></div>
-                <span class="gap-tag">誰もが日常で使う</span>
               </div>
-              <div class="gap-row" role="listitem">
-                <span class="gap-name">パソコン</span>
+              <div class="gap-item" role="listitem">
+                <div class="gap-meta">
+                  <span class="gap-name">パソコン</span>
+                  <span class="gap-tag">仕事・学びの標準</span>
+                </div>
                 <div class="gap-track"><div class="gap-fill" style="--w: 88%"></div></div>
-                <span class="gap-tag">仕事・学びの標準</span>
               </div>
-              <div class="gap-row" role="listitem">
-                <span class="gap-name">紙のプリンター</span>
+              <div class="gap-item" role="listitem">
+                <div class="gap-meta">
+                  <span class="gap-name">紙のプリンター</span>
+                  <span class="gap-tag">押すだけで出てくる</span>
+                </div>
                 <div class="gap-track"><div class="gap-fill" style="--w: 82%"></div></div>
-                <span class="gap-tag">押すだけで出てくる</span>
               </div>
-              <div class="gap-row is-highlight" role="listitem">
-                <span class="gap-name">3Dプリンター</span>
+              <div class="gap-item is-highlight" role="listitem">
+                <div class="gap-meta">
+                  <span class="gap-name">3Dプリンター</span>
+                  <span class="gap-tag">まだギーク・専門家中心</span>
+                </div>
                 <div class="gap-track"><div class="gap-fill is-accent" style="--w: 18%"></div></div>
-                <span class="gap-tag">まだギーク・専門家中心</span>
               </div>
             </div>
           </div>
 
-          <!-- Diagram 2: Workflow Compression (Before vs Easy3DPrint) -->
+          <!-- Diagram 2: Workflow Compression (Before -> Bridge -> After) -->
           <div class="diagram-card" data-reveal>
             <div class="diagram-head">
               <h3 class="diagram-title">「抱き合わせ」で途中の壁を消す</h3>
-              <span class="diagram-sub">AIアプリ × 専用小型ハードで2ステップへ</span>
+              <span class="diagram-sub">5工程から2ステップへ</span>
             </div>
 
             <div class="flow-compare">
@@ -175,14 +188,16 @@
                 </div>
               </div>
 
+              <div class="flow-divider" aria-hidden="true">
+                <span class="flow-divider-pill">↓ AIアプリ × 小型ハードで自動化</span>
+              </div>
+
               <div class="flow-lane is-after">
                 <span class="flow-lane-label">Easy3DPrint</span>
-                <div class="flow-nodes">
+                <div class="flow-nodes flow-nodes-simple">
                   <span class="flow-node is-strong">言葉で伝える</span>
-                  <span class="flow-arrow" aria-hidden="true">→</span>
-                  <span class="flow-bridge">AIアプリ ＋ 小型ハードが自動化</span>
-                  <span class="flow-arrow" aria-hidden="true">→</span>
-                  <span class="flow-node is-strong is-accent">印刷</span>
+                  <span class="flow-arrow is-accent" aria-hidden="true">→</span>
+                  <span class="flow-node is-strong is-accent">部屋で印刷</span>
                 </div>
               </div>
             </div>
@@ -192,7 +207,7 @@
     </section>
 
     <!-- 02 / How It Works — Editorial Scroll-Driven Showcase -->
-    <section class="section section-dark" id="story" data-active-step="1">
+    <section class="section section-dark section-story" id="story" data-active-step="1">
       <div class="container">
         <div class="story-header">
           <p class="section-eyebrow">02 / How It Works</p>
@@ -200,7 +215,7 @@
         </div>
 
         <div class="story-grid">
-          <!-- Left: Clean Editorial Chapters (No Clunky Boxes) -->
+          <!-- Left: Clean Editorial Chapters -->
           <div class="story-steps">
             <div class="story-rail" aria-hidden="true">
               <div class="story-rail-fill" id="story-progress-fill"></div>
@@ -252,14 +267,11 @@
                       <p class="phone-prompt">「玄関の鍵と印鑑を分けて置けるトレイ。幅145mm」</p>
                       <div class="phone-preview">
                         <svg viewBox="0 0 220 120" fill="none" aria-hidden="true">
-                          <!-- Subtle isometric tray generated from prompt -->
                           <path d="M36 66L110 34L184 66L110 98L36 66Z" fill="#EFECE4" stroke="#1C1B19" stroke-width="1.4"/>
                           <path d="M36 66V79L110 111L184 79V66" fill="#E4DFD4" stroke="#1C1B19" stroke-width="1.4" stroke-linejoin="round"/>
                           <path d="M110 98V111" stroke="#1C1B19" stroke-width="1.4"/>
-                          <!-- Inner pocket + divider -->
                           <path d="M52 66L110 41L168 66L110 91L52 66Z" fill="#F9F7F2" stroke="#E05A36" stroke-width="1.5"/>
                           <path d="M84 52L142 77" stroke="#E05A36" stroke-width="1.6" stroke-linecap="round"/>
-                          <!-- Dimension lines -->
                           <line x1="36" y1="24" x2="110" y2="24" stroke="#78716C" stroke-width="1" stroke-dasharray="3 3"/>
                           <text x="148" y="28" fill="#57534E" font-family="JetBrains Mono, monospace" font-size="10">145 mm</text>
                         </svg>
@@ -278,18 +290,13 @@
                 <div class="story-scene" data-scene="2" aria-hidden="true">
                   <div class="blueprint-box" aria-label="180mm造形エリアの自動検証図">
                     <svg class="blueprint-svg" viewBox="0 0 340 216" fill="none" aria-hidden="true">
-                      <!-- Subtle build plate grid -->
                       <rect x="44" y="20" width="252" height="168" rx="18" fill="#181715" stroke="rgba(247,245,240,0.18)" stroke-width="1.2"/>
-                      <!-- Corner precision ticks -->
                       <path d="M60 36H70M60 36V46M280 36H270M280 36V46M60 172H70M60 172V162M280 172H270M280 172V162" stroke="rgba(247,245,240,0.35)" stroke-width="1.4" stroke-linecap="round"/>
-                      <!-- Subtle crosshairs -->
                       <line x1="170" y1="30" x2="170" y2="178" stroke="rgba(247,245,240,0.06)" stroke-width="1"/>
                       <line x1="56" y1="104" x2="284" y2="104" stroke="rgba(247,245,240,0.06)" stroke-width="1"/>
-                      <!-- Verified 3D tray footprint -->
                       <rect x="94" y="56" width="152" height="96" rx="16" fill="rgba(224,90,54,0.16)" stroke="#E05A36" stroke-width="2"/>
                       <rect x="104" y="66" width="132" height="76" rx="10" fill="rgba(224,90,54,0.08)" stroke="rgba(224,90,54,0.55)" stroke-width="1.2" stroke-dasharray="4 3"/>
                       <line x1="184" y1="66" x2="184" y2="142" stroke="rgba(224,90,54,0.65)" stroke-width="1.4"/>
-                      <!-- Clean dimension callouts -->
                       <text x="170" y="109" text-anchor="middle" fill="#FAF8F5" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500">145 × 95 mm</text>
                       <text x="170" y="205" text-anchor="middle" fill="#A8A29E" font-family="JetBrains Mono, monospace" font-size="11">BUILD AREA 180 × 180 mm</text>
                     </svg>
@@ -314,35 +321,25 @@
                         <stop offset="100%" stop-color="#191816"/>
                       </linearGradient>
                     </defs>
-                    <!-- Soft studio floor shadow -->
                     <ellipse cx="170" cy="214" rx="106" ry="11" fill="#000000" opacity="0.5"/>
-                    <!-- Wireless arc from app -->
                     <path d="M158 18C165 13 175 13 182 18" stroke="#E05A36" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
                     <path d="M163 24C167 21 173 21 177 24" stroke="#E05A36" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
-                    <!-- Compact matte enclosure -->
                     <rect x="78" y="34" width="184" height="172" rx="30" fill="url(#bodyGrad)"/>
                     <rect x="78.75" y="34.75" width="182.5" height="170.5" rx="29.25" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
-                    <!-- Subtle top lid seam & status LED -->
                     <line x1="94" y1="54" x2="246" y2="54" stroke="#D8D1C4" stroke-width="1"/>
                     <circle cx="232" cy="44" r="3.5" fill="#E05A36"/>
-                    <!-- Recessed chamber window -->
                     <rect x="100" y="68" width="140" height="98" rx="18" fill="url(#glassGrad)" stroke="#D4CCC0" stroke-width="1.5"/>
-                    <!-- Brushed rail -->
                     <rect x="112" y="87" width="116" height="4" rx="2" fill="#57534E"/>
-                    <!-- Gliding print head -->
                     <g class="hw-head">
                       <rect x="155" y="80" width="30" height="22" rx="6" fill="#F7F5F0"/>
                       <rect x="161" y="86" width="18" height="4" rx="2" fill="#D6CFC2"/>
                       <path d="M166 102H174L171.5 110H168.5L166 102Z" fill="#E05A36"/>
                     </g>
-                    <!-- Build plate & layered printed tray -->
                     <rect x="122" y="148" width="96" height="5" rx="2.5" fill="#78716C"/>
                     <rect x="142" y="124" width="56" height="24" rx="6" fill="#E05A36"/>
                     <line x1="142" y1="132" x2="198" y2="132" stroke="#FAF7F0" stroke-opacity="0.32" stroke-width="1.4"/>
                     <line x1="142" y1="140" x2="198" y2="140" stroke="#FAF7F0" stroke-opacity="0.32" stroke-width="1.4"/>
-                    <!-- Subtle glass highlight -->
                     <path d="M112 76L134 76" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-linecap="round"/>
-                    <!-- Minimalist bottom touch bar -->
                     <rect x="132" y="180" width="76" height="12" rx="6" fill="#DFD9CD"/>
                     <circle cx="144" cy="186" r="3" fill="#15803D"/>
                     <rect x="154" y="184.5" width="40" height="3" rx="1.5" fill="#9E978C"/>
@@ -360,41 +357,58 @@
       </div>
     </section>
 
-    <!-- 03 / Use Cases — Compact 4-Tile Visual Grid -->
+    <!-- 03 / Use Cases — Refined Editorial 4-Tile Grid -->
     <section class="section" id="usecases">
       <div class="container">
-        <p class="section-eyebrow">03 / Use Cases</p>
-        <h2 class="section-title"><span class="nw">暮らしから趣味まで、</span><span class="nw">広がる使い道。</span></h2>
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">03 / Use Cases</p>
+            <h2 class="section-title"><span class="nw">暮らしから趣味まで、</span><span class="nw">広がる使い道。</span></h2>
+          </div>
+          <p class="section-aside">日常のちょっとした不便から趣味の空間づくりまで。推し活はその一例です。</p>
+        </div>
 
         <div class="usecase-tiles" data-reveal>
           <article class="usecase-tile">
-            <span class="usecase-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
-            </span>
+            <div class="usecase-top">
+              <span class="usecase-index mono">01</span>
+              <span class="usecase-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+              </span>
+            </div>
             <h3 class="usecase-title">デスク整理</h3>
             <p class="usecase-short">スマホスタンド・ケーブルホルダー・仕切り</p>
           </article>
 
           <article class="usecase-tile">
-            <span class="usecase-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
-            </span>
+            <div class="usecase-top">
+              <span class="usecase-index mono">02</span>
+              <span class="usecase-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+              </span>
+            </div>
             <h3 class="usecase-title">暮らしの小物・補修</h3>
             <p class="usecase-short">玄関キートレイ・棚フック・小さな交換パーツ</p>
           </article>
 
           <article class="usecase-tile">
-            <span class="usecase-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3-5-1s3.5 1 5 1zm0 0c1.5-3 5-3 5-1s-3.5 1-5 1z"/></svg>
-            </span>
+            <div class="usecase-top">
+              <span class="usecase-index mono">03</span>
+              <span class="usecase-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3-5-1s3.5 1 5 1zm0 0c1.5-3 5-3 5-1s-3.5 1-5 1z"/></svg>
+              </span>
+            </div>
             <h3 class="usecase-title">名入れギフト</h3>
             <p class="usecase-short">キーホルダー・迷子札・記念日プレート</p>
           </article>
 
           <article class="usecase-tile">
-            <span class="usecase-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg>
-            </span>
+            <div class="usecase-top">
+              <span class="usecase-index mono">04</span>
+              <span class="usecase-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg>
+              </span>
+            </div>
             <h3 class="usecase-title">推し活（具体例）</h3>
             <p class="usecase-short">アクスタ用ミニ舞台・ぬい小物・公式データ連携</p>
           </article>
@@ -473,6 +487,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/main.js?v=20270102-7"></script>
+  <script type="module" src="js/main.js?v=20270102-8"></script>
 </body>
 </html>
