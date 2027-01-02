@@ -76,7 +76,7 @@ export function initHero() {
     $("demo-text").classList.toggle("is-ok", size >= MIN_TEXT);
     buttons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.demo === item.id)));
 
-    t = still.matches ? PRINT_SEC : 0;
+    t = still.matches || paused ? PRINT_SEC : 0; // 停止中に選んだら完成形を見せる
     shown = -1;
     draw();
   }
