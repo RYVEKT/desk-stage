@@ -15,9 +15,10 @@ const SCALE = 0.001; // 1000 UPM -> 1 world unit
 const TRACKING = -30; // matches CSS letter-spacing: -0.03em
 const LINE_STEP = 1280; // matches CSS line-height: 1.28
 
-const INITIAL_ROT_X = 0.05;
-const INITIAL_ROT_Y = -0.10;
+const INITIAL_ROT_X = 0;
+const INITIAL_ROT_Y = 0;
 const MAX_ROT_X = 1.25;
+const EXTRUDE_DEPTH = 0.24;
 
 /** コンパクトなパス文字列 (M/L/C/Q/Z) を THREE.ShapePath に変換する */
 function parseGlyphPath(pathStr, offsetX, offsetY) {
@@ -71,22 +72,21 @@ function parseGlyphPath(pathStr, offsetX, offsetY) {
 }
 
 function buildTitleGroup() {
+  // Front face uses unlit MeshBasicMaterial so exact hex colors (#B8431F / #1F1C19)
+  // match the flat HTML heading 1:1. Sides use MeshStandardMaterial so depth appears when rotated.
   const accentMaterials = [
-    new THREE.MeshStandardMaterial({ color: 0xb8431f, roughness: 0.52, metalness: 0.04 }),
-    new THREE.MeshStandardMaterial({ color: 0xd96b45, roughness: 0.44, metalness: 0.06 }),
+    new THREE.MeshBasicMaterial({ color: 0xb8431f }),
+    new THREE.MeshStandardMaterial({ color: 0xc95a35, roughness: 0.5, metalness: 0.04 }),
   ];
   const inkMaterials = [
-    new THREE.MeshStandardMaterial({ color: 0x1f1c19, roughness: 0.56, metalness: 0.05 }),
-    new THREE.MeshStandardMaterial({ color: 0x474039, roughness: 0.46, metalness: 0.08 }),
+    new THREE.MeshBasicMaterial({ color: 0x1f1c19 }),
+    new THREE.MeshStandardMaterial({ color: 0x453e37, roughness: 0.52, metalness: 0.06 }),
   ];
 
   const extrudeOptions = {
-    depth: 0.22,
-    bevelEnabled: true,
-    bevelThickness: 0.018,
-    bevelSize: 0.008,
-    bevelSegments: 2,
-    curveSegments: 10,
+    depth: EXTRUDE_DEPTH,
+    bevelEnabled: false,
+    curveSegments: 12,
   };
 
   const accentShapes = [];
@@ -101,7 +101,6 @@ function buildTitleGroup() {
         const g = HERO_TITLE_GLYPHS[ch];
         if (!g) continue;
         const sp = parseGlyphPath(g.p, cursorX + g.x, offsetY);
-        // CFF/OpenType outlines have CCW outer contours and CW holes -> isCCW = true
         const shapes = sp.toShapes(true);
         for (const s of shapes) target.push(s);
         cursorX += g.a + TRACKING;
@@ -120,7 +119,7 @@ function buildTitleGroup() {
     content.add(new THREE.Mesh(geo, inkMaterials));
   }
 
-  // Center the 2-line left-aligned block around the origin so rotation pivots cleanly
+  // Center the 2-line block around the origin so rotation pivots cleanly
   const box = new THREE.Box3().setFromObject(content);
   const center = new THREE.Vector3();
   const size = new THREE.Vector3();
@@ -146,9 +145,10 @@ function wrapAngleDelta(delta) {
 
 export function initHeroTitle3D() {
   const wrap = document.getElementById("hero-title-wrap");
+  const heading = document.getElementById("hero-title");
   const stage = document.getElementById("hero-title-stage");
   const canvas = document.getElementById("hero-title-canvas");
-  if (!wrap || !stage || !canvas) return;
+  if (!wrap || !heading || !stage || !canvas) return;
 
   let renderer;
   try {
@@ -164,34 +164,26 @@ export function initHeroTitle3D() {
 
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMapping = THREE.NoToneMapping;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+  // Orthographic camera ensures zero side-wall peeking at (0, 0, 0),
+  // making the resting state indistinguishable from the flat heading.
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
 
-  // Soft paper-matched studio lighting so front stays crisp and sides catch warm highlights
-  const hemi = new THREE.HemisphereLight(0xfffaf2, 0xd8cfc2, 1.45);
+  const hemi = new THREE.HemisphereLight(0xfffaf2, 0xd8cfc2, 1.55);
   scene.add(hemi);
 
-  const key = new THREE.DirectionalLight(0xffffff, 1.3);
-  key.position.set(4, 6, 9);
+  const key = new THREE.DirectionalLight(0xffffff, 1.35);
+  key.position.set(5, 6, 8);
   scene.add(key);
 
-  const rim = new THREE.DirectionalLight(0xffe6d4, 0.75);
-  rim.position.set(-6, -3, -5);
+  const rim = new THREE.DirectionalLight(0xffe6d4, 0.8);
+  rim.position.set(-6, -3, -4);
   scene.add(rim);
-
-  const fill = new THREE.DirectionalLight(0xfff5ea, 0.45);
-  fill.position.set(-4, 2, 6);
-  scene.add(fill);
 
   const { pivot, size } = buildTitleGroup();
   scene.add(pivot);
-
-  // Reveal 3D stage and visually hide fallback heading (still accessible to screen readers)
-  stage.hidden = false;
-  wrap.classList.add("is-3d-ready");
 
   let rotX = INITIAL_ROT_X;
   let rotY = INITIAL_ROT_Y;
@@ -205,20 +197,30 @@ export function initHeroTitle3D() {
   let dirty = true;
 
   function fitCamera(w, h) {
-    const aspect = Math.max(w / Math.max(h, 1), 0.5);
-    camera.aspect = aspect;
-    camera.updateProjectionMatrix();
+    const marginX = Math.max(size.x * 0.08, 0.25);
+    const marginY = Math.max(size.y * 0.16, 0.25);
+    const targetHalfW = size.x * 0.5 + marginX;
+    const targetHalfH = size.y * 0.5 + marginY;
 
-    const vFov = THREE.MathUtils.degToRad(camera.fov);
-    const tanHalfV = Math.tan(vFov / 2);
-    const tanHalfH = tanHalfV * aspect;
+    const aspect = w / Math.max(h, 1);
+    let halfH = targetHalfH;
+    let halfW = halfH * aspect;
+    if (halfW < targetHalfW) {
+      halfW = targetHalfW;
+      halfH = halfW / aspect;
+    }
 
-    // Fit both width and height with enough margin so corners stay unclipped when rotated
-    const distW = (size.x * 0.60) / tanHalfH;
-    const distH = (size.y * 0.74) / tanHalfV;
-    const dist = Math.max(distW, distH) + size.x * 0.12;
-    camera.position.set(0, 0, dist);
+    // Left-align the 3D text with the surrounding hero column copy
+    const leftOffset = halfW - (size.x * 0.5);
+    pivot.position.set(-leftOffset + 0.04, 0, 0);
+
+    camera.left = -halfW;
+    camera.right = halfW;
+    camera.top = halfH;
+    camera.bottom = -halfH;
+    camera.position.set(0, 0, 20);
     camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
   }
 
   function resize() {
@@ -247,8 +249,8 @@ export function initHeroTitle3D() {
     if (resetting && !isDragging && !isPinching) {
       const dx = INITIAL_ROT_X - rotX;
       const dy = INITIAL_ROT_Y - rotY;
-      rotX += dx * 0.16;
-      rotY += dy * 0.16;
+      rotX += dx * 0.18;
+      rotY += dy * 0.18;
       dirty = true;
       if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) {
         rotX = INITIAL_ROT_X;
@@ -279,6 +281,14 @@ export function initHeroTitle3D() {
     if (!visible || rafId) return;
     rafId = requestAnimationFrame(tick);
   }
+
+  // Match the 3D stage height to the heading height, then swap cleanly
+  const hRect = heading.getBoundingClientRect();
+  if (hRect.height > 0) {
+    canvas.style.height = `${Math.round(hRect.height)}px`;
+  }
+  stage.hidden = false;
+  wrap.classList.add("is-3d-ready");
 
   // --- Mouse drag rotation ---
   let lastMouseX = 0;
@@ -332,7 +342,6 @@ export function initHeroTitle3D() {
   canvas.addEventListener("dblclick", () => {
     velX = 0;
     velY = 0;
-    // Normalize rotY near initial angle so reset takes the shortest spin
     rotY = INITIAL_ROT_Y + wrapAngleDelta(rotY - INITIAL_ROT_Y);
     resetting = true;
     scheduleFrame();
@@ -405,7 +414,6 @@ export function initHeroTitle3D() {
       prevPinchMidX = m.midX;
       prevPinchMidY = m.midY;
 
-      // Pinch distance, twist angle, and horizontal midpoint shift drive Y rotation; vertical shift tilts X
       const dRotY = dDist * 0.016 + dAngle * 0.9 + dMidX * 0.008;
       const dRotX = dMidY * 0.01;
       rotY += dRotY;
@@ -429,7 +437,6 @@ export function initHeroTitle3D() {
   canvas.addEventListener("touchend", endPinch);
   canvas.addEventListener("touchcancel", endPinch);
 
-  // Observe size & visibility
   if (typeof ResizeObserver === "function") {
     const ro = new ResizeObserver(resize);
     ro.observe(stage);

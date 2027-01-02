@@ -32,25 +32,13 @@
 .hero-title-canvas {
   display: block;
   width: 100%;
-  height: clamp(138px, 15.5vw, 188px);
+  height: clamp(92px, 11.2vw, 144px);
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 .hero-title-canvas.is-dragging { cursor: grabbing; }
-.hero-title-hint {
-  margin-top: 2px;
-  color: var(--ink-faint);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-.hero-title-hint .hint-touch { display: none; }
-@media (pointer: coarse) {
-  .hero-title-hint .hint-mouse { display: none; }
-  .hero-title-hint .hint-touch { display: inline; }
-}
 .hero-body { max-width: 31em; color: var(--ink-soft); }
 .hero-scenes { margin-top: 28px; }
 .hero-scenes-label {
