@@ -23,30 +23,30 @@ body {
 }
 
 ::selection {
-  background-color: rgba(23, 23, 23, 0.1);
+  background-color: rgba(224, 90, 54, 0.16);
   color: var(--ink-primary);
 }
 
 /* Skip link for keyboard navigation */
 .skip-link {
   position: fixed;
-  top: 8px;
-  left: 8px;
+  top: 10px;
+  left: 10px;
   z-index: 100;
   background-color: var(--ink-primary);
   color: var(--ink-on-accent);
   font-size: 14px;
   font-weight: 500;
-  padding: 10px 16px;
+  padding: 10px 18px;
   border-radius: var(--radius-btn);
-  transform: translateY(-140%);
+  transform: translateY(-150%);
   transition: transform 0.15s ease;
 }
 
 .skip-link:focus,
 .skip-link:focus-visible {
   transform: translateY(0);
-  outline: 2px solid var(--ink-primary);
+  outline: 2px solid var(--accent-brand);
   outline-offset: 2px;
 }
 
@@ -65,6 +65,7 @@ p, li {
 }
 
 h1, h2, h3 {
+  font-family: var(--font-display);
   text-wrap: balance;
 }
 
@@ -100,15 +101,15 @@ button:disabled {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--ink-primary);
+  outline: 2px solid var(--accent-brand);
   outline-offset: 2px;
-  border-radius: var(--radius-btn);
+  border-radius: 10px;
 }
 
 .container {
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: 0 clamp(20px, 3vw, 32px);
+  padding: 0 clamp(20px, 3vw, 36px);
 }
 
 .hidden,
@@ -130,7 +131,7 @@ a:focus-visible {
   display: inline-block;
   font-size: 0.85em;
   margin-left: 3px;
-  opacity: 0.55;
+  opacity: 0.6;
 }
 
 /* Footer micro-label preserved for .ryvekt-footer */
@@ -144,18 +145,31 @@ a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean Section Eyebrow */
+/* Section Eyebrow */
 .section-eyebrow {
-  display: inline-block;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
-  letter-spacing: -0.01em;
-  color: var(--ink-muted);
-  margin: 0 0 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-brand);
+  margin: 0 0 14px;
+}
+
+.section-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent-brand);
+  flex-shrink: 0;
 }
 
 .jp-body {
-  line-height: 1.8;
-  letter-spacing: 0.005em;
+  line-height: 1.85;
+  letter-spacing: 0.008em;
 }

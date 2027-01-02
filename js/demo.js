@@ -1,9 +1,11 @@
 import { createViewer } from "./model3d.js?v=20261231-2";
-import { PRODUCTS, COLORS, LAYER, drawText, inspect } from "./products.js?v=20261231-2";
+import { PRODUCTS, COLORS, LAYER, drawText, inspect } from "./products.js?v=20270102-2";
 import { enableRotate, still, whileVisible } from "./viewer-ui.js?v=20261231-2";
 
 const $ = (id) => document.getElementById(id);
 const mm = (v) => Math.round(v);
+
+const DEMO_IDS = ["stand", "tray", "stage"];
 
 export function initDemo() {
   const canvas = $("demo-canvas");
@@ -22,12 +24,20 @@ export function initDemo() {
     document.querySelector(".print-bar").hidden = true;
   }
 
-  // 商品ごとに入力を覚えておき、タブを行き来しても消えないようにする
+  // カテゴリごとに入力状態を保持
   const state = {};
-  for (const [id, p] of Object.entries(PRODUCTS)) {
-    state[id] = { text: p.text.value, color: "cobalt", ...Object.fromEntries(p.fields.map((f) => [f.key, f.value])) };
+  for (const id of DEMO_IDS) {
+    const p = PRODUCTS[id];
+    const firstPreset = p.presets && p.presets[0];
+    state[id] = {
+      text: p.text.value,
+      color: p.defaultColor || "terracotta",
+      presetIndex: 0,
+      aiNote: firstPreset ? firstPreset.aiNote : p.note,
+      ...Object.fromEntries(p.fields.map((f) => [f.key, f.value])),
+    };
   }
-  let current = "stage";
+  let current = "stand";
   let progress = 1;
   let playing = false;
 
@@ -57,7 +67,7 @@ export function initDemo() {
   function update() {
     const p = PRODUCTS[current];
     const s = state[current];
-    const color = COLORS.find((c) => c.id === s.color);
+    const color = COLORS.find((c) => c.id === s.color) || COLORS[0];
     const value = s.text.trim();
     const metrics = drawText(textCanvas, value);
     const result = p.build(s, color, { value, metrics }, goodsBox.checked);
@@ -70,17 +80,61 @@ export function initDemo() {
     $("out-layers").textContent = `${layers}層（1層 ${LAYER} mm）`;
     $("out-text").textContent = value ? `高さ ${result.size.toFixed(1)} mm` : "文字なし";
     $("out-gap").textContent = result.gapNote;
+    $("ai-note-text").textContent = s.aiNote;
 
     const verdict = inspect(result, value);
     const boxEl = $("verdict");
     boxEl.classList.toggle("warn", !verdict.ok);
-    $("verdict-kicker").textContent = verdict.ok ? "印刷できます" : "このままでは印刷しません";
+    $("verdict-kicker").textContent = verdict.ok ? "印刷できます" : "印刷前にAIが止めます";
     if ($("verdict-title").textContent !== verdict.title) $("verdict-title").textContent = verdict.title;
     $("verdict-reason").textContent = verdict.reason;
 
-    canvas.setAttribute("aria-label", `${p.name}の立体プレビュー。${size[0]}×${size[1]}×${size[2]}ミリ、${color.name}${value ? `、文字は「${value}」` : ""}。左右の矢印キーで回せます`);
+    canvas.setAttribute(
+      "aria-label",
+      `${p.name}の立体プレビュー。${size[0]}×${size[1]}×${size[2]}ミリ、${color.name}${value ? `、文字は「${value}」` : ""}。左右の矢印キーで回せます`
+    );
     if (viewer) viewer.setModel(result, textCanvas);
     setProgress(progress);
+  }
+
+  function markCustom() {
+    state[current].presetIndex = -1;
+    state[current].aiNote = "手動の微調整に合わせて、構造と印刷可否（180 mm 範囲・文字サイズ）をリアルタイムで再検証しています。";
+    const chips = $("prompt-chips");
+    if (chips) {
+      chips.querySelectorAll(".prompt-chip").forEach((c) => {
+        c.classList.remove("active");
+        c.setAttribute("aria-pressed", "false");
+      });
+    }
+  }
+
+  function renderPrompts() {
+    const p = PRODUCTS[current];
+    const s = state[current];
+    const root = $("prompt-chips");
+    if (!root) return;
+    root.textContent = "";
+    (p.presets || []).forEach((preset, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "prompt-chip" + (s.presetIndex === idx ? " active" : "");
+      b.textContent = preset.label;
+      b.setAttribute("aria-pressed", String(s.presetIndex === idx));
+      b.addEventListener("click", () => {
+        Object.assign(s, preset.values);
+        s.presetIndex = idx;
+        s.aiNote = preset.aiNote;
+        input.value = s.text;
+        renderPrompts();
+        renderFields();
+        renderColors();
+        setPlaying(false);
+        setProgress(1);
+        update();
+      });
+      root.append(b);
+    });
   }
 
   function renderFields() {
@@ -109,6 +163,7 @@ export function initDemo() {
           b.addEventListener("click", () => {
             s[f.key] = o.id;
             mark();
+            markCustom();
             update();
           });
           row.lastElementChild.append(b);
@@ -123,6 +178,7 @@ export function initDemo() {
           s[f.key] = Number(el.value);
           row.querySelector("output").textContent = `${el.value} ${f.unit}`;
           paint();
+          markCustom();
           update();
         });
       }
@@ -149,7 +205,8 @@ export function initDemo() {
       });
       root.append(b);
     });
-    $("color-name").textContent = COLORS.find((c) => c.id === state[current].color).name;
+    const activeColor = COLORS.find((c) => c.id === state[current].color) || COLORS[0];
+    $("color-name").textContent = activeColor.name;
   }
 
   function select(id, focus) {
@@ -173,6 +230,7 @@ export function initDemo() {
     if (viewer) Object.assign(viewer.view, p.view);
     setPlaying(false);
     progress = 1;
+    renderPrompts();
     renderFields();
     renderColors();
     update();
@@ -189,6 +247,7 @@ export function initDemo() {
   });
   input.addEventListener("input", () => {
     state[current].text = input.value;
+    markCustom();
     update();
   });
   goodsBox.addEventListener("change", update);
@@ -210,8 +269,8 @@ export function initDemo() {
     });
     new ResizeObserver(draw).observe(canvas);
   }
-  select("stage");
+  select("stand");
   if (document.fonts && document.fonts.load) {
-    document.fonts.load('600 40px "Noto Sans JP"', "あBIRTHDAY").then(update, () => {});
+    document.fonts.load('600 40px "Noto Sans JP"', "あDESK HOME").then(update, () => {});
   }
 }

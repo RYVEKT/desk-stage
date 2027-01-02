@@ -26,32 +26,14 @@
     gap: 40px;
   }
 
-  .flow-bento {
-    grid-template-columns: 1fr;
+  .device-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .flow-col {
-    border-right: 0;
-    border-bottom: 1px solid var(--line-hairline);
-  }
-
-  .flow-col:last-child {
-    border-bottom: 0;
-  }
-
-  .arch-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .arch-card {
-    border-right: 0;
-    border-bottom: 1px solid var(--line-hairline);
-  }
-
-  .arch-card:last-child {
-    border-bottom: 0;
-  }
-
+  .barrier-grid,
+  .duo-grid,
+  .usecase-grid,
+  .arch-grid,
   .arch-notes {
     grid-template-columns: 1fr;
   }
@@ -67,16 +49,16 @@
 
   .demo-canvas-wrap {
     min-height: 0;
-    height: 400px;
+    height: 380px;
     flex: none;
   }
 
   .cta-box {
-    padding: 32px 28px;
+    padding: 36px 28px;
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 780px) {
   .site-nav {
     display: none;
   }
@@ -92,15 +74,28 @@
 
 @media (max-width: 639px) {
   .section {
-    padding: 72px 0;
+    padding: 76px 0;
   }
 
   .section-tight-top {
-    padding: 52px 0 72px;
+    padding: 52px 0 76px;
   }
 
   .cta-section {
-    padding: 64px 0;
+    padding: 68px 0;
+  }
+
+  .device-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .duo-card {
+    padding: 22px;
+  }
+
+  .duo-specs {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .ryvekt-footer-inner {
@@ -138,21 +133,25 @@
   }
 
   .hero-canvas {
-    height: 310px;
+    height: 300px;
   }
 
   .demo-canvas-wrap {
-    height: 310px;
+    height: 300px;
+  }
+
+  .demo-prompt-panel {
+    padding: 16px 18px;
   }
 
   .print-bar {
     gap: 12px;
-    padding: 10px 14px;
+    padding: 12px 14px;
   }
 
   .print-play {
     min-width: 108px;
-    padding: 0 10px;
+    padding: 0 12px;
   }
 
   .print-layer {
@@ -160,10 +159,11 @@
     min-width: 8.5ch;
   }
 
-  .flow-col,
+  .barrier-card,
+  .usecase-card,
   .arch-card,
   .demo-controls {
-    padding: 20px 18px;
+    padding: 22px 18px;
   }
 
   .cta-box {
@@ -193,6 +193,8 @@
   .cta-btn-secondary,
   .seg-btn,
   .domain-tab,
+  .prompt-chip,
+  .hero-switch-btn,
   .print-play,
   .site-nav a,
   .rf-col a,
