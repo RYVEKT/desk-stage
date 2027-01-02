@@ -365,31 +365,39 @@
 }
 
 /* =========================================================
-   Section 2: Scroll-Driven Sticky Story (Dark Graphite Band)
+   Section 2: Editorial Scroll-Driven How It Works (Dark Band)
    ========================================================= */
+.story-header {
+  max-width: 40em;
+  margin-bottom: 56px;
+}
+
+.story-header .section-title {
+  margin-bottom: 0;
+}
+
 .story-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(360px, 1.08fr);
-  gap: 56px;
-  margin-top: 44px;
+  grid-template-columns: minmax(0, 0.88fr) minmax(380px, 1.12fr);
+  gap: 72px;
   align-items: start;
 }
 
+/* Clean Typographic Chapters (No Boxed Buttons) */
 .story-steps {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 36px;
-  padding-left: 26px;
+  padding-left: 28px;
 }
 
 .story-rail {
   position: absolute;
-  left: 5px;
-  top: 28px;
-  bottom: 28px;
+  left: 0;
+  top: 44px;
+  bottom: 44px;
   width: 2px;
-  background-color: rgba(247, 245, 240, 0.14);
+  background-color: rgba(247, 245, 240, 0.12);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -404,29 +412,40 @@
 .story-step {
   position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
+  align-items: baseline;
+  gap: 18px;
   width: 100%;
   text-align: left;
-  padding: 28px 26px;
-  min-height: 215px;
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(247, 245, 240, 0.08);
-  background-color: rgba(255, 255, 255, 0.025);
+  padding: 46px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(247, 245, 240, 0.08);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink-on-dark-muted);
-  opacity: 0.48;
-  transition: opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  opacity: 0.45;
+  transition: opacity 0.28s ease;
+}
+
+.story-step:last-child {
+  border-bottom: 0;
 }
 
 .story-step:hover {
-  opacity: 0.8;
+  opacity: 0.82;
 }
 
 .story-step.is-active {
   opacity: 1;
-  background-color: var(--bg-dark-card);
-  border-color: rgba(224, 90, 54, 0.55);
-  transform: translateX(4px);
+}
+
+.story-step.is-active::before {
+  content: "";
+  position: absolute;
+  left: -28px;
+  top: 46px;
+  bottom: 46px;
+  width: 2px;
+  background-color: var(--accent-brand);
 }
 
 .story-step-num {
@@ -434,40 +453,89 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--accent-brand);
-  padding-top: 4px;
+  letter-spacing: 0.04em;
   flex-shrink: 0;
 }
 
 .story-step-title {
-  margin: 0 0 8px;
-  font-size: 21px;
+  margin: 0 0 10px;
+  font-size: clamp(21px, 2.1vw, 25px);
   font-weight: 700;
-  color: var(--ink-on-dark);
+  letter-spacing: -0.02em;
+  color: #FAF8F5;
 }
 
 .story-step-desc {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.75;
-  color: #C7C3BC;
+  font-size: 15px;
+  line-height: 1.85;
+  color: #D2CEC6;
 }
 
-/* Sticky Visual Stage */
+/* Sticky Studio Frame */
 .story-stage-col {
   position: sticky;
-  top: calc(var(--header-height) + 32px);
+  top: calc(var(--header-height) + 36px);
 }
 
 .story-stage {
+  border-radius: 32px;
+  background: linear-gradient(180deg, #23211F 0%, #1B1918 100%);
+  border: 1px solid rgba(247, 245, 240, 0.11);
+  box-shadow: 0 32px 72px -28px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.stage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(247, 245, 240, 0.08);
+}
+
+.stage-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: #B5AFA6;
+}
+
+.stage-pills {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.stage-pill {
+  border: 0;
+  background: transparent;
+  color: #9E988F;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.stage-pill:hover:not(.is-active) {
+  color: #FAF8F5;
+}
+
+.stage-pill.is-active {
+  background-color: var(--accent-brand);
+  color: #FFFFFF;
+}
+
+.stage-viewport {
   position: relative;
-  min-height: 440px;
-  border-radius: var(--radius-lg);
-  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 75%);
-  border: 1px solid var(--line-dark);
-  padding: 36px 32px 56px;
+  min-height: 410px;
+  padding: 36px 32px 28px;
   display: grid;
   place-items: center;
-  overflow: hidden;
 }
 
 .story-scene {
@@ -476,11 +544,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  justify-content: space-between;
+  gap: 28px;
   opacity: 0;
-  transform: translateY(16px) scale(0.98);
+  transform: translateY(14px) scale(0.985);
   pointer-events: none;
-  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .story-scene.is-active {
@@ -489,222 +558,120 @@
   pointer-events: auto;
 }
 
-.scene-caption {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--ink-on-dark-muted);
-  text-align: center;
+/* Scene 1: Sleek Smartphone Mockup */
+.phone-frame {
+  width: 100%;
+  max-width: 286px;
+  padding: 10px;
+  border-radius: 30px;
+  background-color: #141312;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.7);
 }
 
-/* Scene 1: App Mockup */
-.app-mockup {
-  width: 100%;
-  max-width: 360px;
+.phone-notch {
+  width: 56px;
+  height: 5px;
+  margin: 2px auto 10px;
+  border-radius: 9999px;
+  background-color: #2A2826;
+}
+
+.phone-screen {
   background-color: #F7F5F0;
-  color: var(--ink-primary);
-  border-radius: 20px;
-  padding: 18px;
-  box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.6);
+  border-radius: 22px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.app-mock-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.app-mock-bubble {
-  background-color: #FFFFFF;
-  border: 1px solid var(--line-hairline);
+.phone-prompt {
+  margin: 0;
+  padding: 10px 12px;
   border-radius: 14px;
-  padding: 11px 13px;
-  font-size: 13px;
+  background-color: #FFFFFF;
+  border: 1px solid rgba(28, 27, 25, 0.08);
+  font-size: 12.5px;
   font-weight: 500;
   line-height: 1.5;
   color: var(--ink-primary);
 }
 
-.app-mock-ai {
-  background-color: var(--accent-brand-soft);
-  border: 1px solid var(--accent-brand-border);
+.phone-preview {
   border-radius: 14px;
-  padding: 11px 13px;
+  background-color: #EFECE4;
+  padding: 8px 10px;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.app-mock-ai-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--accent-brand-hover);
-}
-
-.app-mock-ai-body {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--ink-secondary);
-}
-
-.app-mock-btn {
-  display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 10px 14px;
+}
+
+.phone-preview svg {
+  width: 100%;
+  max-width: 210px;
+  height: auto;
+  display: block;
+}
+
+.phone-action {
+  text-align: center;
+  padding: 9px 12px;
   border-radius: var(--radius-pill);
   background-color: var(--accent-brand);
   color: #FFFFFF;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
 }
 
-/* Scene 2: Verify Blueprint Diagram */
-.verify-diagram {
+/* Scene 2: Precision Blueprint Box */
+.blueprint-box {
   width: 100%;
-  max-width: 360px;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.verify-bed {
-  position: relative;
-  height: 148px;
-  border-radius: 16px;
-  border: 1.5px dashed rgba(247, 245, 240, 0.28);
-  background-image:
-    linear-gradient(rgba(247, 245, 240, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(247, 245, 240, 0.05) 1px, transparent 1px);
-  background-size: 20px 20px;
-  display: flex;
-  align-items: center;
   justify-content: center;
 }
 
-.verify-bed-label {
-  position: absolute;
-  top: 10px;
-  left: 12px;
-  font-size: 11px;
-  color: var(--ink-on-dark-muted);
+.blueprint-svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  display: block;
 }
 
-.verify-piece {
-  width: 68%;
-  height: 68px;
-  border-radius: 12px;
-  background-color: rgba(224, 90, 54, 0.22);
-  border: 1.5px solid var(--accent-brand);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12.5px;
-  color: #F7F5F0;
-}
-
-.verify-checks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.verify-checks li {
-  display: grid;
-  grid-template-columns: 22px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background-color: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(247, 245, 240, 0.08);
-  font-size: 13px;
-  color: #E7E3DC;
-}
-
-.check-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background-color: rgba(21, 128, 61, 0.24);
-  color: #4ADE80;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-/* Scene 3: Hardware Illustration + Subtle Print Head Motion */
+/* Scene 3: Refined Industrial Hardware Render */
 .hw-svg {
   width: 100%;
-  max-width: 280px;
+  max-width: 330px;
   height: auto;
   display: block;
 }
 
 .story-scene.is-active .hw-head {
-  animation: nozzleGlide 3.2s ease-in-out infinite alternate;
+  animation: nozzleGlide 3.4s ease-in-out infinite alternate;
 }
 
 @keyframes nozzleGlide {
-  from { transform: translateX(-16px); }
-  to { transform: translateX(16px); }
+  from { transform: translateX(-18px); }
+  to { transform: translateX(18px); }
 }
 
-.hw-spec-pills {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+/* Clean Bottom Spec Strip inside Studio Stage */
+.stage-foot {
+  width: 100%;
+  padding-top: 18px;
+  border-top: 1px solid rgba(247, 245, 240, 0.09);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-}
-
-.hw-spec-pills span {
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line-dark);
-  background-color: rgba(255, 255, 255, 0.04);
+  text-align: center;
   font-size: 12.5px;
-  color: #E7E3DC;
+  font-weight: 500;
+  color: #C7C2BA;
 }
 
-.story-dots {
-  position: absolute;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-}
-
-.story-progress-dot {
-  width: 28px;
-  height: 5px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background-color: rgba(247, 245, 240, 0.2);
-  transition: background-color 0.2s ease, width 0.2s ease;
-}
-
-.story-progress-dot.is-done {
-  background-color: rgba(224, 90, 54, 0.5);
-}
-
-.story-progress-dot.is-active {
-  width: 42px;
-  background-color: var(--accent-brand);
+.stage-foot-ok span::before {
+  content: "✓ ";
+  color: #4ADE80;
+  font-weight: 700;
 }
 
 /* =========================================================
