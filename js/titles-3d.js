@@ -1,24 +1,11 @@
 import * as THREE from "three";
-import { HERO_TITLE_GLYPHS } from "./hero-title-glyphs.js?v=20270102-31";
+import { TITLE_GLYPHS } from "./title-glyphs.js?v=20270102-33";
 
-const LINES = [
-  [
-    { text: "AIに話すだけ", accent: true },
-    { text: "で使える", accent: false },
-  ],
-  [
-    { text: "3Dプリンター", accent: false },
-  ],
-];
-
-const SCALE = 0.001; // 1000 UPM -> 1 world unit
-const TRACKING = -30; // matches CSS letter-spacing: -0.03em
-const LINE_STEP = 1280; // matches CSS line-height: 1.28
-
-const INITIAL_ROT_X = 0;
-const INITIAL_ROT_Y = 0;
+const SCALE = 0.001; // 1000 UPM -> 1 world unit (= 1em)
 const MAX_ROT_X = 1.25;
 const EXTRUDE_DEPTH = 0.24;
+const PAD_X = 18; // px overflow margin on left/right so rotated corners don't clip
+const PAD_Y = 26; // px overflow margin on top/bottom so rotated corners don't clip
 
 /** コンパクトなパス文字列 (M/L/C/Q/Z) を THREE.ShapePath に変換する */
 function parseGlyphPath(pathStr, offsetX, offsetY) {
@@ -32,104 +19,34 @@ function parseGlyphPath(pathStr, offsetX, offsetY) {
     if (t === "M" || t === "L" || t === "C" || t === "Q" || t === "Z") {
       cmd = t;
       i += 1;
-      if (cmd === "Z") {
-        sp.currentPath?.closePath();
-      }
+      if (cmd === "Z") sp.currentPath?.closePath();
       continue;
     }
     if (cmd === "M") {
-      const x = (Number(tokens[i]) + offsetX) * SCALE;
-      const y = (Number(tokens[i + 1]) + offsetY) * SCALE;
-      sp.moveTo(x, y);
+      sp.moveTo((Number(tokens[i]) + offsetX) * SCALE, (Number(tokens[i + 1]) + offsetY) * SCALE);
       i += 2;
       cmd = "L";
     } else if (cmd === "L") {
-      const x = (Number(tokens[i]) + offsetX) * SCALE;
-      const y = (Number(tokens[i + 1]) + offsetY) * SCALE;
-      sp.lineTo(x, y);
+      sp.lineTo((Number(tokens[i]) + offsetX) * SCALE, (Number(tokens[i + 1]) + offsetY) * SCALE);
       i += 2;
     } else if (cmd === "C") {
-      const x1 = (Number(tokens[i]) + offsetX) * SCALE;
-      const y1 = (Number(tokens[i + 1]) + offsetY) * SCALE;
-      const x2 = (Number(tokens[i + 2]) + offsetX) * SCALE;
-      const y2 = (Number(tokens[i + 3]) + offsetY) * SCALE;
-      const x3 = (Number(tokens[i + 4]) + offsetX) * SCALE;
-      const y3 = (Number(tokens[i + 5]) + offsetY) * SCALE;
-      sp.bezierCurveTo(x1, y1, x2, y2, x3, y3);
+      sp.bezierCurveTo(
+        (Number(tokens[i]) + offsetX) * SCALE, (Number(tokens[i + 1]) + offsetY) * SCALE,
+        (Number(tokens[i + 2]) + offsetX) * SCALE, (Number(tokens[i + 3]) + offsetY) * SCALE,
+        (Number(tokens[i + 4]) + offsetX) * SCALE, (Number(tokens[i + 5]) + offsetY) * SCALE
+      );
       i += 6;
     } else if (cmd === "Q") {
-      const x1 = (Number(tokens[i]) + offsetX) * SCALE;
-      const y1 = (Number(tokens[i + 1]) + offsetY) * SCALE;
-      const x2 = (Number(tokens[i + 2]) + offsetX) * SCALE;
-      const y2 = (Number(tokens[i + 3]) + offsetY) * SCALE;
-      sp.quadraticCurveTo(x1, y1, x2, y2);
+      sp.quadraticCurveTo(
+        (Number(tokens[i]) + offsetX) * SCALE, (Number(tokens[i + 1]) + offsetY) * SCALE,
+        (Number(tokens[i + 2]) + offsetX) * SCALE, (Number(tokens[i + 3]) + offsetY) * SCALE
+      );
       i += 4;
     } else {
       i += 1;
     }
   }
   return sp;
-}
-
-function buildTitleGroup() {
-  // Front face uses unlit MeshBasicMaterial so exact hex colors (#B8431F / #1F1C19)
-  // match the flat HTML heading 1:1. Sides use MeshStandardMaterial so depth appears when rotated.
-  const accentMaterials = [
-    new THREE.MeshBasicMaterial({ color: 0xb8431f }),
-    new THREE.MeshStandardMaterial({ color: 0xc95a35, roughness: 0.5, metalness: 0.04 }),
-  ];
-  const inkMaterials = [
-    new THREE.MeshBasicMaterial({ color: 0x1f1c19 }),
-    new THREE.MeshStandardMaterial({ color: 0x453e37, roughness: 0.52, metalness: 0.06 }),
-  ];
-
-  const extrudeOptions = {
-    depth: EXTRUDE_DEPTH,
-    bevelEnabled: false,
-    curveSegments: 12,
-  };
-
-  const accentShapes = [];
-  const inkShapes = [];
-
-  LINES.forEach((segments, lineIdx) => {
-    let cursorX = 0;
-    const offsetY = -lineIdx * LINE_STEP;
-    for (const seg of segments) {
-      const target = seg.accent ? accentShapes : inkShapes;
-      for (const ch of seg.text) {
-        const g = HERO_TITLE_GLYPHS[ch];
-        if (!g) continue;
-        const sp = parseGlyphPath(g.p, cursorX + g.x, offsetY);
-        const shapes = sp.toShapes(true);
-        for (const s of shapes) target.push(s);
-        cursorX += g.a + TRACKING;
-      }
-    }
-  });
-
-  const content = new THREE.Group();
-
-  if (accentShapes.length > 0) {
-    const geo = new THREE.ExtrudeGeometry(accentShapes, extrudeOptions);
-    content.add(new THREE.Mesh(geo, accentMaterials));
-  }
-  if (inkShapes.length > 0) {
-    const geo = new THREE.ExtrudeGeometry(inkShapes, extrudeOptions);
-    content.add(new THREE.Mesh(geo, inkMaterials));
-  }
-
-  // Center the 2-line block around the origin so rotation pivots cleanly
-  const box = new THREE.Box3().setFromObject(content);
-  const center = new THREE.Vector3();
-  const size = new THREE.Vector3();
-  box.getCenter(center);
-  box.getSize(size);
-  content.position.sub(center);
-
-  const pivot = new THREE.Group();
-  pivot.add(content);
-  return { pivot, size };
 }
 
 function clamp(v, min, max) {
@@ -143,12 +60,141 @@ function wrapAngleDelta(delta) {
   return d;
 }
 
-export function initHeroTitle3D() {
-  const wrap = document.getElementById("hero-title-wrap");
-  const heading = document.getElementById("hero-title");
-  const stage = document.getElementById("hero-title-stage");
-  const canvas = document.getElementById("hero-title-canvas");
-  if (!wrap || !heading || !stage || !canvas) return;
+/** 見出しDOMの子要素から、現在の折り返しに基づく行・色セグメント構成を読み取る */
+function extractLinesFromHeading(heading, fontSize) {
+  const spans = Array.from(heading.children).filter((el) => el.tagName === "SPAN");
+  const rows = [];
+
+  if (spans.length === 0) {
+    rows.push([{ text: heading.textContent.trim(), accent: false }]);
+    return rows;
+  }
+
+  for (const span of spans) {
+    const rect = span.getBoundingClientRect();
+    const segs = [];
+    for (const node of span.childNodes) {
+      if (node.nodeType === Node.ELEMENT_NODE && node.tagName === "EM") {
+        const text = node.textContent;
+        if (text) segs.push({ text, accent: true });
+      } else if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent;
+        if (text) segs.push({ text, accent: false });
+      }
+    }
+    if (segs.length === 0) continue;
+
+    const lastRow = rows[rows.length - 1];
+    if (lastRow && Math.abs(rect.top - lastRow.top) < fontSize * 0.45) {
+      lastRow.segs.push(...segs);
+    } else {
+      rows.push({ top: rect.top, segs });
+    }
+  }
+
+  return rows.map((r) => r.segs);
+}
+
+function buildTitleMesh(lines, { trackingEm, lineHeightRatio, textAlign, isLightText }) {
+  const tracking = trackingEm * 1000;
+  const lineStep = lineHeightRatio * 1000;
+
+  const frontInk = isLightText ? 0xfaf7f2 : 0x1f1c19;
+  const sideInk = isLightText ? 0xb5aca0 : 0x453e37;
+
+  // Front face uses unlit MeshBasicMaterial so hex colors match flat HTML 1:1.
+  // Extruded sides use lit MeshStandardMaterial so depth appears only when rotated.
+  const accentMaterials = [
+    new THREE.MeshBasicMaterial({ color: 0xb8431f }),
+    new THREE.MeshStandardMaterial({ color: 0xc95a35, roughness: 0.5, metalness: 0.04 }),
+  ];
+  const inkMaterials = [
+    new THREE.MeshBasicMaterial({ color: frontInk }),
+    new THREE.MeshStandardMaterial({ color: sideInk, roughness: 0.52, metalness: 0.06 }),
+  ];
+
+  const extrudeOptions = {
+    depth: EXTRUDE_DEPTH,
+    bevelEnabled: false,
+    curveSegments: 12,
+  };
+
+  // Pre-compute each line's advance width so centered headings align per-line
+  const lineWidths = lines.map((segs) => {
+    let w = 0;
+    let count = 0;
+    for (const seg of segs) {
+      for (const ch of seg.text) {
+        const g = TITLE_GLYPHS[ch];
+        if (!g) continue;
+        w += g.a;
+        if (count > 0) w += tracking;
+        count += 1;
+      }
+    }
+    return w;
+  });
+  const maxLineWidth = Math.max(...lineWidths, 1);
+
+  const accentShapes = [];
+  const inkShapes = [];
+
+  lines.forEach((segs, lineIdx) => {
+    let cursorX = textAlign === "center" ? (maxLineWidth - lineWidths[lineIdx]) * 0.5 : 0;
+    const offsetY = -lineIdx * lineStep;
+    let firstInLine = true;
+
+    for (const seg of segs) {
+      const target = seg.accent ? accentShapes : inkShapes;
+      for (const ch of seg.text) {
+        const g = TITLE_GLYPHS[ch];
+        if (!g) continue;
+        if (!firstInLine) cursorX += tracking;
+        firstInLine = false;
+        const sp = parseGlyphPath(g.p, cursorX + g.x, offsetY);
+        const shapes = sp.toShapes(true);
+        for (const s of shapes) target.push(s);
+        cursorX += g.a;
+      }
+    }
+  });
+
+  const content = new THREE.Group();
+  const geometries = [];
+
+  if (accentShapes.length > 0) {
+    const geo = new THREE.ExtrudeGeometry(accentShapes, extrudeOptions);
+    geometries.push(geo);
+    content.add(new THREE.Mesh(geo, accentMaterials));
+  }
+  if (inkShapes.length > 0) {
+    const geo = new THREE.ExtrudeGeometry(inkShapes, extrudeOptions);
+    geometries.push(geo);
+    content.add(new THREE.Mesh(geo, inkMaterials));
+  }
+
+  const box = new THREE.Box3().setFromObject(content);
+  const center = new THREE.Vector3();
+  const size = new THREE.Vector3();
+  box.getCenter(center);
+  box.getSize(size);
+  content.position.sub(center);
+
+  return {
+    content,
+    size,
+    dispose() {
+      geometries.forEach((g) => g.dispose());
+      accentMaterials.forEach((m) => m.dispose());
+      inkMaterials.forEach((m) => m.dispose());
+    },
+  };
+}
+
+function attach3DTitle(heading) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "title-3d-canvas";
+  canvas.setAttribute("aria-hidden", "true");
 
   let renderer;
   try {
@@ -167,8 +213,6 @@ export function initHeroTitle3D() {
   renderer.toneMapping = THREE.NoToneMapping;
 
   const scene = new THREE.Scene();
-  // Orthographic camera ensures zero side-wall peeking at (0, 0, 0),
-  // making the resting state indistinguishable from the flat heading.
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
 
   const hemi = new THREE.HemisphereLight(0xfffaf2, 0xd8cfc2, 1.55);
@@ -182,11 +226,16 @@ export function initHeroTitle3D() {
   rim.position.set(-6, -3, -4);
   scene.add(rim);
 
-  const { pivot, size } = buildTitleGroup();
+  const pivot = new THREE.Group();
   scene.add(pivot);
 
-  let rotX = INITIAL_ROT_X;
-  let rotY = INITIAL_ROT_Y;
+  heading.classList.add("is-3d-title");
+  heading.appendChild(canvas);
+
+  let built = null;
+  let lastLayoutKey = "";
+  let rotX = 0;
+  let rotY = 0;
   let velX = 0;
   let velY = 0;
   let isDragging = false;
@@ -196,41 +245,64 @@ export function initHeroTitle3D() {
   let rafId = 0;
   let dirty = true;
 
-  function fitCamera(w, h) {
-    const marginX = Math.max(size.x * 0.08, 0.25);
-    const marginY = Math.max(size.y * 0.16, 0.25);
-    const targetHalfW = size.x * 0.5 + marginX;
-    const targetHalfH = size.y * 0.5 + marginY;
+  function syncLayout() {
+    const cs = getComputedStyle(heading);
+    const fontSize = parseFloat(cs.fontSize) || 36;
+    const lineHeightPx = parseFloat(cs.lineHeight) || fontSize * 1.35;
+    const lineHeightRatio = lineHeightPx / fontSize;
+    const letterSpacingPx = cs.letterSpacing === "normal" ? 0 : parseFloat(cs.letterSpacing) || 0;
+    const trackingEm = letterSpacingPx / fontSize;
+    const textAlign = cs.textAlign === "center" ? "center" : "left";
+    const isLightText = Boolean(heading.closest(".cta"));
 
-    const aspect = w / Math.max(h, 1);
-    let halfH = targetHalfH;
-    let halfW = halfH * aspect;
-    if (halfW < targetHalfW) {
-      halfW = targetHalfW;
-      halfH = halfW / aspect;
+    const lines = extractLinesFromHeading(heading, fontSize);
+    const layoutKey = JSON.stringify({ lines, textAlign, isLightText, lineHeightRatio: Math.round(lineHeightRatio * 100), trackingEm: Math.round(trackingEm * 1000) });
+
+    if (layoutKey !== lastLayoutKey) {
+      if (built) {
+        pivot.remove(built.content);
+        built.dispose();
+      }
+      built = buildTitleMesh(lines, { trackingEm, lineHeightRatio, textAlign, isLightText });
+      pivot.add(built.content);
+      lastLayoutKey = layoutKey;
     }
 
-    // Left-align the 3D text with the surrounding hero column copy
-    const leftOffset = halfW - (size.x * 0.5);
-    pivot.position.set(-leftOffset + 0.04, 0, 0);
+    const hRect = heading.getBoundingClientRect();
+    const hostW = Math.max(1, hRect.width);
+    const hostH = Math.max(1, hRect.height);
+    const w = Math.round(hostW + PAD_X * 2);
+    const h = Math.round(hostH + PAD_Y * 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    camera.left = -halfW;
-    camera.right = halfW;
-    camera.top = halfH;
-    camera.bottom = -halfH;
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+
+    // Map 1 world unit (= 1em) to exactly `fontSize` CSS pixels
+    const worldW = w / fontSize;
+    const worldH = h / fontSize;
+
+    // Fit cleanly if font metrics slightly exceed the host width
+    const availWorldW = hostW / fontSize;
+    const fitScale = built.size.x > availWorldW ? availWorldW / built.size.x : 1;
+    pivot.scale.setScalar(fitScale);
+
+    const renderedW = built.size.x * fitScale;
+    if (textAlign === "center") {
+      pivot.position.set(0, 0, 0);
+    } else {
+      const leftEdge = -worldW * 0.5 + PAD_X / fontSize;
+      pivot.position.set(leftEdge + renderedW * 0.5, 0, 0);
+    }
+
+    camera.left = -worldW * 0.5;
+    camera.right = worldW * 0.5;
+    camera.top = worldH * 0.5;
+    camera.bottom = -worldH * 0.5;
     camera.position.set(0, 0, 20);
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
-  }
 
-  function resize() {
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(w, h, false);
-    fitCamera(w, h);
     render();
   }
 
@@ -247,14 +319,14 @@ export function initHeroTitle3D() {
     let keepGoing = false;
 
     if (resetting && !isDragging && !isPinching) {
-      const dx = INITIAL_ROT_X - rotX;
-      const dy = INITIAL_ROT_Y - rotY;
+      const dx = -rotX;
+      const dy = -rotY;
       rotX += dx * 0.18;
       rotY += dy * 0.18;
       dirty = true;
       if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) {
-        rotX = INITIAL_ROT_X;
-        rotY = INITIAL_ROT_Y;
+        rotX = 0;
+        rotY = 0;
         resetting = false;
       } else {
         keepGoing = true;
@@ -281,14 +353,6 @@ export function initHeroTitle3D() {
     if (!visible || rafId) return;
     rafId = requestAnimationFrame(tick);
   }
-
-  // Match the 3D stage height to the heading height, then swap cleanly
-  const hRect = heading.getBoundingClientRect();
-  if (hRect.height > 0) {
-    canvas.style.height = `${Math.round(hRect.height)}px`;
-  }
-  stage.hidden = false;
-  wrap.classList.add("is-3d-ready");
 
   // --- Mouse drag rotation ---
   let lastMouseX = 0;
@@ -342,7 +406,7 @@ export function initHeroTitle3D() {
   canvas.addEventListener("dblclick", () => {
     velX = 0;
     velY = 0;
-    rotY = INITIAL_ROT_Y + wrapAngleDelta(rotY - INITIAL_ROT_Y);
+    rotY = wrapAngleDelta(rotY);
     resetting = true;
     scheduleFrame();
   });
@@ -386,7 +450,7 @@ export function initHeroTitle3D() {
         if (now - lastTapTime < 300) {
           velX = 0;
           velY = 0;
-          rotY = INITIAL_ROT_Y + wrapAngleDelta(rotY - INITIAL_ROT_Y);
+          rotY = wrapAngleDelta(rotY);
           resetting = true;
           scheduleFrame();
           lastTapTime = 0;
@@ -438,10 +502,10 @@ export function initHeroTitle3D() {
   canvas.addEventListener("touchcancel", endPinch);
 
   if (typeof ResizeObserver === "function") {
-    const ro = new ResizeObserver(resize);
-    ro.observe(stage);
+    const ro = new ResizeObserver(syncLayout);
+    ro.observe(heading);
   } else {
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", syncLayout);
   }
 
   if (typeof IntersectionObserver === "function") {
@@ -455,9 +519,14 @@ export function initHeroTitle3D() {
       },
       { threshold: 0.01 }
     );
-    io.observe(stage);
+    io.observe(heading);
   }
 
-  resize();
-  requestAnimationFrame(resize);
+  syncLayout();
+  requestAnimationFrame(syncLayout);
+}
+
+export function init3DTitles() {
+  const headings = document.querySelectorAll(".hero-title, .section-title");
+  headings.forEach(attach3DTitle);
 }
