@@ -5,8 +5,8 @@ const SCALE = 0.001; // 1000 UPM -> 1 world unit (= 1em)
 const MAX_ROT_X = 1.25;
 const EXTRUDE_DEPTH = 0.24;
 const FOV_DEG = 24;
-const PAD_X = 24; // integer px overflow margin on left/right so rotated corners don't clip
-const PAD_Y = 32; // integer px overflow margin on top/bottom so rotated corners don't clip
+const PAD_X = 16; // stays within mobile --gutter (20px) so viewport never overflows horizontally
+const PAD_Y = 28; // integer px overflow margin on top/bottom so rotated corners don't clip
 
 /** コンパクトなパス文字列 (M/L/C/Q/Z) を THREE.ShapePath に変換する */
 function parseGlyphPath(pathStr, offsetX, offsetY) {
@@ -61,18 +61,43 @@ function wrapAngleDelta(delta) {
   return d;
 }
 
-/** 見出しDOMの子要素から、現在の折り返しに基づく行・色セグメント構成を読み取る */
+/** Range API でノード群の実際の画面上テキスト矩形を取得する */
+function measureNodesRect(nodes) {
+  const range = document.createRange();
+  let left = Infinity;
+  let right = -Infinity;
+  let top = Infinity;
+  let bottom = -Infinity;
+
+  for (const node of nodes) {
+    if (!node.textContent || !node.textContent.trim()) continue;
+    range.selectNodeContents(node);
+    const rects = range.getClientRects();
+    for (const r of rects) {
+      if (r.width === 0 && r.height === 0) continue;
+      if (r.left < left) left = r.left;
+      if (r.right > right) right = r.right;
+      if (r.top < top) top = r.top;
+      if (r.bottom > bottom) bottom = r.bottom;
+    }
+  }
+
+  if (!Number.isFinite(left)) return null;
+  return { left, right, top, bottom, width: right - left, height: bottom - top };
+}
+
+/** 見出しDOMの子要素から、現在の折り返しに基づく行・色セグメントと実測矩形を読み取る */
 function extractLinesFromHeading(heading, fontSize) {
   const spans = Array.from(heading.children).filter((el) => el.tagName === "SPAN");
   const rows = [];
 
   if (spans.length === 0) {
-    rows.push([{ text: heading.textContent.trim(), accent: false }]);
-    return rows;
+    const rect = measureNodesRect([heading]);
+    return [{ segs: [{ text: heading.textContent.trim(), accent: false }], rect }];
   }
 
   for (const span of spans) {
-    const rect = span.getBoundingClientRect();
+    const spanRect = measureNodesRect([span]) || span.getBoundingClientRect();
     const segs = [];
     for (const node of span.childNodes) {
       if (node.nodeType === Node.ELEMENT_NODE && node.tagName === "EM") {
@@ -86,18 +111,36 @@ function extractLinesFromHeading(heading, fontSize) {
     if (segs.length === 0) continue;
 
     const lastRow = rows[rows.length - 1];
-    if (lastRow && Math.abs(rect.top - lastRow.top) < fontSize * 0.45) {
+    if (lastRow && Math.abs(spanRect.top - lastRow.rect.top) < fontSize * 0.45) {
       lastRow.segs.push(...segs);
+      lastRow.rect = {
+        left: Math.min(lastRow.rect.left, spanRect.left),
+        right: Math.max(lastRow.rect.right, spanRect.right),
+        top: Math.min(lastRow.rect.top, spanRect.top),
+        bottom: Math.max(lastRow.rect.bottom, spanRect.bottom),
+      };
+      lastRow.rect.width = lastRow.rect.right - lastRow.rect.left;
+      lastRow.rect.height = lastRow.rect.bottom - lastRow.rect.top;
     } else {
-      rows.push({ top: rect.top, segs });
+      rows.push({
+        segs,
+        rect: {
+          left: spanRect.left,
+          right: spanRect.right,
+          top: spanRect.top,
+          bottom: spanRect.bottom,
+          width: spanRect.right - spanRect.left,
+          height: spanRect.bottom - spanRect.top,
+        },
+      });
     }
   }
 
-  return rows.map((r) => r.segs);
+  return rows;
 }
 
-function buildTitleMesh(lines, { trackingEm, lineHeightRatio, textAlign, isLightText }) {
-  const tracking = trackingEm * 1000;
+function buildTitleMesh(rows, { fontSize, trackingEm, lineHeightRatio, textAlign, isLightText }) {
+  const baseTracking = trackingEm * 1000;
   const lineStep = lineHeightRatio * 1000;
 
   const frontInk = isLightText ? 0xfaf7f2 : 0x1f1c19;
@@ -118,36 +161,51 @@ function buildTitleMesh(lines, { trackingEm, lineHeightRatio, textAlign, isLight
     curveSegments: 24,
   };
 
-  const lineWidths = lines.map((segs) => {
-    let w = 0;
-    let count = 0;
-    for (const seg of segs) {
+  // Compute each line's natural advance width and per-line tracking adjustment
+  // so every line matches the exact measured DOM text width without stretching glyphs.
+  const lineMetrics = rows.map((row) => {
+    let advSum = 0;
+    let charCount = 0;
+    for (const seg of row.segs) {
       for (const ch of seg.text) {
         const g = TITLE_GLYPHS[ch];
         if (!g) continue;
-        w += g.a;
-        if (count > 0) w += tracking;
-        count += 1;
+        advSum += g.a;
+        charCount += 1;
       }
     }
-    return w;
+    const naturalW = advSum + Math.max(0, charCount - 1) * baseTracking;
+    let lineTracking = baseTracking;
+    let finalW = naturalW;
+
+    if (row.rect && row.rect.width > 0 && charCount > 1) {
+      const targetUnits = (row.rect.width / fontSize) * 1000;
+      const diffPerGap = (targetUnits - naturalW) / (charCount - 1);
+      // Clamp per-gap tracking tweak to a subtle typographic range (-160..+160 units)
+      const clampedDiff = clamp(diffPerGap, -160, 160);
+      lineTracking = baseTracking + clampedDiff;
+      finalW = naturalW + clampedDiff * (charCount - 1);
+    }
+    return { finalW, lineTracking };
   });
-  const maxLineWidth = Math.max(...lineWidths, 1);
+
+  const maxLineWidth = Math.max(...lineMetrics.map((m) => m.finalW), 1);
 
   const accentShapes = [];
   const inkShapes = [];
 
-  lines.forEach((segs, lineIdx) => {
-    let cursorX = textAlign === "center" ? (maxLineWidth - lineWidths[lineIdx]) * 0.5 : 0;
+  rows.forEach((row, lineIdx) => {
+    const { finalW, lineTracking } = lineMetrics[lineIdx];
+    let cursorX = textAlign === "center" ? (maxLineWidth - finalW) * 0.5 : 0;
     const offsetY = -lineIdx * lineStep;
     let firstInLine = true;
 
-    for (const seg of segs) {
+    for (const seg of row.segs) {
       const target = seg.accent ? accentShapes : inkShapes;
       for (const ch of seg.text) {
         const g = TITLE_GLYPHS[ch];
         if (!g) continue;
-        if (!firstInLine) cursorX += tracking;
+        if (!firstInLine) cursorX += lineTracking;
         firstInLine = false;
         const sp = parseGlyphPath(g.p, cursorX + g.x, offsetY);
         const shapes = sp.toShapes(true);
@@ -211,7 +269,6 @@ function attach3DTitle(heading) {
   renderer.toneMapping = THREE.NoToneMapping;
 
   const scene = new THREE.Scene();
-  // Natural perspective camera prevents orthographic reverse-perspective distortion when rotated.
   const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.1, 200);
 
   const hemi = new THREE.HemisphereLight(0xfffaf2, 0xd8cfc2, 1.55);
@@ -260,9 +317,14 @@ function attach3DTitle(heading) {
     const textAlign = cs.textAlign === "center" ? "center" : "left";
     const isLightText = Boolean(heading.closest(".cta"));
 
-    const lines = extractLinesFromHeading(heading, fontSize);
+    const rows = extractLinesFromHeading(heading, fontSize);
+    const rowSig = rows.map((r) => ({
+      s: r.segs,
+      w: r.rect ? Math.round(r.rect.width) : 0,
+    }));
     const layoutKey = JSON.stringify({
-      lines,
+      rowSig,
+      fontSize: Math.round(fontSize * 10),
       textAlign,
       isLightText,
       lineHeightRatio: Math.round(lineHeightRatio * 100),
@@ -274,7 +336,7 @@ function attach3DTitle(heading) {
         pivot.remove(built.content);
         built.dispose();
       }
-      built = buildTitleMesh(lines, { trackingEm, lineHeightRatio, textAlign, isLightText });
+      built = buildTitleMesh(rows, { fontSize, trackingEm, lineHeightRatio, textAlign, isLightText });
       pivot.add(built.content);
       lastLayoutKey = layoutKey;
     }
@@ -283,7 +345,20 @@ function attach3DTitle(heading) {
     const hostW = Math.max(1, hRect.width);
     const hostH = Math.max(1, hRect.height);
 
-    // Lock CSS pixel dimensions to exact integers matching the WebGL buffer to prevent blur/stretch
+    // Compute exact DOM text bounding box across all measured rows
+    let domLeft = Infinity;
+    let domRight = -Infinity;
+    let domTop = Infinity;
+    let domBottom = -Infinity;
+    for (const r of rows) {
+      if (!r.rect) continue;
+      if (r.rect.left < domLeft) domLeft = r.rect.left;
+      if (r.rect.right > domRight) domRight = r.rect.right;
+      if (r.rect.top < domTop) domTop = r.rect.top;
+      if (r.rect.bottom > domBottom) domBottom = r.rect.bottom;
+    }
+
+    // Lock CSS pixel dimensions to exact integers matching the WebGL buffer
     const w = Math.round(hostW + PAD_X * 2);
     const h = Math.round(hostH + PAD_Y * 2);
     canvas.style.left = `${-PAD_X}px`;
@@ -295,7 +370,7 @@ function attach3DTitle(heading) {
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
 
-    // Place the front face (z = +EXTRUDE_DEPTH/2) at exact 1em = fontSize CSS px plane
+    // Place front face (z = +EXTRUDE_DEPTH/2) at exact 1em = fontSize CSS px plane
     const worldW = w / fontSize;
     const worldH = h / fontSize;
     const vFov = THREE.MathUtils.degToRad(FOV_DEG);
@@ -306,16 +381,21 @@ function attach3DTitle(heading) {
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
 
-    const availWorldW = hostW / fontSize;
-    const fitScale = built.size.x > availWorldW ? availWorldW / built.size.x : 1;
-    pivot.scale.setScalar(fitScale);
-
-    const renderedW = built.size.x * fitScale;
-    if (textAlign === "center") {
+    // Align 3D mesh center directly to the measured DOM text center (zero jump on swap)
+    pivot.scale.setScalar(1);
+    if (Number.isFinite(domLeft) && Number.isFinite(domRight)) {
+      const canvasLeft = hRect.left - PAD_X;
+      const canvasTop = hRect.top - PAD_Y;
+      const domCenterX = (domLeft + domRight) * 0.5;
+      const domCenterY = (domTop + domBottom) * 0.5;
+      const offsetX = (domCenterX - (canvasLeft + w * 0.5)) / fontSize;
+      const offsetY = ((canvasTop + h * 0.5) - domCenterY) / fontSize;
+      pivot.position.set(offsetX, offsetY, 0);
+    } else if (textAlign === "center") {
       pivot.position.set(0, 0, 0);
     } else {
       const leftEdge = -worldW * 0.5 + PAD_X / fontSize;
-      pivot.position.set(leftEdge + renderedW * 0.5, 0, 0);
+      pivot.position.set(leftEdge + built.size.x * 0.5, 0, 0);
     }
 
     if (is3DActive) render();
@@ -392,6 +472,8 @@ function attach3DTitle(heading) {
   canvas.addEventListener("pointerdown", (e) => {
     if (!e.isPrimary) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    if (!is3DActive) syncLayout();
 
     isDragging = true;
     resetting = false;
@@ -497,6 +579,9 @@ function attach3DTitle(heading) {
 
   syncLayout();
   requestAnimationFrame(syncLayout);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncLayout);
+  }
 }
 
 export function init3DTitles() {
