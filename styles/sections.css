@@ -197,11 +197,8 @@
   margin-top: 3px;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--ink-faint);
-  transition: color 0.18s ease;
+  color: var(--ink-soft);
 }
-.demo-task-step.is-done .demo-task-detail,
-.demo-task-step.is-active .demo-task-detail { color: var(--ink-soft); }
 .demo-task-step.is-active.is-you .demo-task-detail { color: var(--ink); font-weight: 500; }
 .demo-task-meter {
   margin-top: 7px;
