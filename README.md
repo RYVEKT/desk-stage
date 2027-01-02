@@ -6,33 +6,31 @@ Easy3DPrint landing page (`https://ryvekt.github.io/desk-stage/`).
 
 構想段階のため、ハードウェア・アプリともに販売は行っていません。
 
-Built as static HTML + modular CSS + native ES Modules (no build step required for GitHub Pages). The footer uses three.js r170 from jsDelivr through an import map, and loads it only when the footer comes near.
+Static HTML + CSS + native ES Modules. No build step and no JavaScript library.
+
+## Page
+
+Hero (live 3D sample) → 課題 → 仕組み → 使い道 → よくある質問 → お問い合わせ
 
 ## Structure
 
 ```text
 .
-├── index.html               # Semantic page markup and import map
-├── favicon.svg              # Easy3DPrint layered-cube mark
-├── footer-wide.jpg          # Still of the footer scene (wide), shown before loading or without WebGL
-├── footer-narrow.jpg        # Same, for narrow screens
+├── index.html
+├── favicon.svg
+├── og-image.png         # 1200×630 share image
+├── assets/*.webp        # Stills rendered from js/products.js (transparent background)
 ├── styles/
-│   ├── tokens.css           # Warm Home Product × Minimal Hardware Launch design tokens
-│   ├── base.css             # Reset, Japanese typography rules, utilities
-│   ├── layout.css           # Header, light/alt/dark section rhythm, footer
-│   ├── components.css       # Shared UI (pill CTA, buttons)
-│   ├── sections.css         # Section styles (Hero, Why diagrams, Scroll-driven How It Works, Use Cases)
-│   └── responsive.css       # Breakpoints & prefers-reduced-motion
+│   ├── tokens.css       # Colors, type, spacing
+│   ├── base.css         # Reset, Japanese typography, reduced motion
+│   ├── layout.css       # Header, footer, buttons, section rhythm
+│   └── sections.css     # Page sections and their breakpoints
 └── js/
-    ├── main.js              # Entry point & section nav spy
-    ├── scroll.js            # Scroll-triggered reveals & sticky 3-step story controller
-    ├── model3d.js           # Small WebGL viewer and mesh builder (no library)
-    ├── products.js          # Parametric 3D models used by Hero and footer3d
-    ├── hero.js              # Hero specimen: cycles through AI-prompted 3D models printing layer by layer
-    ├── viewer-ui.js         # Rotation (pointer / arrow keys) and visibility loop
-    ├── chrome.js            # Mobile menu
-    ├── footer.js            # Loads the footer scene, controls, quality fallback
-    └── footer3d/            # Footer 3D scene: one example use case (hobby desk, 68 s loop)
+    ├── main.js          # Mobile menu and current-section marker
+    ├── hero.js          # Hero sample: layer-by-layer 3D model with print checks
+    ├── viewer-ui.js     # Rotation and visibility loop
+    ├── model3d.js       # Small WebGL viewer and mesh builder
+    └── products.js      # Parametric models (stand, tray, stage, name tag)
 ```
 
 ## Local Preview

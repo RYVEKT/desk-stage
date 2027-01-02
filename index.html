@@ -5,552 +5,286 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Easy3DPrint — 3Dプリンターを、みんなの道具に。 | RYVEKT</title>
   <meta name="description" content="小さくて親しみやすい家庭用3Dプリンターと、言葉から3Dデータを作れるAIアプリをひとつに。3Dプリンターの大衆化を目指すビジネス構想（仮称 Easy3DPrint）。">
-  <link rel="icon" href="favicon.svg?v=20270102-9" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg?v=20270102-11" type="image/svg+xml">
+  <meta name="theme-color" content="#FAF7F2">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Easy3DPrint — 3Dプリンターを、みんなの道具に。">
   <meta property="og:description" content="小型3Dプリンター × AI 3D作成アプリの一体体験で、3Dプリンターの大衆化を目指すビジネス構想。">
   <meta property="og:url" content="https://ryvekt.github.io/desk-stage/">
-  <meta property="og:image" content="https://ryvekt.github.io/desk-stage/og-image.png?v=20261231-2">
+  <meta property="og:image" content="https://ryvekt.github.io/desk-stage/og-image.png?v=20270102-11">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=20270102-10">
-  <link rel="stylesheet" href="styles/base.css?v=20270102-10">
-  <link rel="stylesheet" href="styles/layout.css?v=20270102-10">
-  <link rel="stylesheet" href="styles/components.css?v=20270102-10">
-  <link rel="stylesheet" href="styles/sections.css?v=20270102-10">
-  <link rel="stylesheet" href="styles/responsive.css?v=20270102-10">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/tokens.css?v=20270102-11">
+  <link rel="stylesheet" href="styles/base.css?v=20270102-11">
+  <link rel="stylesheet" href="styles/layout.css?v=20270102-11">
+  <link rel="stylesheet" href="styles/sections.css?v=20270102-11">
 </head>
 <body id="top">
   <a href="#main" class="skip-link">本文へ移動</a>
 
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="Easy3DPrint トップ">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
-            <rect width="24" height="24" rx="6" fill="#1D1D1F"/>
-            <path d="M12 4.6L18.2 8.1L12 11.6L5.8 8.1L12 4.6Z" fill="#2997FF"/>
-            <path d="M5.8 11.4L12 14.9L18.2 11.4" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M5.8 15.1L12 18.6L18.2 15.1" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
-          </svg>
-        </span>
-        <span class="brand-name">Easy3DPrint</span>
-        <span class="brand-sub">by RYVEKT</span>
+      <a href="#top" class="brand">
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1F1C19"/><path d="M16 6.2L24.2 10.8L16 15.4L7.8 10.8Z" fill="#F08A63"/><path d="M7.8 15.2L16 19.8L24.2 15.2M7.8 20.1L16 24.7L24.2 20.1" stroke="#FAF7F2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Easy3DPrint <small>by RYVEKT</small>
       </a>
-
       <nav class="site-nav" aria-label="ページ内ナビゲーション">
-        <a href="#why" data-nav-target="why">なぜ今か</a>
-        <a href="#story" data-nav-target="story">仕組み</a>
-        <a href="#usecases" data-nav-target="usecases">使い道</a>
-        <a href="https://ryvekt-web.pages.dev/#contact" class="nav-external" target="_blank" rel="noopener noreferrer">お問い合わせ</a>
+        <a href="#why">課題</a>
+        <a href="#how">仕組み</a>
+        <a href="#usecases">使い道</a>
+        <a href="#faq">よくある質問</a>
       </nav>
-
-      <button
-        type="button"
-        id="btn-mobile-menu"
-        class="mobile-menu-btn"
-        aria-expanded="false"
-        aria-controls="mobile-menu-panel"
-        aria-label="メニューを開閉"
-      >
-        <span id="menu-line-1"></span>
-        <span id="menu-line-2"></span>
-      </button>
+      <a class="btn btn-primary btn-small" href="https://ryvekt-web.pages.dev/#contact" target="_blank" rel="noopener noreferrer">お問い合わせ</a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu">メニュー</button>
     </div>
-
-    <nav id="mobile-menu-panel" class="mobile-menu-panel" aria-label="モバイルナビゲーション" hidden>
-      <a href="#why"><span>なぜ今か</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2192;</span></a>
-      <a href="#story"><span>仕組み</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2192;</span></a>
-      <a href="#usecases"><span>使い道</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2192;</span></a>
-      <a href="https://ryvekt-web.pages.dev/#contact" target="_blank" rel="noopener noreferrer"><span>お問い合わせ</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a>
+    <nav class="mobile-menu container" id="mobile-menu" aria-label="モバイルナビゲーション" hidden>
+      <a href="#why">課題</a>
+      <a href="#how">仕組み</a>
+      <a href="#usecases">使い道</a>
+      <a href="#faq">よくある質問</a>
     </nav>
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- 00 / Hero — Centered Apple Product Launch -->
-    <section class="section section-hero">
-      <div class="container hero-stack">
-        <p class="hero-eyebrow">Easy3DPrint</p>
-        <h1 class="hero-title">
-          <span class="hero-line">3Dプリンターを、</span>
-          <span class="hero-line hero-title-accent">みんなの道具に。</span>
-        </h1>
-        <p class="hero-body">小さな家庭用3Dプリンターと、言葉から3Dデータを作るAIアプリをひとつに。<br>専門知識がなくても、欲しいものを部屋でそのまま形にできます。</p>
-        <div class="hero-cta-row">
-          <a href="#story" class="cta-btn">仕組みを見る</a>
-          <a href="#why" class="cta-link">なぜ普及していないのか <span class="cta-chevron" aria-hidden="true">›</span></a>
-        </div>
-
-        <div class="hero-showcase">
-          <div class="hero-prompt-bar">
-            <div class="hero-prompt-left">
-              <span class="hero-prompt-tag">AI 設計</span>
-              <p class="hero-prompt-text" id="hero-prompt-text">「スマホとケーブル3本を置けるスタンド」</p>
-            </div>
-            <span class="hero-drag-hint" aria-hidden="true">ドラッグで回転</span>
-          </div>
-          <div class="preview-stage">
-            <canvas id="hero-canvas" class="viewer-canvas hero-canvas" tabindex="0" role="img" aria-label="AIが設計した3Dモデルが下から1層ずつ印刷される立体プレビュー。ドラッグや左右の矢印キーで回せます"></canvas>
-            <p id="hero-fallback" class="viewer-fallback" hidden>お使いの環境では立体の見本を表示できません。</p>
-            <div class="hero-progress-track" aria-hidden="true">
-              <div class="hero-progress-fill" id="hero-progress-fill"></div>
-            </div>
-          </div>
-          <div class="preview-foot">
-            <div class="hero-switch-group" role="group" aria-label="見本モデルの切り替え">
-              <button type="button" class="hero-switch-btn active" data-hero-item="stand" aria-pressed="true">スマホスタンド</button>
-              <button type="button" class="hero-switch-btn" data-hero-item="tray" aria-pressed="false">キートレイ</button>
-              <button type="button" class="hero-switch-btn" data-hero-item="stage" aria-pressed="false">推し活の例</button>
-            </div>
-            <div class="hero-foot-right">
-              <span class="hero-layer" id="hero-layer" aria-hidden="true">印刷中 · 0 / 0層</span>
-              <button type="button" class="hero-play-btn" id="hero-toggle-play" aria-pressed="false">一時停止</button>
-            </div>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div>
+          <p class="status-chip">ビジネス構想段階 · 販売はしていません</p>
+          <h1 class="hero-title" id="hero-title">
+            <span>3Dプリンターを、</span>
+            <span><em>みんなの道具</em>に。</span>
+          </h1>
+          <p class="hero-body">小さな家庭用3Dプリンターと、言葉から3Dデータを作るAIアプリをひとつに。専門知識がなくても、欲しいものを部屋でそのまま形にできる。そんな道具を構想しています。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#how">仕組みを見る</a>
+            <a class="btn btn-ghost" href="#usecases">作れるものを見る</a>
           </div>
         </div>
 
-        <p class="hero-note">※ 現在はビジネス構想の段階です。ハードウェア・アプリともに販売は行っていません。</p>
+        <div class="demo">
+          <div class="demo-request">
+            <span>頼むと</span>
+            <p id="demo-prompt">「スマホとケーブル3本を置けるスタンド」</p>
+          </div>
+          <div class="demo-stage">
+            <canvas id="demo-canvas" class="demo-canvas" tabindex="0" role="img" aria-label="依頼した形の3Dモデルが、下から1層ずつ印刷される見本。ドラッグや矢印キーで回せます"></canvas>
+            <p id="demo-fallback" class="demo-fallback" hidden>お使いの環境では立体の見本を表示できません。</p>
+            <span class="demo-layer" id="demo-layer" aria-hidden="true"></span>
+            <span class="demo-hint" aria-hidden="true">ドラッグで回転</span>
+            <div class="demo-progress" aria-hidden="true"><i id="demo-progress"></i></div>
+          </div>
+          <dl class="demo-checks">
+            <div><dt>寸法</dt><dd id="demo-size">—</dd></div>
+            <div><dt>造形範囲 <span class="nw">180 mm</span></dt><dd id="demo-fit">—</dd></div>
+            <div><dt>文字の高さ</dt><dd id="demo-text">—</dd></div>
+          </dl>
+          <div class="demo-controls" role="group" aria-label="見本の切り替え">
+            <button type="button" class="chip" data-demo="stand" aria-pressed="true">スタンド</button>
+            <button type="button" class="chip" data-demo="tray" aria-pressed="false">キートレイ</button>
+            <button type="button" class="chip" data-demo="stage" aria-pressed="false">ミニ舞台</button>
+            <button type="button" class="chip chip-play" id="demo-play" aria-pressed="false">一時停止</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 01 / Why — Interactive Apple Bento Diagrams -->
-    <section class="section section-alt" id="why">
+    <section class="section section-deep" id="why" aria-labelledby="why-title">
       <div class="container">
-        <div class="section-heading">
-          <p class="section-kicker">なぜ今か</p>
-          <h2 class="section-title">
-            <span class="ink-strong">市場は成熟した。</span><br>
-            <span class="ink-muted">それでも、まだみんなの道具ではない。</span>
-          </h2>
+        <div class="section-head">
+          <p class="kicker">課題</p>
+          <h2 class="section-title" id="why-title"><span class="nw">本体は身近になっても、</span><span class="nw">使うまでが遠い。</span></h2>
+          <p class="section-lead">紙のプリンターは、押すだけで出てきます。3Dプリンターは印刷の前に、覚えることがいくつもあります。その手前の工程を、AIアプリと専用の本体でまとめて引き受けます。</p>
         </div>
+        <div class="compare">
+          <div class="compare-row">
+            <h3>これまで<small>5つの工程</small></h3>
+            <ol class="flow">
+              <li>CADを覚える<small>ソフトの習得</small></li>
+              <li>3D設計<small>形を描く</small></li>
+              <li>スライサー<small>印刷用に変換</small></li>
+              <li>本体調整<small>水平・温度など</small></li>
+              <li>印刷<small>ようやく出力</small></li>
+            </ol>
+          </div>
+          <div class="compare-row is-ours">
+            <h3>Easy3DPrint<small>3つのステップ</small></h3>
+            <ol class="flow">
+              <li>言葉で伝える<small>設計はAI</small></li>
+              <li>結果を確かめる<small>失敗は先に検出</small></li>
+              <li>ボタンで印刷<small>設定は自動</small></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        <div class="bento-why">
-          <!-- Left Bento: Staggered Adoption Gap Chart -->
-          <article class="bento-card" data-reveal>
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker">仕組み</p>
+          <h2 class="section-title" id="how-title"><span class="nw">言葉から手元まで、</span><span class="nw">3ステップ。</span></h2>
+          <p class="section-lead">玄関のキートレイを作る場合の、アプリと本体の動きです。</p>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <div class="step-visual">
+              <p class="bubble bubble-me">玄関の鍵と印鑑を分けて置けるトレイがほしい。幅は145mmで。</p>
+              <p class="bubble bubble-ai">2つに仕切ったトレイを作りました。名前も入れられます。</p>
+            </div>
+            <div class="step-text">
+              <span class="step-num">01</span>
+              <h3>言葉で伝える</h3>
+              <p>CAD画面は開きません。欲しい形をアプリに話すと、AIが3Dデータを組み立てます。</p>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-visual">
+              <ul class="checks">
+                <li><span>180 mm の造形範囲</span><b>145 × 97 mm</b></li>
+                <li><span>壁の厚み</span><b>4.5 mm</b></li>
+                <li><span>文字の高さ（4 mm以上）</span><b>10.0 mm</b></li>
+              </ul>
+            </div>
+            <div class="step-text">
+              <span class="step-num">02</span>
+              <h3>失敗を先に防ぐ</h3>
+              <p>大きさ、壁の厚み、文字の読みやすさを自動で検証。無理な形は、直し方を示して止めます。</p>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-visual">
+              <img src="assets/tray.webp" width="720" height="540" alt="仕切りと名前が入ったトレイの完成見本" loading="lazy">
+              <p class="send"><span>Wi-Fiで本体へ送信</span><b>印刷する</b></p>
+            </div>
+            <div class="step-text">
+              <span class="step-num">03</span>
+              <h3>部屋でそのまま印刷</h3>
+              <p>机になじむ小さな本体へ直接送ります。難しい設定はなく、ボタンひとつで始まります。</p>
+            </div>
+          </li>
+        </ol>
+        <ul class="spec" aria-label="本体の構想仕様">
+          <li>造形範囲 180 mm 角</li>
+          <li>静音・密閉設計</li>
+          <li>Wi-Fi 直結</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-deep" id="usecases" aria-labelledby="uses-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker">使い道</p>
+          <h2 class="section-title" id="uses-title"><span class="nw">暮らしの不便から、</span><span class="nw">好きを飾る時間まで。</span></h2>
+        </div>
+        <ul class="uses">
+          <li class="use">
+            <img src="assets/stand.webp" width="720" height="540" alt="テラコッタ色のスマホとケーブルのスタンド" loading="lazy">
             <div>
-              <p class="bento-label">身近な道具との差</p>
-              <h3 class="bento-title"><span class="nw">スマホや紙のプリンターのように、</span><span class="nw">当たり前に使われていない。</span></h3>
+              <h3>デスクを整える</h3>
+              <p>スマホスタンド、ケーブルホルダー、机の仕切り。置くものの寸法に合わせて作れます。</p>
             </div>
-
-            <div class="gap-bars" role="list" aria-label="デバイスごとの浸透イメージ">
-              <div class="gap-item" role="listitem">
-                <div class="gap-meta">
-                  <span class="gap-name">スマートフォン</span>
-                  <span class="gap-tag">誰もが日常で使う</span>
-                </div>
-                <div class="gap-track"><div class="gap-fill" style="--w: 96%; --d: 0.05s"></div></div>
-              </div>
-              <div class="gap-item" role="listitem">
-                <div class="gap-meta">
-                  <span class="gap-name">パソコン</span>
-                  <span class="gap-tag">仕事・学びの標準</span>
-                </div>
-                <div class="gap-track"><div class="gap-fill" style="--w: 88%; --d: 0.16s"></div></div>
-              </div>
-              <div class="gap-item" role="listitem">
-                <div class="gap-meta">
-                  <span class="gap-name">紙のプリンター</span>
-                  <span class="gap-tag">押すだけで出てくる</span>
-                </div>
-                <div class="gap-track"><div class="gap-fill" style="--w: 82%; --d: 0.27s"></div></div>
-              </div>
-              <div class="gap-item is-highlight" role="listitem">
-                <div class="gap-meta">
-                  <span class="gap-name">3Dプリンター</span>
-                  <span class="gap-tag">まだ一部の詳しい人だけ</span>
-                </div>
-                <div class="gap-track"><div class="gap-fill is-accent" style="--w: 18%; --d: 0.38s"></div></div>
-              </div>
-            </div>
-          </article>
-
-          <!-- Right Bento: Interactive Workflow Compression -->
-          <article class="bento-card" data-reveal>
+          </li>
+          <li class="use">
+            <img src="assets/tray.webp" width="720" height="540" alt="2つに仕切られた緑色の名入れトレイ" loading="lazy">
             <div>
-              <p class="bento-label">抱き合わせという解</p>
-              <h3 class="bento-title"><span class="nw">途中の専門工程を、</span><span class="nw">AIと専用ハードで丸ごと隠す。</span></h3>
+              <h3>暮らしの小物・補修</h3>
+              <p>玄関のキートレイ、棚のフック、折れた部品の代わり。探して買う代わりに、その場で形に。</p>
             </div>
-
-            <div class="flow-toolbar">
-              <div class="flow-toggle" role="group" aria-label="工程の比較切り替え">
-                <button type="button" class="flow-toggle-btn" data-flow-mode="before" aria-pressed="false">これまで</button>
-                <button type="button" class="flow-toggle-btn is-active" data-flow-mode="after" aria-pressed="true">Easy3DPrint</button>
-              </div>
-              <span class="flow-count" id="flow-count">2 ステップへ圧縮</span>
+          </li>
+          <li class="use">
+            <img src="assets/tag.webp" width="720" height="540" alt="名前が浮き出た紺色の迷子札" loading="lazy">
+            <div>
+              <h3>名入れのギフト</h3>
+              <p>キーホルダー、ペットの迷子札、記念日のプレート。ひとつだけの贈りものに。</p>
             </div>
-
-            <div class="flow-board" id="flow-board" data-mode="after">
-              <div class="flow-panel flow-panel-before">
-                <span class="flow-lane-label">これまで（5つの壁）</span>
-                <div class="flow-nodes">
-                  <span class="flow-node is-wall">CAD習得</span>
-                  <span class="flow-arrow" aria-hidden="true">→</span>
-                  <span class="flow-node is-wall">3D設計</span>
-                  <span class="flow-arrow" aria-hidden="true">→</span>
-                  <span class="flow-node is-wall">スライサー</span>
-                  <span class="flow-arrow" aria-hidden="true">→</span>
-                  <span class="flow-node is-wall">本体調整</span>
-                  <span class="flow-arrow" aria-hidden="true">→</span>
-                  <span class="flow-node">印刷</span>
-                </div>
-              </div>
-
-              <div class="flow-panel flow-panel-after">
-                <span class="flow-lane-label">Easy3DPrint（一体設計）</span>
-                <div class="flow-simple">
-                  <span class="flow-step-chip"><span class="flow-step-num">01</span>言葉で伝える</span>
-                  <span class="flow-step-arrow" aria-hidden="true">→</span>
-                  <span class="flow-step-chip is-primary"><span class="flow-step-num">02</span>部屋で印刷</span>
-                </div>
-                <p class="flow-simple-note">間の4工程をAIアプリと専用小型本体が裏側で自動化。</p>
-              </div>
+          </li>
+          <li class="use">
+            <img src="assets/stage.webp" width="720" height="540" alt="照明枠と日付が入った青いミニ舞台" loading="lazy">
+            <div>
+              <h3>推し活の空間づくり</h3>
+              <p>アクスタ用のミニ舞台や、ぬい用の小物。趣味のこだわりも形にできます。</p>
             </div>
-          </article>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <div class="section-head">
+          <p class="kicker">よくある質問</p>
+          <h2 class="section-title" id="faq-title">構想の現在地</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>今、購入できますか？</summary>
+            <p>できません。Easy3DPrint はビジネス構想の段階で、ハードウェア本体・AIアプリともに開発・販売を行っていません。</p>
+          </details>
+          <details>
+            <summary>3DやCADの知識は必要ですか？</summary>
+            <p>必要のない体験を目指しています。欲しい形を言葉で伝えると、AIが3Dデータを組み立てる構想です。</p>
+          </details>
+          <details>
+            <summary>大きなものも作れますか？</summary>
+            <p>小型の本体を想定しているため、1パーツは 180 mm 角までが目安です。超える場合は、分割や縮小を提案する想定です。</p>
+          </details>
+          <details>
+            <summary>推し活専用の道具ですか？</summary>
+            <p>いいえ。推し活は使い道のひとつです。机まわりの整理、暮らしの小物や補修、贈りものにも使える道具を考えています。</p>
+          </details>
+          <details>
+            <summary>ページの寸法や画面は実物ですか？</summary>
+            <p>体験を伝えるための構想モデルです。3Dの見本はこのページ上で寸法から組み立てたもので、印刷した実物の写真ではありません。</p>
+          </details>
         </div>
       </div>
     </section>
 
-    <!-- 02 / How It Works — Obsidian Pro Scroll Showcase -->
-    <section class="section section-dark section-story" id="story" data-active-step="1">
+    <section class="section cta" aria-labelledby="cta-title">
       <div class="container">
-        <div class="section-heading">
-          <p class="section-kicker">仕組み</p>
-          <h2 class="section-title">
-            <span class="ink-strong">言葉から、手元まで。</span><br>
-            <span class="ink-muted">3つのステップで完結する一体体験。</span>
-          </h2>
-        </div>
-
-        <div class="story-grid">
-          <!-- Left: Editorial Chapters -->
-          <div class="story-steps">
-            <div class="story-rail" aria-hidden="true">
-              <div class="story-rail-fill" id="story-progress-fill"></div>
-            </div>
-
-            <button type="button" class="story-step is-active" data-step="1" aria-current="step">
-              <span class="story-step-num">01</span>
-              <div class="story-step-body">
-                <h3 class="story-step-title">言葉で伝える</h3>
-                <p class="story-step-desc">CAD画面は開きません。「こんな形が欲しい」とアプリに話すだけで、AIが3Dデータを組み立てます。</p>
-              </div>
-            </button>
-
-            <button type="button" class="story-step" data-step="2" aria-current="false">
-              <span class="story-step-num">02</span>
-              <div class="story-step-body">
-                <h3 class="story-step-title">失敗を先に防ぐ</h3>
-                <p class="story-step-desc">180 mmの造形範囲、壁の厚み、文字の読みやすさまで裏側で自動検証。無理な形は直し方を示して未然に止めます。</p>
-              </div>
-            </button>
-
-            <button type="button" class="story-step" data-step="3" aria-current="false">
-              <span class="story-step-num">03</span>
-              <div class="story-step-body">
-                <h3 class="story-step-title">部屋でそのまま印刷</h3>
-                <p class="story-step-desc">机になじむ小さな本体へWi-Fiで直結。難しいスライサー設定は不要で、ボタンひとつで印刷が始まります。</p>
-              </div>
-            </button>
-          </div>
-
-          <!-- Right: Sticky Dark Studio Frame -->
-          <div class="story-stage-col">
-            <div class="story-stage">
-              <div class="stage-topbar">
-                <span class="stage-label mono" id="stage-label">01 / PROMPT</span>
-                <div class="stage-pills" role="group" aria-label="ステップ切り替え">
-                  <button type="button" class="stage-pill is-active" aria-pressed="true">01</button>
-                  <button type="button" class="stage-pill" aria-pressed="false">02</button>
-                  <button type="button" class="stage-pill" aria-pressed="false">03</button>
-                </div>
-              </div>
-
-              <div class="stage-viewport">
-                <!-- Scene 1: Titanium Smartphone + Pulsing AI 3D Mesh -->
-                <div class="story-scene is-active" data-scene="1" aria-hidden="false">
-                  <div class="phone-frame" aria-label="AI 3D作成アプリの画面イメージ">
-                    <div class="phone-island" aria-hidden="true"></div>
-                    <div class="phone-screen">
-                      <p class="phone-prompt">「玄関の鍵と印鑑を分けて置けるトレイ。幅145mm」</p>
-                      <div class="phone-preview">
-                        <svg viewBox="0 0 220 124" fill="none" aria-hidden="true">
-                          <defs>
-                            <linearGradient id="meshGlow" x1="36" y1="34" x2="184" y2="110" gradientUnits="userSpaceOnUse">
-                              <stop offset="0%" stop-color="#0071E3" stop-opacity="0.16"/>
-                              <stop offset="100%" stop-color="#2997FF" stop-opacity="0.04"/>
-                            </linearGradient>
-                          </defs>
-                          <path d="M36 68L110 35L184 68L110 101L36 68Z" fill="url(#meshGlow)" stroke="#1D1D1F" stroke-width="1.35"/>
-                          <path d="M36 68V81L110 114L184 81V68" fill="#E5E5EA" stroke="#1D1D1F" stroke-width="1.35" stroke-linejoin="round"/>
-                          <path d="M110 101V114" stroke="#1D1D1F" stroke-width="1.35"/>
-                          <path d="M52 68L110 42L168 68L110 94L52 68Z" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.6"/>
-                          <path d="M84 54L142 80" stroke="#0071E3" stroke-width="1.6" stroke-linecap="round"/>
-                          <circle class="ai-node" cx="110" cy="42" r="3" fill="#0071E3"/>
-                          <circle class="ai-node ai-node-2" cx="168" cy="68" r="3" fill="#2997FF"/>
-                          <circle class="ai-node" cx="52" cy="68" r="3" fill="#0071E3"/>
-                          <line x1="36" y1="22" x2="110" y2="22" stroke="#86868B" stroke-width="1" stroke-dasharray="3 3"/>
-                          <text x="148" y="26" fill="#6E6E73" font-family="SF Mono, JetBrains Mono, monospace" font-size="10">145 mm</text>
-                        </svg>
-                      </div>
-                      <div class="phone-action">3Dデータを生成済み</div>
-                    </div>
-                  </div>
-                  <div class="stage-foot">
-                    <span>CAD操作なし</span>
-                    <span>言葉から自動設計</span>
-                    <span>角丸・仕切りも反映</span>
-                  </div>
-                </div>
-
-                <!-- Scene 2: Animated X-Ray Verification Scan -->
-                <div class="story-scene" data-scene="2" aria-hidden="true">
-                  <div class="blueprint-box" aria-label="180mm造形エリアの自動検証図">
-                    <svg class="blueprint-svg" viewBox="0 0 360 224" fill="none" aria-hidden="true">
-                      <defs>
-                        <linearGradient id="scanGrad" x1="0" y1="0" x2="1" y2="0">
-                          <stop offset="0%" stop-color="#2997FF" stop-opacity="0"/>
-                          <stop offset="50%" stop-color="#2997FF" stop-opacity="0.45"/>
-                          <stop offset="100%" stop-color="#2997FF" stop-opacity="0"/>
-                        </linearGradient>
-                        <clipPath id="plateClip">
-                          <rect x="44" y="20" width="272" height="172" rx="18"/>
-                        </clipPath>
-                      </defs>
-                      <rect x="44" y="20" width="272" height="172" rx="18" fill="#09090B" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
-                      <!-- Subtle technical grid -->
-                      <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
-                        <line x1="112" y1="20" x2="112" y2="192"/>
-                        <line x1="180" y1="20" x2="180" y2="192"/>
-                        <line x1="248" y1="20" x2="248" y2="192"/>
-                        <line x1="44" y1="77" x2="316" y2="77"/>
-                        <line x1="44" y1="134" x2="316" y2="134"/>
-                      </g>
-                      <!-- Animated scan beam -->
-                      <g clip-path="url(#plateClip)">
-                        <rect class="scan-beam" x="152" y="20" width="56" height="172" fill="url(#scanGrad)"/>
-                      </g>
-                      <!-- Corner calibration ticks -->
-                      <path d="M60 36H70M60 36V46M300 36H290M300 36V46M60 176H70M60 176V166M300 176H290M300 176V166" stroke="rgba(255,255,255,0.34)" stroke-width="1.4" stroke-linecap="round"/>
-                      <!-- Verified 3D tray footprint -->
-                      <rect x="100" y="56" width="160" height="100" rx="16" fill="rgba(41,151,255,0.14)" stroke="#2997FF" stroke-width="2"/>
-                      <rect x="110" y="66" width="140" height="80" rx="10" fill="rgba(41,151,255,0.06)" stroke="rgba(41,151,255,0.55)" stroke-width="1.2" stroke-dasharray="4 3"/>
-                      <line x1="194" y1="66" x2="194" y2="146" stroke="rgba(41,151,255,0.7)" stroke-width="1.4"/>
-                      <!-- Verified badges on corners -->
-                      <circle cx="260" cy="56" r="8" fill="#30D158"/>
-                      <path d="M256.5 56L259 58.5L263.8 53.5" stroke="#000000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                      <text x="180" y="111" text-anchor="middle" fill="#F5F5F7" font-family="SF Mono, JetBrains Mono, monospace" font-size="12.5" font-weight="600">145 × 95 mm</text>
-                      <text x="180" y="212" text-anchor="middle" fill="#86868B" font-family="SF Mono, JetBrains Mono, monospace" font-size="11">BUILD AREA 180 × 180 mm · WALL 4.5 mm</text>
-                    </svg>
-                  </div>
-                  <div class="stage-foot stage-foot-ok">
-                    <span>造形範囲 OK</span>
-                    <span>壁厚 4.5 mm OK</span>
-                    <span>文字サイズ OK</span>
-                  </div>
-                </div>
-
-                <!-- Scene 3: Anodized Minimalist Desktop Printer + Wireless Transfer -->
-                <div class="story-scene" data-scene="3" aria-hidden="true">
-                  <svg class="hw-svg" viewBox="0 0 360 242" fill="none" role="img" aria-label="丸みのある小型家庭用3Dプリンターの構想イラスト">
-                    <defs>
-                      <linearGradient id="bodyGrad" x1="180" y1="36" x2="180" y2="212" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#F5F5F7"/>
-                        <stop offset="55%" stop-color="#E5E5EA"/>
-                        <stop offset="100%" stop-color="#C7C7CC"/>
-                      </linearGradient>
-                      <linearGradient id="glassGrad" x1="110" y1="74" x2="250" y2="170" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#222226"/>
-                        <stop offset="100%" stop-color="#0B0B0D"/>
-                      </linearGradient>
-                    </defs>
-                    <ellipse cx="180" cy="220" rx="112" ry="11" fill="#000000" opacity="0.65"/>
-                    <!-- Animated Wi-Fi waves -->
-                    <path class="wifi-wave" d="M166 19C174 13 186 13 194 19" stroke="#2997FF" stroke-width="1.8" stroke-linecap="round"/>
-                    <path class="wifi-wave wifi-wave-2" d="M172 26C177 22 183 22 188 26" stroke="#2997FF" stroke-width="1.8" stroke-linecap="round"/>
-                    <!-- Anodized compact enclosure -->
-                    <rect x="86" y="38" width="188" height="174" rx="34" fill="url(#bodyGrad)"/>
-                    <rect x="86.75" y="38.75" width="186.5" height="172.5" rx="33.25" stroke="rgba(255,255,255,0.8)" stroke-width="1.5"/>
-                    <!-- Top lid precision seam + LED -->
-                    <line x1="104" y1="58" x2="256" y2="58" stroke="#C7C7CC" stroke-width="1"/>
-                    <circle cx="242" cy="48" r="3.5" fill="#2997FF"/>
-                    <!-- Illuminated chamber window -->
-                    <rect x="108" y="72" width="144" height="100" rx="20" fill="url(#glassGrad)" stroke="#C7C7CC" stroke-width="1.5"/>
-                    <!-- Chamber top soft LED bar -->
-                    <line x1="132" y1="78" x2="228" y2="78" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round"/>
-                    <!-- Brushed gantry rail -->
-                    <rect x="120" y="92" width="120" height="4" rx="2" fill="#48484A"/>
-                    <!-- Gliding print head -->
-                    <g class="hw-head">
-                      <rect x="165" y="84" width="30" height="22" rx="6" fill="#F5F5F7"/>
-                      <rect x="171" y="90" width="18" height="4" rx="2" fill="#C7C7CC"/>
-                      <path d="M176 106H184L181.5 114H178.5L176 106Z" fill="#2997FF"/>
-                    </g>
-                    <!-- Build plate & layered printed tray -->
-                    <rect x="130" y="154" width="100" height="5" rx="2.5" fill="#636366"/>
-                    <rect x="150" y="128" width="60" height="26" rx="6" fill="#0071E3"/>
-                    <line x1="150" y1="136" x2="210" y2="136" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1.4"/>
-                    <line x1="150" y1="145" x2="210" y2="145" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1.4"/>
-                    <!-- Minimalist bottom status bar -->
-                    <rect x="140" y="186" width="80" height="12" rx="6" fill="#C7C7CC"/>
-                    <circle cx="152" cy="192" r="3" fill="#30D158"/>
-                    <rect x="162" y="190.5" width="42" height="3" rx="1.5" fill="#8E8E93"/>
-                  </svg>
-                  <div class="stage-foot">
-                    <span>180 mm 角</span>
-                    <span>静音・密閉設計</span>
-                    <span>Wi-Fi 直結</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03 / Use Cases — Apple 2×2 Bento Grid -->
-    <section class="section" id="usecases">
-      <div class="container">
-        <div class="section-heading">
-          <p class="section-kicker">使い道</p>
-          <h2 class="section-title">
-            <span class="ink-strong">暮らしの不便から、</span><br>
-            <span class="ink-muted">好きを飾る時間まで。</span>
-          </h2>
-          <p class="section-lead">日々のちょっとした工夫から、推し活のような趣味の空間づくりまで。使い道は使う人の数だけ広がります。</p>
-        </div>
-
-        <div class="usecase-bento" data-reveal>
-          <article class="usecase-tile">
-            <div class="usecase-top">
-              <span class="usecase-index mono">01</span>
-              <span class="usecase-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
-              </span>
-            </div>
-            <h3 class="usecase-title">デスクを整える</h3>
-            <p class="usecase-short">スマホスタンド、ケーブルホルダー、机の仕切り。手元のサイズにぴったり合わせて作れます。</p>
-          </article>
-
-          <article class="usecase-tile">
-            <div class="usecase-top">
-              <span class="usecase-index mono">02</span>
-              <span class="usecase-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
-              </span>
-            </div>
-            <h3 class="usecase-title">暮らしの小物・補修</h3>
-            <p class="usecase-short">玄関のキートレイ、棚のフック、折れたパーツの代わり。探して買う代わりに、その場で形に。</p>
-          </article>
-
-          <article class="usecase-tile">
-            <div class="usecase-top">
-              <span class="usecase-index mono">03</span>
-              <span class="usecase-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-3-5-1s3.5 1 5 1zm0 0c1.5-3 5-3 5-1s-3.5 1-5 1z"/></svg>
-              </span>
-            </div>
-            <h3 class="usecase-title">名入れのギフト</h3>
-            <p class="usecase-short">キーホルダー、ペットの迷子札、記念日のプレート。世界にひとつの贈りものを手軽に。</p>
-          </article>
-
-          <article class="usecase-tile">
-            <div class="usecase-top">
-              <span class="usecase-index mono">04</span>
-              <span class="usecase-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg>
-              </span>
-            </div>
-            <h3 class="usecase-title">推し活の空間づくり（具体例）</h3>
-            <p class="usecase-short">アクスタ専用のミニ舞台、ぬい用の小物、公式データ連携。趣味のこだわりも思いのまま。</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 04 / Contact — Minimalist Apple Closing Callout -->
-    <section class="section cta-section" aria-labelledby="cta-heading">
-      <div class="container cta-center" data-reveal>
-        <h2 class="cta-box-title" id="cta-heading"><span class="nw">この構想について、</span><span class="nw">声を聞かせてください。</span></h2>
-        <p class="cta-box-desc">「こんなものが作れたら面白い」というアイデアや、ハードウェア・AI開発へのご関心をお待ちしています。</p>
+        <h2 class="section-title" id="cta-title"><span class="nw">この構想について、</span><span class="nw">声を聞かせてください。</span></h2>
+        <p>「こんなものが作れたら面白い」というアイデアや、ハードウェア・AI開発へのご関心をお待ちしています。</p>
         <div class="cta-actions">
-          <a href="https://ryvekt-web.pages.dev/#contact" class="cta-btn" target="_blank" rel="noopener noreferrer">お問い合わせ<span class="ext-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a>
-          <a href="https://ryvekt-web.pages.dev/" class="cta-link" target="_blank" rel="noopener noreferrer">RYVEKTについて <span class="cta-chevron" aria-hidden="true">›</span></a>
+          <a class="btn btn-primary" href="https://ryvekt-web.pages.dev/#contact" target="_blank" rel="noopener noreferrer">お問い合わせ <span aria-hidden="true">↗&#xFE0E;</span></a>
+          <a class="btn btn-ghost" href="https://ryvekt-web.pages.dev/" target="_blank" rel="noopener noreferrer">RYVEKTについて</a>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Apple-Style Architectural Footer -->
-  <footer class="site-footer" id="footer">
-    <div class="container footer-inner">
-      <div class="footer-notes">
-        <p>※ Easy3DPrint は RYVEKT によるビジネス構想（仮称）です。ハードウェア本体および AI アプリともに、現在は開発・販売を行っていません。</p>
-        <p>※ ページ内の寸法（180 mm 角など）や画面イメージは、体験をわかりやすく示すための構想モデルです。</p>
-      </div>
-
-      <div class="footer-directory">
-        <div class="footer-brand-col">
-          <a href="#top" class="footer-brand-link">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-              <rect width="24" height="24" rx="6" fill="#1D1D1F"/>
-              <path d="M12 4.6L18.2 8.1L12 11.6L5.8 8.1L12 4.6Z" fill="#2997FF"/>
-              <path d="M5.8 11.4L12 14.9L18.2 11.4" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M5.8 15.1L12 18.6L18.2 15.1" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
-            </svg>
-            <span>Easy3DPrint</span>
-          </a>
-          <p class="footer-brand-copy">3Dプリンターを、みんなの道具に。小型ハードウェアとAIアプリの一体体験を構想しています。</p>
-          <span class="footer-status"><span class="footer-status-dot" aria-hidden="true"></span>STATUS: CONCEPT</span>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a href="#top" class="brand"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1F1C19"/><path d="M16 6.2L24.2 10.8L16 15.4L7.8 10.8Z" fill="#F08A63"/><path d="M7.8 15.2L16 19.8L24.2 15.2M7.8 20.1L16 24.7L24.2 20.1" stroke="#FAF7F2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Easy3DPrint</a>
+          <p>RYVEKT によるビジネス構想（仮称）です。ページ内の寸法や画面は、体験を伝えるための構想モデルです。</p>
         </div>
-
-        <nav aria-label="ページ構成">
-          <h3 class="footer-col-title">Easy3DPrint</h3>
-          <ul class="footer-list">
-            <li><a href="#why">なぜ今か</a></li>
-            <li><a href="#story">仕組み</a></li>
-            <li><a href="#usecases">使い道</a></li>
-          </ul>
-        </nav>
-
         <div>
-          <h3 class="footer-col-title">RYVEKT プロジェクト</h3>
-          <ul class="footer-list">
+          <h2>RYVEKT プロジェクト</h2>
+          <ul>
             <li><a href="https://ryvekt.github.io/life-os/" target="_blank" rel="noopener noreferrer">LIFE OS</a></li>
             <li><a href="https://restpilot-v2-3x3.pages.dev/" target="_blank" rel="noopener noreferrer">RestPilot</a></li>
             <li><a href="https://floor-os-demo.pages.dev/" target="_blank" rel="noopener noreferrer">Floor OS</a></li>
           </ul>
         </div>
-
         <div>
-          <h3 class="footer-col-title">RYVEKT</h3>
-          <ul class="footer-list">
+          <h2>RYVEKT</h2>
+          <ul>
             <li><a href="https://ryvekt-web.pages.dev/" target="_blank" rel="noopener noreferrer">RYVEKT Web</a></li>
             <li><a href="https://ryvekt-web.pages.dev/#contact" target="_blank" rel="noopener noreferrer">お問い合わせ</a></li>
           </ul>
         </div>
       </div>
-
       <div class="footer-bottom">
-        <div class="footer-legal">
-          <p>Copyright © 2027 RYVEKT. All rights reserved.</p>
-          <p>Tokyo × Sydney</p>
-        </div>
-        <a href="#top" class="footer-top-link">トップへ戻る <span aria-hidden="true">↑</span></a>
+        <p>Copyright © 2027 RYVEKT. All rights reserved.</p>
+        <p>Tokyo × Sydney</p>
       </div>
     </div>
   </footer>
 
-  <script type="module" src="js/main.js?v=20270102-10"></script>
+  <script type="module" src="js/main.js?v=20270102-11"></script>
 </body>
 </html>

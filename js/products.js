@@ -1,7 +1,6 @@
 /**
  * Easy3DPrint のパラメトリック3Dモデル群。単位はすべて mm。
  * しきい値（文字の高さ・すき間・印刷範囲 180 mm）は構想デモ用の仮の値。
- * footer3d との互換性のため stage / tv / phones もエクスポートを維持する。
  */
 import { createMesh, circle, roundRect, GOODS } from "./model3d.js?v=20261231-2";
 
@@ -65,6 +64,12 @@ function acrylic(mesh, x, y, z, h) {
   star(mesh, x, z + h * 0.56, w * 0.32, y - 0.6, y + 0.6, { color: "#FFE58A", kind: GOODS });
 }
 
+/** 1パーツで印刷するモデルの返り値。piece は外寸（mm）。 */
+function printed(mesh, size) {
+  const b = mesh.bounds;
+  return { mesh, axis: "z", size, parts: 1, piece: b.max.map((m, i) => m - b.min[i]) };
+}
+
 // ---------- A. デスク整理：スマホ＆ケーブルスタンド ----------
 function buildStand(v, color, text, goods) {
   const mesh = createMesh();
@@ -122,15 +127,7 @@ function buildStand(v, color, text, goods) {
     }
   }
 
-  const b = mesh.bounds;
-  return {
-    mesh,
-    axis: "z",
-    size,
-    parts: 1,
-    piece: b.max.map((m, i) => m - b.min[i]),
-    gapNote: `スマホ溝 13 mm · ケーブル溝 ${slotGap} mm × ${slots}本`,
-  };
+  return printed(mesh, size);
 }
 
 // ---------- B. 暮らしの小物：名入れキートレイ ----------
@@ -179,16 +176,7 @@ function buildTray(v, color, text, goods) {
     mesh.cylinder("y", W * 0.78, 12, 6.2, Math.max(wall + 8, D * 0.22), Math.min(D - wall - 8, D * 0.78), stamp, 18);
   }
 
-  const b = mesh.bounds;
-  const layoutName = v.layout === "none" ? "仕切りなし" : v.layout === "split" ? "2分割" : "3分割";
-  return {
-    mesh,
-    axis: "z",
-    size,
-    parts: 1,
-    piece: b.max.map((m, i) => m - b.min[i]),
-    gapNote: `壁厚 ${wall} mm · ${layoutName}`,
-  };
+  return printed(mesh, size);
 }
 
 // ---------- C. 推し活ユースケース例：拡張式ミニ舞台 ----------
@@ -226,253 +214,26 @@ function buildStage(v, color, text, goods) {
   const size = fitText(text.value, text.metrics, tile - 16, 12);
   putText(mesh, "front", [tile / 2, -4, (F - 1) / 2], size, text.metrics, 1, color.ink === "#FFFFFF" ? DARK : color.ink);
   if (goods) acrylic(mesh, W / 2, D * 0.36, F, v.figure);
-  return { mesh, axis: "z", size, parts, piece: [tile, D + 4, H], gapNote: "アクスタの差し込み口 3.6 mm" };
+  return { mesh, axis: "z", size, parts, piece: [tile, D + 4, H] };
 }
 
-// ---------- footer3d 互換用モデル（ミニテレビ・ぬい用ヘッドホン） ----------
-export const FILMS = {
-  mini: { name: "ミニ", w: 54, h: 86, iw: 46, ih: 62 },
-  square: { name: "スクエア", w: 72, h: 86, iw: 62, ih: 62 },
-  wide: { name: "ワイド", w: 108, h: 86, iw: 99, ih: 62 },
-};
-
-function buildTv(v, color, text, goods) {
+// ---------- D. 贈りもの：名入れ迷子札 ----------
+function buildTag(v, color, text) {
   const mesh = createMesh();
-  const film = FILMS[v.film];
-  const pocket = film.w + 1.2;
-  const W = pocket + 24;
-  const leg = v.leg;
-  const panel = 24;
-  const z0 = leg;
-  const z1 = z0 + panel;
-  const top = z1 + film.h + 9;
-  const D = 30;
+  const W = v.width;
+  const H = W * 0.46;
   const main = { color: color.main };
   const sub = { color: color.sub };
-  const x0 = -W / 2;
-  const x1 = W / 2;
-  const win = film.w / 2 - 2;
-  mesh.band(roundRect(x0, z0, x1, top, 12), roundRect(-win, z1 + 1, win, top - 11, 5), "y", 0, 5, main);
-  mesh.prism(roundRect(x0, z0, x1, top, 12), "y", 8, D, main);
-  mesh.band(roundRect(x0, z0, x1, top, 12), roundRect(-pocket / 2, z1 - 1, pocket / 2, top - 8, 1), "y", 5, 8, main);
-  mesh.band(roundRect(-win - 3, z1 - 2, win + 3, top - 8, 7), roundRect(-win, z1 + 1, win, top - 11, 5), "y", -1.6, 0, sub);
-  for (const s of [-1, 1]) {
-    for (const y of [4, D - 10]) mesh.box(s * (W / 2 - 18) - 4, y, 0, s * (W / 2 - 18) + 4, y + 6, z0 + 0.5, sub);
-    mesh.rod(s * 3, top - 1, s * W * 0.3, top + 24, D / 2, 1.5, sub);
-    mesh.cylinder("y", s * W * 0.3, top + 24, 3.4, D / 2 - 3, D / 2 + 3, sub, 18);
-  }
-  mesh.cylinder("y", x1 - 13, z0 + panel / 2, 5, -3, 0, sub, 24);
-  mesh.box(x1 - 13.7, -3.6, z0 + panel / 2 - 0.5, x1 - 12.3, -3, z0 + panel / 2 + 4.4, { color: color.ink === "#FFFFFF" ? DARK : color.ink });
-  const avail = W - 40;
-  const size = fitText(text.value, text.metrics, avail, 11);
-  putText(mesh, "front", [x0 + 12 + avail / 2, 0, z0 + panel / 2], size, text.metrics, 1, color.sub);
-  if (goods) {
-    const c = { color: "#FFFFFF", kind: GOODS };
-    mesh.box(-film.w / 2, 5.6, z1 - 0.6, film.w / 2, 6.4, z1 - 0.6 + film.h, c);
-    const iz0 = z1 - 0.6 + 17;
-    mesh.box(-film.iw / 2, 5.2, iz0, film.iw / 2, 5.6, iz0 + film.ih * 0.42, { color: "#F6A9C1", kind: GOODS });
-    mesh.box(-film.iw / 2, 5.2, iz0 + film.ih * 0.42, film.iw / 2, 5.6, iz0 + film.ih, { color: "#A9C7FF", kind: GOODS });
-    mesh.cylinder("y", film.iw * 0.12, iz0 + film.ih * 0.48, film.ih * 0.2, 4.9, 5.2, { color: "#FFF3C9", kind: GOODS }, 30);
-  }
-  const b = mesh.bounds;
-  return { mesh, axis: "z", size, parts: 1, piece: b.max.map((m, i) => m - b.min[i]), gapNote: "写真のまわりのすき間 0.6 mm" };
-}
-
-function buildPhones(v, color, text, goods) {
-  const mesh = createMesh();
-  const hw = v.head;
-  const clear = 1.5;
-  const inner = hw / 2 + clear;
-  const thick = 3 + hw * 0.035;
-  const depth = Math.max(6, hw * 0.15);
-  const r = hw * 0.2;
-  const cup = Math.max(6, hw * 0.1);
-  const main = { color: color.main };
-  const sub = { color: color.sub };
-  mesh.band(circle(0, 0, inner + thick, 48, 0, Math.PI), circle(0, 0, inner, 48, 0, Math.PI), "y", -depth / 2, depth / 2, main, true);
-  for (const s of [-1, 1]) {
-    const a = s * inner;
-    const x = (p, q) => (s > 0 ? [a + p, a + q] : [a - q, a - p]);
-    mesh.cylinder("x", 0, 0, r * 0.84, ...x(-0.2, cup * 0.45), sub);
-    mesh.cylinder("x", 0, 0, r, ...x(cup * 0.45, cup * 1.25), main);
-    mesh.cylinder("x", 0, 0, r * 0.76, ...x(cup * 1.25, cup * 1.4), sub);
-  }
-  const face = inner + cup * 1.4;
-  const size = fitText(text.value, text.metrics, r * 1.3, r * 0.95);
-  putText(mesh, "side", [face, 0, 0], size, text.metrics, 1, color.ink);
-  if (goods) {
-    const fur = { color: "#EBD9C4", kind: GOODS };
-    const soft = { color: "#FBF1E4", kind: GOODS };
-    const eye = { color: "#3A2E2A", kind: GOODS };
-    mesh.ellipsoid(0, 0, 0, hw / 2, hw * 0.44, hw * 0.45, fur);
-    for (const s of [-1, 1]) {
-      mesh.ellipsoid(s * hw * 0.34, -hw * 0.2, hw * 0.35, hw * 0.13, hw * 0.07, hw * 0.13, fur);
-      mesh.ellipsoid(s * hw * 0.34, -hw * 0.25, hw * 0.35, hw * 0.07, hw * 0.035, hw * 0.07, soft);
-      mesh.ellipsoid(s * hw * 0.17, -hw * 0.405, hw * 0.03, hw * 0.035, hw * 0.025, hw * 0.045, eye, 16);
-    }
-    mesh.ellipsoid(0, -hw * 0.4, -hw * 0.11, hw * 0.13, hw * 0.075, hw * 0.09, soft);
-    mesh.ellipsoid(0, -hw * 0.47, -hw * 0.075, hw * 0.035, hw * 0.02, hw * 0.024, eye, 16);
-  }
-  const b = mesh.bounds;
-  return { mesh, axis: "y", size, parts: 1, piece: b.max.map((m, i) => m - b.min[i]), gapNote: `頭のまわりのゆとり 左右${clear} mmずつ` };
+  mesh.prism(roundRect(0, 0, W, H, H * 0.42), "y", 0, 6, main);
+  mesh.band(circle(-5, H / 2, 10), circle(-5, H / 2, 5.5), "y", 1.5, 4.5, sub);
+  const size = fitText(text.value, text.metrics, W - 22, H * 0.4);
+  putText(mesh, "front", [W / 2, 0, H / 2], size, text.metrics, 1.2, color.sub);
+  return printed(mesh, size);
 }
 
 export const PRODUCTS = {
-  stand: {
-    name: "スマホ＆ケーブルスタンド",
-    note: "机の散らかりやすい充電ケーブルとスマホを1か所にまとめるスタンド。要望に合わせて溝の本数と幅をAIが自動で設計します。",
-    text: { label: "前面に入れる文字", value: "DESK DOCK", max: 16 },
-    goodsLabel: "スマホとケーブルを置く",
-    defaultColor: "terracotta",
-    fields: [
-      { key: "width", label: "スタンドの幅", min: 90, max: 200, step: 5, value: 120, unit: "mm" },
-      { key: "slots", label: "ケーブル溝の本数", min: 2, max: 5, step: 1, value: 3, unit: "本" },
-    ],
-    presets: [
-      {
-        label: "「スマホとケーブル3本をすっきり置きたい」",
-        values: { width: 120, slots: 3, text: "DESK DOCK", color: "terracotta" },
-        aiNote: "ケース付きスマホ（厚み13 mm）とUSB-Cケーブル3本が干渉しない幅120 mmで自動設計しました。",
-      },
-      {
-        label: "「省スペースで2本だけ留めたい」",
-        values: { width: 95, slots: 2, text: "MINI", color: "sage" },
-        aiNote: "狭い机の端にも置ける幅95 mmに縮小し、倒れにくい重心バランスに調整しました。",
-      },
-      {
-        label: "「家族みんなで5本まとめて充電（範囲外テスト）」",
-        values: { width: 195, slots: 5, text: "FAMILY CHARGE", color: "charcoal" },
-        aiNote: "幅195 mmは小型プリンターの180 mm範囲を超えるため、印刷前に自動で止めて縮小を提案します。",
-      },
-    ],
-    view: { yaw: -0.56, pitch: 0.32 },
-    build: buildStand,
-  },
-  tray: {
-    name: "玄関キートレイ",
-    note: "鍵や印鑑、イヤホンなど毎日使う小物の定位置をつくるトレイ。入れるものに合わせて仕切りと外寸をAIが提案します。",
-    text: { label: "前面プレートの文字", value: "HOME KEYS", max: 16 },
-    goodsLabel: "鍵と印鑑を並べる",
-    defaultColor: "sage",
-    fields: [
-      {
-        key: "layout",
-        label: "仕切りの構成",
-        options: [
-          { id: "none", name: "なし" },
-          { id: "split", name: "2分割" },
-          { id: "triple", name: "3分割" },
-        ],
-        value: "split",
-      },
-      { key: "width", label: "トレイの幅", min: 95, max: 205, step: 5, value: 145, unit: "mm" },
-      { key: "depth", label: "奥行き", min: 75, max: 150, step: 5, value: 95, unit: "mm" },
-    ],
-    presets: [
-      {
-        label: "「玄関に鍵と印鑑を分けて置きたい」",
-        values: { layout: "split", width: 145, depth: 95, text: "HOME KEYS", color: "sage" },
-        aiNote: "鍵束と印鑑が混ざらない2分割構造にし、壁厚4.5 mmで割れにくい強度を確保しました。",
-      },
-      {
-        label: "「イヤホンと小物も3つに整理したい」",
-        values: { layout: "triple", width: 165, depth: 110, text: "ENTRY 01", color: "cobalt" },
-        aiNote: "小物が取り出しやすい高さ24 mmの角丸リムと、3分割ポケットを自動生成しました。",
-      },
-      {
-        label: "「仕切りなしでシンプルに使いたい」",
-        values: { layout: "none", width: 120, depth: 85, text: "ROOM", color: "terracotta" },
-        aiNote: "シンプルな1室トレイに切り替え、印刷時間を抑えた形状に最適化しました。",
-      },
-    ],
-    view: { yaw: -0.46, pitch: 0.42 },
-    build: buildTray,
-  },
-  stage: {
-    name: "拡張式ミニ舞台（推し活の例）",
-    note: "趣味・推し活の活用例。手持ちのアクスタの高さや飾りたい幅を伝えると、差し込み口や分割印刷までAIが自動で計算します。",
-    text: { label: "正面に入れる文字", value: "BIRTHDAY 05.14", max: 20 },
-    goodsLabel: "アクスタを立てる",
-    defaultColor: "cobalt",
-    fields: [
-      { key: "width", label: "舞台の幅", min: 90, max: 320, step: 5, value: 150, unit: "mm" },
-      { key: "figure", label: "アクスタの高さ", min: 60, max: 145, step: 5, value: 90, unit: "mm" },
-    ],
-    presets: [
-      {
-        label: "「高さ90mmのアクスタ用ミニ舞台を作って」",
-        values: { width: 150, figure: 90, text: "BIRTHDAY 05.14", color: "cobalt" },
-        aiNote: "厚み3 mmのアクリル板に合う差し込み口（3.6 mm）と、照明枠の高さを自動で合わせました。",
-      },
-      {
-        label: "「棚いっぱいのワイド舞台（自動分割）」",
-        values: { width: 260, figure: 100, text: "LIVE STAGE", color: "mustard" },
-        aiNote: "180 mmを超えるため、小型プリンターでも作れるよう同じ規格の2パーツ分割へ自動変換しました。",
-      },
-      {
-        label: "「デスク隅に置けるコンパクトサイズ」",
-        values: { width: 105, figure: 75, text: "MINI", color: "terracotta" },
-        aiNote: "文字が潰れない最小サイズ（4 mm以上）を保ちつつ、省スペース幅105 mmに収めました。",
-      },
-    ],
-    view: { yaw: -0.52, pitch: 0.3 },
-    build: buildStage,
-  },
-  tv: {
-    name: "チェキを差すミニテレビ",
-    note: "写真を差し込むと完成する置物です。",
-    text: { label: "画面の下に入れる文字", value: "FIRST LIVE", max: 16 },
-    goodsLabel: "写真を差し込む",
-    defaultColor: "cobalt",
-    fields: [
-      { key: "film", label: "フィルムの種類", options: Object.entries(FILMS).map(([id, f]) => ({ id, name: f.name })), value: "mini" },
-      { key: "leg", label: "脚の高さ", min: 4, max: 40, step: 1, value: 12, unit: "mm" },
-    ],
-    presets: [],
-    view: { yaw: -0.48, pitch: 0.2 },
-    build: buildTv,
-  },
-  phones: {
-    name: "ぬい用ヘッドホン",
-    note: "ぬいの頭の幅に合わせて変わるヘッドホンです。",
-    text: { label: "耳あてに入れる文字", value: "M", max: 8 },
-    goodsLabel: "ぬいに着ける",
-    defaultColor: "cobalt",
-    fields: [{ key: "head", label: "ぬいの頭の幅", min: 40, max: 170, step: 1, value: 85, unit: "mm" }],
-    presets: [],
-    view: { yaw: 0.72, pitch: 0.2 },
-    build: buildPhones,
-  },
+  stand: buildStand,
+  tray: buildTray,
+  stage: buildStage,
+  tag: buildTag,
 };
-
-/** 寸法から、印刷できるかどうかと直し方を決める。 */
-export function inspect(result, text) {
-  const { piece, size, parts } = result;
-  const over = piece.some((v) => v > BED);
-  if (over) {
-    return {
-      ok: false,
-      title: "小型プリンターの印刷範囲を超えています",
-      reason: `1パーツが ${BED} mm を超えるため印刷を止めています。幅や高さを少し小さくするとそのまま印刷できます。`,
-    };
-  }
-  if (text && size < MIN_TEXT) {
-    return {
-      ok: false,
-      title: "文字が小さすぎて潰れやすい状態です",
-      reason: `文字の高さが ${size.toFixed(1)} mm です。文字数を減らすか本体を少し広げると ${MIN_TEXT} mm 以上でくっきり印刷できます。`,
-    };
-  }
-  if (parts > 1) {
-    return {
-      ok: true,
-      title: `${parts}パーツに自動分割して印刷できます`,
-      reason: `幅が ${BED} mm を超えるため、小型プリンターでも出力できる ${parts}分割の連結構造に自動で切り替えました。`,
-    };
-  }
-  return {
-    ok: true,
-    title: "このままワンタップで印刷できます",
-    reason: `本体サイズ・文字の高さ・すき間が、小型プリンター（${BED} mm角）の基準に収まっています。`,
-  };
-}

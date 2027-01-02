@@ -1,83 +1,45 @@
-import { initChromeControls } from "./chrome.js?v=20261231-2";
-import { initHero } from "./hero.js?v=20270102-10";
-import { initScrollStory } from "./scroll.js?v=20270102-10";
+import { initHero } from "./hero.js?v=20270102-11";
 
-initChromeControls();
-initHero();
-initScrollStory();
-
-/**
- * 見えている章に合わせて、ヘッダーの現在地を示す。
- */
-function initSectionNavSpy() {
-  if (typeof IntersectionObserver !== "function") return;
-
-  const navLinks = Array.from(document.querySelectorAll(".site-nav a[data-nav-target]"));
-  if (!navLinks.length) return;
-
-  const linkMap = new Map();
-  const observedSections = [];
-
-  navLinks.forEach((link) => {
-    const targetId = link.dataset.navTarget;
-    const section = document.getElementById(targetId);
-    if (section) {
-      linkMap.set(targetId, link);
-      observedSections.push(section);
-    }
+/** モバイルメニューの開閉。リンク選択と Escape で閉じる。 */
+function initMenu() {
+  const button = document.getElementById("menu-btn");
+  const menu = document.getElementById("mobile-menu");
+  if (!button || !menu) return;
+  const setOpen = (open) => {
+    menu.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    button.textContent = open ? "閉じる" : "メニュー";
+  };
+  button.addEventListener("click", () => setOpen(menu.hidden));
+  menu.addEventListener("click", (e) => {
+    if (e.target.closest("a")) setOpen(false);
   });
-
-  const topSections = [document.querySelector(".section-hero")].filter(Boolean);
-
-  let currentId = null;
-
-  function setCurrent(nextId) {
-    if (nextId === currentId) return;
-    currentId = nextId;
-    linkMap.forEach((link, id) => {
-      const active = id === currentId;
-      link.classList.toggle("is-current", active);
-      if (active) {
-        link.setAttribute("aria-current", "location");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    });
-  }
-
-  const visibleRatios = new Map();
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        const key = entry.target.id || "__top__";
-        visibleRatios.set(key, entry.isIntersecting ? entry.intersectionRatio : 0);
-      });
-
-      let bestId = null;
-      let bestRatio = 0;
-      observedSections.forEach((sec) => {
-        const ratio = visibleRatios.get(sec.id) || 0;
-        if (ratio > bestRatio) {
-          bestRatio = ratio;
-          bestId = sec.id;
-        }
-      });
-
-      if (bestId) {
-        setCurrent(bestId);
-      } else if (window.scrollY < 320) {
-        setCurrent(null);
-      }
-    },
-    {
-      rootMargin: "-20% 0px -50% 0px",
-      threshold: [0, 0.15, 0.4, 0.7],
-    }
-  );
-
-  observedSections.forEach((sec) => observer.observe(sec));
-  topSections.forEach((sec) => observer.observe(sec));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || menu.hidden) return;
+    setOpen(false);
+    button.focus();
+  });
 }
 
-initSectionNavSpy();
+/** 画面の上寄りにある章を、ヘッダーの現在地として示す。 */
+function initNavSpy() {
+  if (typeof IntersectionObserver !== "function") return;
+  const links = Array.from(document.querySelectorAll(".site-nav a"));
+  const inView = new Set();
+  const sections = links.map((a) => document.querySelector(a.hash));
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)));
+      links.forEach((link, i) => {
+        if (inView.has(sections[i])) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    },
+    { rootMargin: "-40% 0px -59% 0px" }
+  );
+  sections.forEach((s) => s && observer.observe(s));
+}
+
+initMenu();
+initNavSpy();
+initHero();
