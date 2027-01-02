@@ -9,6 +9,7 @@
  * - フィラメント経路はスプール上端から支柱外側のガイドリングを経由し、3次ベジェ曲線でヘッド上部へ滑らかに接続する。
  */
 import {
+  createViewer,
   createMesh,
   circle,
   roundRect,
@@ -20,7 +21,7 @@ import {
   mat4RotateX,
   mat4RotateY,
   mat4RotateZ,
-} from "./model3d.js?v=20270102-24";
+} from "./model3d.js?v=20270102-25";
 
 const BED_Z = 34; // ビルドプレート上面の高さ (mm)
 const FRAME_TOP_Z = 258;
@@ -28,6 +29,7 @@ const SPOOL_POS = [132, 8, 152];
 const GUIDE_RING_POS = [114, 4, 260];
 
 const MONITOR_BOUNDS = { min: [-150, -78, -8], max: [150, 74, 190] };
+const VP_BOUNDS = { min: [-68, -68, -10], max: [68, 68, 72] };
 const PRINTER_BOUNDS = { min: [-126, -108, -2], max: [164, 108, 274] };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -340,7 +342,9 @@ function buildFxMeshes(viewer) {
 }
 
 /** 3Dモニター画面に描くライブ2D UI（CAD設計 / AIスライス / 原因分析）。 */
-function drawMonitorScreen(ctx, w, h, mode, p, sceneMeta) {
+function drawMonitorScreen(ctx, w, h, mode, p, sceneMeta, vpCanvas = null, scale = 1) {
+  ctx.save();
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
   ctx.fillStyle = "#161B22";
@@ -377,6 +381,16 @@ function drawMonitorScreen(ctx, w, h, mode, p, sceneMeta) {
   }
   for (let y = 56; y < h - 10; y += 24) {
     ctx.beginPath(); ctx.moveTo(10, y); ctx.lineTo(vpW - 6, y); ctx.stroke();
+  }
+
+  // オフスクリーンWebGLで描いた3Dビューポートを画面内へ直接合成（画面から浮かない）
+  if (vpCanvas) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(10, 42, vpW - 16, h - 52);
+    ctx.clip();
+    ctx.drawImage(vpCanvas, 10, 42, vpW - 16, h - 52);
+    ctx.restore();
   }
 
   ctx.fillStyle = mode === "diagnose" ? "rgba(239,68,68,0.22)" : mode === "slice" ? "rgba(249,115,22,0.22)" : "rgba(56,189,248,0.22)";
@@ -450,6 +464,7 @@ function drawMonitorScreen(ctx, w, h, mode, p, sceneMeta) {
   ctx.fillRect(sx + 10, barY, sw - 20, 8);
   ctx.fillStyle = mode === "diagnose" ? "#EF4444" : mode === "slice" ? "#F97316" : "#38BDF8";
   ctx.fillRect(sx + 10, barY, (sw - 20) * clamp(p, 0, 1), 8);
+  ctx.restore();
 }
 
 /** 2点を結ぶフィラメント線用のモデル行列（unitCyl: z=0..1, r=1 を変形）。 */
@@ -550,17 +565,33 @@ export function createHeroSceneRenderer(viewer) {
     cobalt: viewer.uploadMesh(buildSpoolMesh("#3A63D8")),
   };
 
+  const SCREEN_W = 640;
+  const SCREEN_H = 375;
+  const SCREEN_SCALE = 1.5;
   const screenCanvas = document.createElement("canvas");
-  screenCanvas.width = 640;
-  screenCanvas.height = 375;
+  screenCanvas.width = Math.round(SCREEN_W * SCREEN_SCALE);
+  screenCanvas.height = Math.round(SCREEN_H * SCREEN_SCALE);
   const screenCtx = screenCanvas.getContext("2d");
 
+  // モニター画面内の3Dビューポート専用オフスクリーンWebGL
+  const vpCanvas = document.createElement("canvas");
+  vpCanvas.width = 572;
+  vpCanvas.height = 484;
+  const vpViewer = createViewer(vpCanvas, { offscreen: true });
+  const vpFx = vpViewer ? buildFxMeshes(vpViewer) : null;
+
   let productHandle = null;
+  let vpProductHandle = null;
   let productMeta = null;
 
   function setProduct(model, colorId, colorHex, textValue, layers) {
     if (productHandle) viewer.disposeMesh(productHandle);
     productHandle = viewer.uploadMesh(model.mesh);
+    if (vpViewer) {
+      if (vpProductHandle) vpViewer.disposeMesh(vpProductHandle);
+      vpProductHandle = vpViewer.uploadMesh(model.mesh);
+      vpViewer.invalidateText();
+    }
     const b = model.mesh.bounds;
     const f = model.mesh.full;
     productMeta = {
@@ -583,88 +614,97 @@ export function createHeroSceneRenderer(viewer) {
 
   /** モニター系シーン（3Dデータ作成 / 印刷設定 / 原因分析）を描画。 */
   function renderMonitorMode({ mode, progress, textCanvas }) {
-    drawMonitorScreen(screenCtx, 640, 375, mode, progress, productMeta);
-
     const p = clamp(progress, 0, 1);
-    const maxDim = Math.max(productMeta.w, productMeta.d, productMeta.h, 1);
-    // 回転してもモニター画面（y=23.6）に絶対に食い込まない距離とスケール
-    const scale = Math.min(0.55, 78 / maxDim);
-    const anchorX = -32;
-    const anchorY = -16;
-    const anchorZ = 76;
 
-    const items = [{ handle: monitorHandle }];
+    // モニター画面内の3DビューポートをオフスクリーンWebGLで描画し、画面テクスチャへ直接焼き込む
+    if (vpViewer && vpProductHandle && vpFx) {
+      const maxDim = Math.max(productMeta.w, productMeta.d, productMeta.h, 1);
+      const scale = Math.min(0.82, 108 / maxDim);
+      const vpItems = [];
 
-    const padScale = mode === "cad" ? easeOut(p * 3.2) : 1;
-    items.push({
-      handle: fx.cadPad,
-      matrix: composeMat(anchorX, anchorY, anchorZ - 4, 0.16, 0, 0, padScale * 0.8, padScale * 0.8, 1),
-      tint: mode === "diagnose" ? tintRGBA("#EF4444", 0.9) : mode === "slice" ? tintRGBA("#F97316", 0.85) : tintRGBA("#38BDF8", 0.85),
-    });
+      vpViewer.view.yaw = mode === "cad" ? -0.48 + p * 0.62 : mode === "slice" ? -0.36 + p * 0.54 : -0.42 + p * 0.34;
+      vpViewer.view.pitch = mode === "diagnose" ? 0.34 : 0.42;
+      vpViewer.view.zoom = mode === "diagnose" ? 1.18 : 1.12;
+      vpViewer.view.offset = [0, 0, mode === "diagnose" ? -6 : -4];
 
-    const rotZ = mode === "cad" ? -0.65 + p * 1.45 : mode === "slice" ? 0.55 - p * 1.05 : -0.36 + Math.sin(p * Math.PI * 2) * 0.24;
-    const tiltX = mode === "diagnose" ? 0.18 : 0.22;
-    const tiltY = mode === "diagnose" ? -0.22 : 0;
+      const padScale = mode === "cad" ? easeOut(p * 3.2) : 1;
+      vpItems.push({
+        handle: vpFx.cadPad,
+        matrix: composeMat(0, 0, -2, 0, 0, 0, padScale * 1.15, padScale * 1.15, 1),
+        tint: mode === "diagnose" ? tintRGBA("#EF4444", 0.9) : mode === "slice" ? tintRGBA("#F97316", 0.85) : tintRGBA("#38BDF8", 0.85),
+      });
 
-    const toOrigin = mat4Translate(-productMeta.cx, -productMeta.cy, -productMeta.minZ);
-    const scaled = mat4Mul(mat4Scale(scale, scale, scale), toOrigin);
-    const placed = mat4Mul(composeMat(anchorX, anchorY, anchorZ, tiltX, tiltY, rotZ), scaled);
+      const tiltY = mode === "diagnose" ? -0.22 : 0;
+      const liftZ = mode === "diagnose" ? 8 : 0;
+      const toOrigin = mat4Translate(-productMeta.cx, -productMeta.cy, -productMeta.minZ);
+      const scaled = mat4Mul(mat4Scale(scale, scale, scale), toOrigin);
+      const placed = mat4Mul(composeMat(0, 0, liftZ, 0, tiltY, 0), scaled);
 
-    if (mode === "cad") {
-      const buildClip = clamp(0.06 + easeOut(p) * 0.96, 0.06, 1);
-      const cadFx = clamp(1.05 - p * 0.92, 0.1, 1);
-      items.push({
-        handle: productHandle,
-        matrix: placed,
-        axis: productMeta.axis,
-        clip: buildClip,
-        cadEffect: cadFx,
-        showGoods: false,
-      });
-      const ringZ = anchorZ + productMeta.h * scale * buildClip;
-      items.push({
-        handle: fx.cadScanRing,
-        matrix: composeMat(anchorX, anchorY, ringZ, tiltX, 0, rotZ, 0.8, 0.8, 1),
-        opacity: 1 - p * 0.4,
-      });
-    } else if (mode === "slice") {
-      const slicerZ = lerp(productMeta.minZ, productMeta.maxZ, easeInOut(p));
-      items.push({
-        handle: productHandle,
-        matrix: placed,
-        axis: productMeta.axis,
-        clip: 1,
-        slicerZ,
-        showGoods: false,
-      });
-      const ringZ = anchorZ + (slicerZ - productMeta.minZ) * scale;
-      items.push({
-        handle: fx.cadScanRing,
-        matrix: composeMat(anchorX, anchorY, ringZ, tiltX, 0, rotZ, 0.82, 0.82, 1),
-        tint: tintRGBA("#FF7A24", 1),
-      });
-    } else {
-      items.push({
-        handle: productHandle,
-        matrix: placed,
-        axis: productMeta.axis,
-        clip: 0.2,
-        showGoods: false,
-      });
-      const pulse = 0.55 + 0.45 * Math.sin(p * Math.PI * 6);
-      items.push({
-        handle: fx.warnBox,
-        matrix: composeMat(anchorX - 18, anchorY - 6, anchorZ - 4, tiltX, tiltY, rotZ, 0.76, 0.76, 0.76),
-        opacity: pulse,
+      if (mode === "cad") {
+        const buildClip = clamp(0.06 + easeOut(p) * 0.96, 0.06, 1);
+        const cadFx = clamp(1.05 - p * 0.92, 0.1, 1);
+        vpItems.push({
+          handle: vpProductHandle,
+          matrix: placed,
+          axis: productMeta.axis,
+          clip: buildClip,
+          cadEffect: cadFx,
+          showGoods: false,
+        });
+        const ringZ = productMeta.h * scale * buildClip;
+        vpItems.push({
+          handle: vpFx.cadScanRing,
+          matrix: composeMat(0, 0, ringZ, 0, 0, 0, 1.12, 1.12, 1),
+          opacity: 1 - p * 0.4,
+        });
+      } else if (mode === "slice") {
+        const slicerZ = lerp(productMeta.minZ, productMeta.maxZ, easeInOut(p));
+        vpItems.push({
+          handle: vpProductHandle,
+          matrix: placed,
+          axis: productMeta.axis,
+          clip: 1,
+          slicerZ,
+          showGoods: false,
+        });
+        const ringZ = (slicerZ - productMeta.minZ) * scale;
+        vpItems.push({
+          handle: vpFx.cadScanRing,
+          matrix: composeMat(0, 0, ringZ, 0, 0, 0, 1.14, 1.14, 1),
+          tint: tintRGBA("#FF7A24", 1),
+        });
+      } else {
+        vpItems.push({
+          handle: vpProductHandle,
+          matrix: placed,
+          axis: productMeta.axis,
+          clip: 0.22,
+          showGoods: false,
+        });
+        const pulse = 0.55 + 0.45 * Math.sin(p * Math.PI * 6);
+        vpItems.push({
+          handle: vpFx.warnBox,
+          matrix: composeMat(-24, -6, 2, 0, tiltY, 0, 1.05, 1.05, 1.0),
+          opacity: pulse,
+        });
+      }
+
+      vpViewer.renderScene({
+        bounds: VP_BOUNDS,
+        textSource: textCanvas,
+        screenDirty: true,
+        items: vpItems,
       });
     }
+
+    drawMonitorScreen(screenCtx, SCREEN_W, SCREEN_H, mode, progress, productMeta, vpViewer ? vpCanvas : null, SCREEN_SCALE);
 
     viewer.renderScene({
       bounds: MONITOR_BOUNDS,
       textSource: textCanvas,
       screenSource: screenCanvas,
       screenDirty: true,
-      items,
+      items: [{ handle: monitorHandle }],
     });
   }
 

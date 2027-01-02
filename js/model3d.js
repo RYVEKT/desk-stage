@@ -462,8 +462,14 @@ const IDENTITY = mat4Identity();
 const ZERO_TINT = new Float32Array([0, 0, 0, 0]);
 
 /** 使えない環境では null を返す。 */
-export function createViewer(canvas) {
-  const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
+export function createViewer(canvas, options = {}) {
+  const offscreen = Boolean(options.offscreen);
+  const gl = canvas.getContext("webgl", {
+    alpha: true,
+    antialias: true,
+    premultipliedAlpha: true,
+    preserveDrawingBuffer: offscreen,
+  });
   if (!gl) return null;
 
   const STRIDE = 13;
@@ -581,8 +587,12 @@ export function createViewer(canvas) {
 
   function prepareFrame(bounds) {
     const dpr = 2;
-    const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
-    const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+    const w = offscreen
+      ? Math.max(1, canvas.width)
+      : Math.max(1, Math.round(canvas.clientWidth * dpr));
+    const h = offscreen
+      ? Math.max(1, canvas.height)
+      : Math.max(1, Math.round(canvas.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
