@@ -41,7 +41,7 @@ export function initHero() {
     models[0].mesh.full = models[1].mesh.full;
     viewer.view.clip = done ? 1 : t / PRINT_SEC;
     viewer.render();
-    layer.textContent = done ? `LAYER ${layers} / ${layers}` : `LAYER ${String(Math.round((t / PRINT_SEC) * layers)).padStart(3, "0")} / ${layers}`;
+    layer.textContent = done ? `全${layers}層` : `${Math.round((t / PRINT_SEC) * layers)} / ${layers}層`;
   };
 
   enableRotate(canvas, viewer, draw);
