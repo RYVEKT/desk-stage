@@ -60,8 +60,8 @@ function getTargetCamera(sceneId, mode, progress, holdElapsed) {
   if (mode === "cad") {
     return sampleTrack(
       [
-        { p: 0.0, yaw: -0.34, pitch: 0.24, zoom: 0.98, offset: [4, 0, -2] },
-        { p: 1.0, yaw: 0.06, pitch: 0.14, zoom: 1.44, offset: [-4, 0, 10] },
+        { p: 0.0, yaw: -0.34, pitch: 0.22, zoom: 1.14, offset: [2, 0, 8] },
+        { p: 1.0, yaw: 0.06, pitch: 0.14, zoom: 1.48, offset: [-4, 0, 14] },
       ],
       progress
     );
@@ -69,8 +69,8 @@ function getTargetCamera(sceneId, mode, progress, holdElapsed) {
   if (mode === "slice") {
     return sampleTrack(
       [
-        { p: 0.0, yaw: 0.08, pitch: 0.14, zoom: 1.44, offset: [-4, 0, 10] },
-        { p: 1.0, yaw: -0.24, pitch: 0.22, zoom: 1.24, offset: [2, 0, 6] },
+        { p: 0.0, yaw: 0.08, pitch: 0.14, zoom: 1.48, offset: [-4, 0, 14] },
+        { p: 1.0, yaw: -0.24, pitch: 0.2, zoom: 1.3, offset: [2, 0, 10] },
       ],
       progress
     );
@@ -78,8 +78,8 @@ function getTargetCamera(sceneId, mode, progress, holdElapsed) {
   if (mode === "diagnose") {
     return sampleTrack(
       [
-        { p: 0.0, yaw: -0.28, pitch: 0.22, zoom: 1.02, offset: [4, 0, 0] },
-        { p: 1.0, yaw: 0.08, pitch: 0.14, zoom: 1.42, offset: [0, 0, 10] },
+        { p: 0.0, yaw: -0.28, pitch: 0.2, zoom: 1.16, offset: [2, 0, 8] },
+        { p: 1.0, yaw: 0.08, pitch: 0.14, zoom: 1.46, offset: [0, 0, 14] },
       ],
       progress
     );
@@ -87,9 +87,9 @@ function getTargetCamera(sceneId, mode, progress, holdElapsed) {
   if (mode === "prep") {
     return sampleTrack(
       [
-        { p: 0.0, yaw: -0.56, pitch: 0.36, zoom: 1.0, offset: [-8, 0, -20] },
-        { p: 0.65, yaw: -0.26, pitch: 0.46, zoom: 1.5, offset: [-16, 0, -78] },
-        { p: 1.0, yaw: -0.1, pitch: 0.3, zoom: 1.62, offset: [-6, 10, -86] },
+        { p: 0.0, yaw: -0.56, pitch: 0.34, zoom: 1.1, offset: [-8, 0, -4] },
+        { p: 0.65, yaw: -0.26, pitch: 0.42, zoom: 1.54, offset: [-16, 0, -42] },
+        { p: 1.0, yaw: -0.1, pitch: 0.28, zoom: 1.66, offset: [-6, 10, -50] },
       ],
       progress
     );
@@ -97,8 +97,8 @@ function getTargetCamera(sceneId, mode, progress, holdElapsed) {
   if (mode === "inspect") {
     return sampleTrack(
       [
-        { p: 0.0, yaw: -0.24, pitch: 0.3, zoom: 1.0, offset: [-12, 0, -14] },
-        { p: 1.0, yaw: -0.62, pitch: 0.2, zoom: 1.72, offset: [-44, -14, -84] },
+        { p: 0.0, yaw: -0.24, pitch: 0.28, zoom: 1.1, offset: [-12, 0, -2] },
+        { p: 1.0, yaw: -0.62, pitch: 0.2, zoom: 1.76, offset: [-44, -14, -48] },
       ],
       progress
     );
@@ -106,8 +106,8 @@ function getTargetCamera(sceneId, mode, progress, holdElapsed) {
   if (mode === "recal") {
     return sampleTrack(
       [
-        { p: 0.0, yaw: -0.52, pitch: 0.4, zoom: 1.36, offset: [-22, 0, -76] },
-        { p: 1.0, yaw: 0.08, pitch: 0.32, zoom: 1.56, offset: [-16, 0, -84] },
+        { p: 0.0, yaw: -0.52, pitch: 0.36, zoom: 1.44, offset: [-22, 0, -38] },
+        { p: 1.0, yaw: 0.08, pitch: 0.3, zoom: 1.62, offset: [-16, 0, -48] },
       ],
       progress
     );
@@ -115,8 +115,8 @@ function getTargetCamera(sceneId, mode, progress, holdElapsed) {
   if (mode === "heat") {
     return sampleTrack(
       [
-        { p: 0.0, yaw: -0.48, pitch: 0.32, zoom: 1.0, offset: [-6, 0, -10] },
-        { p: 1.0, yaw: -0.08, pitch: 0.16, zoom: 1.66, offset: [-18, 0, -30] },
+        { p: 0.0, yaw: -0.48, pitch: 0.3, zoom: 1.1, offset: [-6, 0, 0] },
+        { p: 1.0, yaw: -0.08, pitch: 0.16, zoom: 1.68, offset: [-18, 0, -16] },
       ],
       progress
     );
@@ -124,9 +124,9 @@ function getTargetCamera(sceneId, mode, progress, holdElapsed) {
   if (mode === "unload") {
     return sampleTrack(
       [
-        { p: 0.0, yaw: -0.08, pitch: 0.18, zoom: 1.62, offset: [-14, 0, -22] },
-        { p: 0.5, yaw: 0.28, pitch: 0.24, zoom: 1.38, offset: [36, 2, 42] },
-        { p: 1.0, yaw: 0.58, pitch: 0.24, zoom: 1.44, offset: [72, 6, 14] },
+        { p: 0.0, yaw: -0.08, pitch: 0.18, zoom: 1.64, offset: [-14, 0, -12] },
+        { p: 0.5, yaw: 0.28, pitch: 0.24, zoom: 1.4, offset: [36, 2, 42] },
+        { p: 1.0, yaw: 0.58, pitch: 0.24, zoom: 1.46, offset: [72, 6, 18] },
       ],
       progress
     );
@@ -134,9 +134,9 @@ function getTargetCamera(sceneId, mode, progress, holdElapsed) {
   if (mode === "swap_user") {
     return sampleTrack(
       [
-        { p: 0.0, yaw: 0.58, pitch: 0.24, zoom: 1.48, offset: [76, 6, 14] },
-        { p: 0.55, yaw: 0.44, pitch: 0.26, zoom: 1.4, offset: [62, 4, 16] },
-        { p: 1.0, yaw: 0.04, pitch: 0.26, zoom: 1.2, offset: [12, 0, 8] },
+        { p: 0.0, yaw: 0.58, pitch: 0.24, zoom: 1.5, offset: [76, 6, 18] },
+        { p: 0.55, yaw: 0.44, pitch: 0.26, zoom: 1.42, offset: [62, 4, 18] },
+        { p: 1.0, yaw: 0.04, pitch: 0.26, zoom: 1.24, offset: [12, 0, 12] },
       ],
       progress
     );
@@ -144,37 +144,37 @@ function getTargetCamera(sceneId, mode, progress, holdElapsed) {
   if (mode === "purge") {
     return sampleTrack(
       [
-        { p: 0.0, yaw: 0.04, pitch: 0.26, zoom: 1.22, offset: [-14, 0, -32] },
-        { p: 1.0, yaw: -0.56, pitch: 0.2, zoom: 1.76, offset: [-58, -4, -80] },
+        { p: 0.0, yaw: 0.04, pitch: 0.26, zoom: 1.26, offset: [-14, 0, -14] },
+        { p: 1.0, yaw: -0.56, pitch: 0.2, zoom: 1.8, offset: [-58, -4, -46] },
       ],
       progress
     );
   }
   if (mode === "print") {
-    // 造形物の高さ上昇に合わせて注視点を持ち上げつつ、左から右へ一方向に滑らかに回り込む
-    const zStart = sceneId === "make" ? -90 : sceneId === "fix" ? -84 : -78;
-    const zMid = sceneId === "make" ? -82 : sceneId === "fix" ? -64 : -50;
-    const zEnd = sceneId === "make" ? -76 : sceneId === "fix" ? -48 : -32;
-    const zoomStart = sceneId === "make" ? 1.56 : sceneId === "fix" ? 1.52 : 1.44;
-    const zoomMid = sceneId === "make" ? 1.38 : sceneId === "fix" ? 1.34 : 1.28;
-    const zoomEnd = sceneId === "make" ? 1.28 : sceneId === "fix" ? 1.24 : 1.18;
+    // 造形物の高さ上昇に合わせて注視点を持ち上げつつ、下部に余白が出ない位置で一方向に回り込む
+    const zStart = sceneId === "make" ? -52 : sceneId === "fix" ? -48 : -44;
+    const zMid = sceneId === "make" ? -46 : sceneId === "fix" ? -38 : -30;
+    const zEnd = sceneId === "make" ? -42 : sceneId === "fix" ? -30 : -20;
+    const zoomStart = sceneId === "make" ? 1.62 : sceneId === "fix" ? 1.56 : 1.48;
+    const zoomMid = sceneId === "make" ? 1.46 : sceneId === "fix" ? 1.4 : 1.32;
+    const zoomEnd = sceneId === "make" ? 1.36 : sceneId === "fix" ? 1.3 : 1.22;
     return sampleTrack(
       [
         { p: 0.0, yaw: -0.46, pitch: 0.26, zoom: zoomStart, offset: [-20, -4, zStart] },
-        { p: 0.52, yaw: -0.14, pitch: 0.36, zoom: zoomMid, offset: [-16, -2, zMid] },
-        { p: 1.0, yaw: 0.16, pitch: 0.3, zoom: zoomEnd, offset: [-16, -6, zEnd] },
+        { p: 0.52, yaw: -0.14, pitch: 0.34, zoom: zoomMid, offset: [-16, -2, zMid] },
+        { p: 1.0, yaw: 0.16, pitch: 0.28, zoom: zoomEnd, offset: [-16, -6, zEnd] },
       ],
       progress
     );
   }
 
   // done：完成品（グッズ付き）を主役に、一方向へゆったり回り込んで落ち着く
-  const zFocus = sceneId === "make" ? -72 : sceneId === "fix" ? -46 : -28;
-  const baseZoom = sceneId === "make" ? 1.46 : sceneId === "fix" ? 1.36 : 1.26;
-  const basePitch = sceneId === "make" ? 0.34 : sceneId === "fix" ? 0.28 : 0.26;
+  const zFocus = sceneId === "make" ? -44 : sceneId === "fix" ? -32 : -20;
+  const baseZoom = sceneId === "make" ? 1.52 : sceneId === "fix" ? 1.42 : 1.3;
+  const basePitch = sceneId === "make" ? 0.32 : sceneId === "fix" ? 0.28 : 0.26;
   const intro = sampleTrack(
     [
-      { p: 0.0, yaw: 0.16, pitch: basePitch - 0.02, zoom: baseZoom - 0.1, offset: [-16, -12, zFocus] },
+      { p: 0.0, yaw: 0.16, pitch: basePitch - 0.02, zoom: baseZoom - 0.08, offset: [-16, -12, zFocus] },
       { p: 1.0, yaw: -0.16, pitch: basePitch + 0.02, zoom: baseZoom + 0.04, offset: [-18, -20, zFocus] },
     ],
     progress
@@ -283,7 +283,7 @@ export function initHero() {
   let picked = false; // 自分で選んだあとは、勝手に次へ進めない
   let lastStageKind = "";
   let camSnap = true;
-  const cam = { yaw: -0.34, pitch: 0.24, zoom: 0.98, offset: [4, 0, -2] };
+  const cam = { yaw: -0.34, pitch: 0.22, zoom: 1.14, offset: [2, 0, 8] };
 
   function buildTaskItems() {
     taskItems = steps.map((step, stepIdx) => {
