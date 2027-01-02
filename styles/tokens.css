@@ -1,56 +1,37 @@
 :root {
-  /* Surfaces — Apple Product Launch System */
-  --bg-ground: #FFFFFF;
-  --bg-surface: #F5F5F7;
-  --bg-surface-elevated: #FBFBFD;
-  --bg-hover: #E8E8ED;
-  --bg-white: #FFFFFF;
-  --bg-dark: #000000;
-  --bg-dark-card: #161617;
-  --bg-navy: #0A1230; /* Preserved for .ryvekt-footer 3D scene */
+  /* 面：生成りの紙と、濃い墨 */
+  --paper: #FAF7F2;
+  --paper-deep: #F1ECE3;
+  --card: #FFFFFF;
+  --night: #1F1C19;
 
-  /* Ink */
-  --ink-primary: #1D1D1F;
-  --ink-secondary: #6E6E73;
-  --ink-muted: #86868B;
-  --ink-subtle: #A1A1A6;
-  --ink-on-accent: #FFFFFF;
-  --ink-on-dark: #F5F5F7;
-  --ink-on-dark-muted: #86868B;
+  /* 文字（paper / card の上で 4.5:1 以上） */
+  --ink: #1F1C19;
+  --ink-soft: #57514A;
+  --ink-faint: #6F685F;
+  --on-night: #FAF7F2;
+  --on-night-soft: #C9C1B6;
 
-  /* Hairlines */
-  --line-hairline: rgba(0, 0, 0, 0.08);
-  --line-control: rgba(0, 0, 0, 0.14);
-  --line-strong: rgba(0, 0, 0, 0.24);
-  --line-dark: rgba(255, 255, 255, 0.1);
+  /* アクセント：最初に印刷するフィラメントの色 */
+  --accent: #B8431F;
+  --accent-hover: #9C3616;
+  --accent-bright: #F08A63;
+  --accent-soft: #FBE9E2;
+  --ok: #2F6B52;
 
-  /* Brand & Interactive Accents */
-  --accent-brand: #0071E3;
-  --accent-brand-hover: #0077ED;
-  --accent-brand-dark: #2997FF;
-  --accent-brand-soft: rgba(0, 113, 227, 0.08);
-  --accent-brand-border: rgba(0, 113, 227, 0.2);
+  --line: #E4DDD2;
+  --line-strong: #CFC6B8;
 
-  /* Subtle Studio Elevation */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04);
-  --shadow-stage: 0 32px 80px -36px rgba(0, 0, 0, 0.16);
+  --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
-  /* Typography — Apple System Japanese First */
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
-  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+  --r-sm: 10px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-pill: 999px;
 
-  /* Geometry */
-  --radius-btn: 9999px;
-  --radius-sm: 12px;
-  --radius-md: 22px;
-  --radius-lg: 28px;
-  --radius-xl: 34px;
-  --radius-pill: 9999px;
-
-  /* Layout */
-  --content-max: 1120px;
-  --container-max: 1360px; /* Preserved for .ryvekt-footer */
-  --header-height: 52px;
+  --content: 1160px;
+  --gutter: clamp(20px, 4vw, 40px);
+  --header: 60px;
+  --band: clamp(72px, 9vw, 120px);
 }
