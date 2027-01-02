@@ -30,11 +30,8 @@
   background: var(--card);
   box-shadow: 0 30px 60px -40px rgba(60, 40, 20, 0.35);
 }
-.demo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
-.demo-label { flex-shrink: 0; color: var(--ink-faint); font-size: 12px; font-weight: 700; }
-.demo-head .bubble { max-width: none; font-weight: 600; }
 
-/* 造形プレートの格子 */
+/* 上部：造形プレートのプレビュー */
 .demo-stage {
   position: relative;
   background-color: var(--paper-deep);
@@ -44,7 +41,7 @@
   background-size: 28px 28px;
   background-position: center;
 }
-.demo-canvas { width: 100%; height: clamp(190px, 18vw, 230px); touch-action: pan-y; cursor: grab; }
+.demo-canvas { width: 100%; height: clamp(200px, 19vw, 240px); touch-action: pan-y; cursor: grab; }
 .demo-canvas.is-dragging { cursor: grabbing; }
 .demo-canvas:focus-visible { outline-offset: -4px; }
 .demo-view, .demo-status {
@@ -64,36 +61,120 @@
 .demo-progress { position: absolute; inset: auto 0 0; height: 3px; }
 .demo-progress i { display: block; width: 0; height: 100%; background: var(--accent); }
 
-/* AIの操作記録。未着手の行も場所は確保して、高さが動かないようにする */
-.demo-agent { padding: 12px 16px 14px; border-top: 1px solid var(--line); }
-.demo-agent-title { color: var(--accent); font-size: 12px; font-weight: 700; }
-.demo-log li {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  column-gap: 10px;
-  padding-block: 6px;
-  font-size: 13px;
-  line-height: 1.5;
+/* 下部：チャット欄（ユーザー発言 → AI返答 → コンパクトな進捗） */
+.demo-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
 }
-.demo-log li::before {
-  content: "✓";
-  grid-row: span 2;
+.demo-msg-user { display: flex; justify-content: flex-end; }
+.demo-prompt {
+  max-width: 88%;
+  padding: 8px 14px;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+.demo-msg-ai { display: flex; flex-direction: column; gap: 10px; }
+.demo-reply {
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+/* AI返答の直下に置くコンパクトな進捗カード */
+.demo-activity {
+  padding: 11px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.demo-activity.is-you {
+  border-color: var(--accent-bright);
+  background: var(--accent-soft);
+}
+.demo-activity-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.demo-activity-dot {
+  flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--ok);
-  color: #FFF;
-  font-size: 11px;
+  border: 2px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
 }
-.demo-log b { font-weight: 700; }
-.demo-log span { color: var(--ink-soft); font-size: 12px; }
-.demo-log li.is-active::before { content: ""; border: 2px solid var(--accent-soft); border-top-color: var(--accent); background: none; animation: spin 0.9s linear infinite; }
-.demo-log li.is-pending { visibility: hidden; }
-.demo-log li.is-you b { color: var(--accent); }
-.demo-log li.is-you.is-active::before { content: "!"; border: 0; background: var(--accent); animation: none; }
+.demo-activity.is-done .demo-activity-dot {
+  border: 0;
+  background: var(--ok);
+  animation: none;
+}
+.demo-activity.is-done .demo-activity-dot::after {
+  content: "✓";
+  color: #FFF;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+.demo-activity.is-you .demo-activity-dot {
+  border: 0;
+  background: var(--accent);
+  animation: none;
+}
+.demo-activity.is-you .demo-activity-dot::after {
+  content: "!";
+  color: #FFF;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+.demo-activity-title {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.demo-activity.is-you .demo-activity-title { color: var(--accent); }
+.demo-activity-count {
+  margin-left: auto;
+  color: var(--ink-faint);
+  font: 600 11px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.demo-activity-detail {
+  margin-top: 3px;
+  padding-left: 22px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.demo-steps-bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 5px;
+  margin-top: 10px;
+}
+.demo-steps-bar li {
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  transition: background-color 0.2s ease;
+}
+.demo-steps-bar li.is-done { background: var(--ok); }
+.demo-steps-bar li.is-active { background: var(--accent); }
 @keyframes spin { to { transform: rotate(1turn); } }
 
 .demo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -191,8 +272,6 @@
   .steps { max-width: 520px; margin-inline: auto; }
 }
 @media (max-width: 640px) {
-  .demo-head { flex-direction: column; align-items: stretch; gap: 6px; }
-  .demo-head .bubble { align-self: flex-end; }
   .tasks, .tasks tbody, .tasks tr, .tasks th, .tasks td { display: block; }
   .tasks thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .tasks tbody th, .tasks td, .tasks td:last-child { width: auto; padding: 4px 18px; border: 0; }

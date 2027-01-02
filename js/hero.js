@@ -7,7 +7,7 @@ const PREVIEW = "design"; // 作った形の確認
 const CAMERA = "camera"; // 本体の中
 
 /**
- * 場面ごとの「頼んだこと」と、AIが本体に対して行う操作。
+ * 場面ごとの「頼んだこと」とAIの返答、および本体への操作。
  * step: [見出し, 内容, 秒数, 本体の状態, 画面, 追加指定]
  * 追加指定 print: 積層を進める / stuck: 失敗した状態を映す / you: 人の手作業
  */
@@ -15,6 +15,7 @@ const SCENES = [
   {
     id: "make",
     prompt: "鍵と印鑑を分けて置けるトレイを作って",
+    reply: "幅145mm・名前入りで設計して、設定から印刷まで進めます。",
     product: "tray",
     values: { layout: "split", width: 145, depth: 95 },
     text: "HOME KEYS",
@@ -31,6 +32,7 @@ const SCENES = [
   {
     id: "fix",
     prompt: "さっきの印刷、途中で剥がれちゃった",
+    reply: "1層目の浮きを確認しました。台の温度と速度を調整してやり直します。",
     product: "stand",
     values: { width: 120, slots: 3 },
     text: "DESK DOCK",
@@ -47,6 +49,7 @@ const SCENES = [
   {
     id: "swap",
     prompt: "次は青がいい。材料の替え方がわからない",
+    reply: "今の材料を自動で抜いてから、青へ切り替えて印刷します。",
     product: "stage",
     values: { width: 150, figure: 90 },
     text: "BIRTHDAY 05.14",
@@ -62,12 +65,16 @@ const SCENES = [
   },
 ];
 
-/** ヒーローの操作イメージ。頼むと、AIが本体を順に操作していく様子を再生する。 */
+/** ヒーローの操作イメージ。上部にプレビュー、下部に会話とコンパクトな進捗を表示する。 */
 export function initHero() {
   const $ = (id) => document.getElementById(id);
   const root = $("demo");
   const canvas = $("demo-canvas");
-  const log = $("demo-log");
+  const activity = $("demo-activity");
+  const stepTitle = $("demo-step-title");
+  const stepDetail = $("demo-step-detail");
+  const stepCount = $("demo-step-count");
+  const stepsBar = $("demo-steps-bar");
   const buttons = Array.from(document.querySelectorAll("[data-demo]"));
   if (!root || !canvas) return;
 
@@ -81,7 +88,7 @@ export function initHero() {
   let index = 0;
   let models = [];
   let steps = [];
-  let rows = [];
+  let bars = [];
   let layers = 0;
   let total = 0;
   let t = 0;
@@ -100,18 +107,11 @@ export function initHero() {
 
     steps = scene.steps(`${piece.map(Math.round).join(" × ")} mm`);
     total = steps.reduce((sum, s) => sum + s[2], 0);
-    rows = steps.map(([title, detail, , , , opt]) => {
-      const li = document.createElement("li");
-      const b = document.createElement("b");
-      const span = document.createElement("span");
-      b.textContent = title;
-      span.textContent = detail;
-      li.append(b, span);
-      li.classList.toggle("is-you", Boolean(opt?.you));
-      return li;
-    });
-    log.replaceChildren(...rows);
+    bars = steps.map(() => document.createElement("li"));
+    stepsBar.replaceChildren(...bars);
+
     $("demo-prompt").textContent = scene.prompt;
+    $("demo-reply").textContent = scene.reply;
     buttons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.demo === scene.id)));
 
     t = still.matches ? total : 0;
@@ -127,18 +127,23 @@ export function initHero() {
     while (current < steps.length - 1 && t >= start + steps[current][2]) start += steps[current++][2];
     if (finished) current = steps.length - 1;
 
-    rows.forEach((li, i) => {
-      li.classList.toggle("is-pending", i > current);
-      li.classList.toggle("is-active", !finished && i === current);
-    });
-
-    const [, , sec, status, screen, opt = {}] = steps[current];
+    const [title, detail, sec, status, screen, opt = {}] = steps[current];
     const printAt = steps.findIndex((s) => s[5]?.print);
     let ratio = 0; // 本体の中に積み上がった割合
     if (finished || current > printAt) ratio = 1;
     else if (current === printAt) ratio = Math.min(1, (t - start) / sec);
     const percent = Math.round(ratio * 100);
     const printing = !finished && opt.print;
+
+    stepTitle.textContent = title;
+    stepDetail.textContent = detail;
+    stepCount.textContent = `${current + 1} / ${steps.length}`;
+    activity.classList.toggle("is-done", finished);
+    activity.classList.toggle("is-you", !finished && Boolean(opt.you));
+    bars.forEach((li, i) => {
+      li.classList.toggle("is-done", finished || i < current);
+      li.classList.toggle("is-active", !finished && i === current);
+    });
 
     $("demo-view").textContent = !finished && screen === PREVIEW ? "設計プレビュー" : "本体カメラ";
     $("demo-status").textContent = finished ? "完了" : printing ? `印刷中 ${percent}%（${Math.round(ratio * layers)} / ${layers}層）` : status;
