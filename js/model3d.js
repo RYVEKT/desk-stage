@@ -606,7 +606,7 @@ export function createViewer(canvas) {
       target[1] - Math.cos(view.yaw) * Math.cos(view.pitch) * dist,
       target[2] + Math.sin(view.pitch) * dist,
     ];
-    const near = Math.max(8, dist - radius * 2.4);
+    const near = Math.max(4, dist - radius * 2.6);
     const far = dist + radius * 2.8;
     const vp = mat4Mul(perspective(fov, aspect, near, far), lookAt(eye, target));
     gl.useProgram(program);

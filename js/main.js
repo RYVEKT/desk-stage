@@ -1,4 +1,4 @@
-import { initHero } from "./hero.js?v=20270102-23";
+import { initHero } from "./hero.js?v=20270102-24";
 
 /** モバイルメニューの開閉。リンク選択と Escape で閉じる。 */
 function initMenu() {

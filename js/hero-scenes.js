@@ -20,7 +20,7 @@ import {
   mat4RotateX,
   mat4RotateY,
   mat4RotateZ,
-} from "./model3d.js?v=20270102-23";
+} from "./model3d.js?v=20270102-24";
 
 const BED_Z = 34; // ビルドプレート上面の高さ (mm)
 const FRAME_TOP_Z = 258;
@@ -602,7 +602,7 @@ export function createHeroSceneRenderer(viewer) {
       tint: mode === "diagnose" ? tintRGBA("#EF4444", 0.9) : mode === "slice" ? tintRGBA("#F97316", 0.85) : tintRGBA("#38BDF8", 0.85),
     });
 
-    const rotZ = mode === "cad" ? -0.35 + p * 0.85 : mode === "slice" ? 0.35 + p * 0.4 : -0.32 + Math.sin(p * Math.PI * 2) * 0.14;
+    const rotZ = mode === "cad" ? -0.65 + p * 1.45 : mode === "slice" ? 0.55 - p * 1.05 : -0.36 + Math.sin(p * Math.PI * 2) * 0.24;
     const tiltX = mode === "diagnose" ? 0.18 : 0.22;
     const tiltY = mode === "diagnose" ? -0.22 : 0;
 
@@ -759,12 +759,14 @@ export function createHeroSceneRenderer(viewer) {
       items.push({ handle: fx.camCone, opacity: 0.75 + 0.25 * Math.sin(timeSec * 3) });
     } else if (mode === "done") {
       // 完了：付属品を含めた最大高さより十分に上へガントリーを退避し、ベッドを手前へ差し出す
+      const settle = easeOut(p);
       ledHex = "#22C55E";
-      bedHeat = 0.08;
-      nozzleHeat = 0.05;
-      headX = 72;
-      bedY = -14;
-      headZ = clamp(BED_Z + productMeta.fullMaxZ + 18, 150, 198);
+      bedHeat = lerp(0.32, 0.06, settle);
+      nozzleHeat = lerp(0.45, 0.04, settle);
+      headX = lerp(24, 76, settle);
+      bedY = lerp(-4, -22, settle);
+      const parkedZ = clamp(BED_Z + productMeta.fullMaxZ + 18, 150, 198);
+      headZ = lerp(Math.min(parkedZ, BED_Z + productMeta.h + 14), parkedZ, settle);
       showProduct = true;
       productClip = 1;
       showGoods = true;
