@@ -4,7 +4,7 @@
   top: 0;
   z-index: 30;
   border-bottom: 1px solid var(--line-hairline);
-  background-color: rgba(247, 245, 240, 0.86);
+  background-color: rgba(247, 245, 240, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -170,10 +170,9 @@
   color: var(--ink-subtle);
 }
 
-/* Sections */
+/* Sections — Seamless Surface Bands */
 .section {
-  padding: 112px 0;
-  border-bottom: 1px solid var(--line-hairline);
+  padding: 116px 0;
   scroll-margin-top: var(--header-height);
   background-color: var(--bg-ground);
 }
@@ -185,7 +184,6 @@
 .section-dark {
   background-color: var(--bg-dark);
   color: var(--ink-on-dark);
-  border-bottom-color: var(--line-dark);
 }
 
 .section-dark .section-title {
@@ -197,11 +195,32 @@
 }
 
 .section-tight-top {
-  padding: 76px 0 108px;
+  padding: 84px 0 116px;
+}
+
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 24px 48px;
+  align-items: end;
+  margin-bottom: 44px;
+}
+
+.section-head .section-title {
+  margin-bottom: 0;
+}
+
+.section-aside {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-secondary);
+  max-width: 28em;
+  justify-self: end;
 }
 
 .section-title {
-  font-size: clamp(28px, 3.3vw, 40px);
+  font-size: clamp(28px, 3.2vw, 39px);
   font-weight: 700;
   line-height: 1.24;
   letter-spacing: -0.03em;

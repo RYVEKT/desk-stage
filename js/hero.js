@@ -9,7 +9,7 @@ const SHOWCASE = [
   {
     id: "stand",
     label: "スマホスタンド",
-    prompt: "「スマホと充電ケーブル3本をすっきり置けるスタンド」",
+    prompt: "「スマホとケーブル3本を置けるスタンド」",
     values: { width: 120, slots: 3 },
     text: "DESK DOCK",
     colorId: "terracotta",
@@ -18,7 +18,7 @@ const SHOWCASE = [
   {
     id: "tray",
     label: "キートレイ",
-    prompt: "「玄関に鍵と印鑑を分けて置ける名入れトレイ」",
+    prompt: "「鍵と印鑑を分けて置ける名入れトレイ」",
     values: { layout: "split", width: 145, depth: 95 },
     text: "HOME KEYS",
     colorId: "sage",
@@ -27,7 +27,7 @@ const SHOWCASE = [
   {
     id: "stage",
     label: "推し活ミニ舞台",
-    prompt: "「高さ90mmのアクスタを飾るミニ舞台（活用例）」",
+    prompt: "「高さ90mmのアクスタ用ミニ舞台」",
     values: { width: 150, figure: 90 },
     text: "BIRTHDAY 05.14",
     colorId: "cobalt",

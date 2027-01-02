@@ -30,6 +30,25 @@
     gap: 40px;
   }
 
+  .section-head {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .section-aside {
+    justify-self: start;
+  }
+
+  .diagram-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .section-story {
+    padding: 96px 0;
+  }
+
   .story-grid {
     grid-template-columns: 1fr;
     gap: 28px;
@@ -61,9 +80,6 @@
     display: none;
   }
 
-
-
-
   .cta-box {
     padding: 36px 28px;
   }
@@ -77,21 +93,6 @@
   .mobile-menu-btn {
     display: flex;
   }
-
-
-  .gap-row {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-
-  .gap-tag {
-    text-align: left;
-  }
-
-  .flow-lane {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
 }
 
 @media (max-width: 639px) {
@@ -103,12 +104,17 @@
     padding: 52px 0 72px;
   }
 
+  .section-story {
+    padding: 76px 0;
+  }
+
   .cta-section {
     padding: 64px 0;
   }
 
   .diagram-card {
-    padding: 22px 18px;
+    padding: 24px 20px;
+    border-radius: 22px;
   }
 
   .stage-viewport {
@@ -123,6 +129,11 @@
 
   .usecase-tiles {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .usecase-tile {
+    padding: 22px 20px;
   }
 
   .ryvekt-footer-inner {
@@ -163,14 +174,9 @@
     height: 300px;
   }
 
-
-
-
-
-
-
   .cta-box {
     padding: 28px 20px;
+    border-radius: 22px;
   }
 
   .hero-cta-row {
@@ -213,22 +219,16 @@
   .skip-link,
   .cta-btn,
   .cta-btn-secondary,
-  .seg-btn,
-  .domain-tab,
-  .prompt-chip,
   .hero-switch-btn,
   .story-step,
   .story-scene,
   .story-rail-fill,
-  .story-progress-dot,
-  .print-play,
+  .stage-pill,
+  .usecase-tile,
   .site-nav a,
   .rf-col a,
   .footer-canvas,
-  .view-btn,
-  .notif-box,
-  .swatch,
-  .text-input {
+  .view-btn {
     transition: none;
   }
 }
