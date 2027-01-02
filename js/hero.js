@@ -1,7 +1,7 @@
-import { createViewer } from "./model3d.js?v=20270102-22";
-import { createHeroSceneRenderer } from "./hero-scenes.js?v=20270102-22";
-import { PRODUCTS, COLORS, LAYER, drawText } from "./products.js?v=20270102-22";
-import { enableRotate, still, whileVisible } from "./viewer-ui.js?v=20261231-2";
+import { createViewer } from "./model3d.js?v=20270102-23";
+import { createHeroSceneRenderer } from "./hero-scenes.js?v=20270102-23";
+import { PRODUCTS, COLORS, LAYER, drawText } from "./products.js?v=20270102-23";
+import { still, whileVisible } from "./viewer-ui.js?v=20261231-2";
 
 const HOLD_SEC = 5;
 
@@ -11,17 +11,128 @@ const ICONS = {
   none: "",
 };
 
-const STAGE_VIEWS = {
-  monitor: { yaw: -0.22, pitch: 0.2 },
-  printer: { yaw: -0.44, pitch: 0.34 },
-  swap: { yaw: -0.34, pitch: 0.3 },
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (t) => {
+  const x = clamp(t, 0, 1);
+  return x * x * (3 - 2 * x);
 };
 
-const stageGroup = (mode) => {
-  if (mode === "cad" || mode === "slice" || mode === "diagnose") return "monitor";
-  if (mode === "heat" || mode === "unload" || mode === "swap_user" || mode === "purge") return "swap";
-  return "printer";
-};
+const isMonitorMode = (mode) => mode === "cad" || mode === "slice" || mode === "diagnose";
+
+/**
+ * 工程ごとのカメラワーク（開始姿勢 → 終了姿勢）。
+ * yaw: 水平角度 / pitch: 見下ろし角 / zoom: 拡大倍率 / offset: 注視点の移動 [x, y, z] (mm)
+ */
+function getTargetCamera(sceneId, mode, progress) {
+  const k = smooth(progress);
+  const blend = (a, b) => ({
+    yaw: lerp(a.yaw, b.yaw, k),
+    pitch: lerp(a.pitch, b.pitch, k),
+    zoom: lerp(a.zoom, b.zoom, k),
+    offset: [
+      lerp(a.offset[0], b.offset[0], k),
+      lerp(a.offset[1], b.offset[1], k),
+      lerp(a.offset[2], b.offset[2], k),
+    ],
+  });
+
+  if (mode === "cad") {
+    return blend(
+      { yaw: -0.26, pitch: 0.22, zoom: 1.02, offset: [0, 0, 0] },
+      { yaw: -0.1, pitch: 0.16, zoom: 1.32, offset: [-12, 0, 8] }
+    );
+  }
+  if (mode === "slice") {
+    return blend(
+      { yaw: -0.1, pitch: 0.17, zoom: 1.28, offset: [-4, 0, 8] },
+      { yaw: 0.16, pitch: 0.22, zoom: 1.18, offset: [6, 0, 6] }
+    );
+  }
+  if (mode === "diagnose") {
+    return blend(
+      { yaw: -0.22, pitch: 0.2, zoom: 1.05, offset: [0, 0, 4] },
+      { yaw: 0.08, pitch: 0.18, zoom: 1.28, offset: [-2, 0, 8] }
+    );
+  }
+  if (mode === "prep") {
+    return blend(
+      { yaw: -0.5, pitch: 0.34, zoom: 1.02, offset: [0, 0, -10] },
+      { yaw: -0.26, pitch: 0.46, zoom: 1.3, offset: [-10, 0, -56] }
+    );
+  }
+  if (mode === "inspect") {
+    return blend(
+      { yaw: -0.44, pitch: 0.34, zoom: 1.06, offset: [-8, 0, -28] },
+      { yaw: -0.58, pitch: 0.44, zoom: 1.5, offset: [-28, -10, -58] }
+    );
+  }
+  if (mode === "recal") {
+    return blend(
+      { yaw: -0.34, pitch: 0.42, zoom: 1.22, offset: [-10, 0, -56] },
+      { yaw: -0.5, pitch: 0.48, zoom: 1.34, offset: [-10, 0, -56] }
+    );
+  }
+  if (mode === "heat") {
+    return blend(
+      { yaw: -0.42, pitch: 0.32, zoom: 1.04, offset: [-4, 0, -8] },
+      { yaw: -0.24, pitch: 0.22, zoom: 1.54, offset: [-10, 0, -18] }
+    );
+  }
+  if (mode === "unload") {
+    return blend(
+      { yaw: -0.24, pitch: 0.22, zoom: 1.44, offset: [-8, 0, -14] },
+      { yaw: -0.18, pitch: 0.24, zoom: 1.16, offset: [28, 4, 24] }
+    );
+  }
+  if (mode === "swap_user") {
+    return blend(
+      { yaw: -0.18, pitch: 0.24, zoom: 1.18, offset: [28, 4, 22] },
+      { yaw: -0.3, pitch: 0.28, zoom: 1.24, offset: [22, 2, 16] }
+    );
+  }
+  if (mode === "purge") {
+    return blend(
+      { yaw: -0.32, pitch: 0.3, zoom: 1.2, offset: [8, 0, -6] },
+      { yaw: -0.5, pitch: 0.42, zoom: 1.58, offset: [-44, -6, -64] }
+    );
+  }
+  if (mode === "print") {
+    if (sceneId === "make") {
+      return blend(
+        { yaw: -0.28, pitch: 0.46, zoom: 1.34, offset: [-10, 0, -58] },
+        { yaw: -0.5, pitch: 0.34, zoom: 1.14, offset: [-10, 0, -44] }
+      );
+    }
+    if (sceneId === "fix") {
+      return blend(
+        { yaw: -0.5, pitch: 0.44, zoom: 1.32, offset: [-10, 0, -54] },
+        { yaw: -0.32, pitch: 0.3, zoom: 1.08, offset: [-10, 0, -24] }
+      );
+    }
+    return blend(
+      { yaw: -0.46, pitch: 0.34, zoom: 1.22, offset: [-12, 0, -34] },
+      { yaw: -0.3, pitch: 0.26, zoom: 1.04, offset: [-10, 0, -14] }
+    );
+  }
+  // done
+  if (sceneId === "make") {
+    return blend(
+      { yaw: -0.44, pitch: 0.36, zoom: 1.22, offset: [-10, -10, -46] },
+      { yaw: -0.3, pitch: 0.32, zoom: 1.28, offset: [-10, -12, -46] }
+    );
+  }
+  if (sceneId === "fix") {
+    return blend(
+      { yaw: -0.36, pitch: 0.28, zoom: 1.16, offset: [-10, -10, -24] },
+      { yaw: -0.22, pitch: 0.26, zoom: 1.2, offset: [-10, -10, -22] }
+    );
+  }
+  return blend(
+    { yaw: -0.36, pitch: 0.26, zoom: 1.12, offset: [-10, -10, -16] },
+    { yaw: -0.24, pitch: 0.24, zoom: 1.16, offset: [-10, -10, -16] }
+  );
+}
 
 /**
  * 場面ごとの「頼んだこと」とAIの返答、および本体への操作。
@@ -86,7 +197,7 @@ const el = (tag, className, text) => {
   return node;
 };
 
-/** ヒーローの操作イメージ。上部に具体的な3Dプレビュー、下部に会話と縦並びの進捗を表示する。 */
+/** ヒーローの操作イメージ。工程ごとにカメラが自動で寄り・引き・視点移動する3Dプレビュー。 */
 export function initHero() {
   const $ = (id) => document.getElementById(id);
   const root = $("demo");
@@ -116,8 +227,9 @@ export function initHero() {
   let total = 0;
   let t = 0;
   let picked = false; // 自分で選んだあとは、勝手に次へ進めない
-  let lastStageGroup = "";
-  let userRotated = false;
+  let lastStageKind = "";
+  let camSnap = true;
+  const cam = { yaw: -0.26, pitch: 0.22, zoom: 1, offset: [0, 0, 0] };
 
   function buildTaskItems() {
     taskItems = steps.map((step, stepIdx) => {
@@ -151,9 +263,8 @@ export function initHero() {
       li.addEventListener("click", () => {
         picked = true;
         t = stepStarts[stepIdx] + 0.01;
-        userRotated = false;
-        lastStageGroup = "";
-        draw();
+        camSnap = true;
+        draw(0);
       });
       return { li, node, metaEl, meterEl, fillEl, layersEl, step, iconKey: "none" };
     });
@@ -224,12 +335,40 @@ export function initHero() {
     buttons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.demo === scene.id)));
 
     t = still.matches ? total : 0;
-    lastStageGroup = "";
-    userRotated = false;
-    draw();
+    lastStageKind = "";
+    camSnap = true;
+    draw(0);
   }
 
-  function draw() {
+  function applyCamera(target, stageKind, dt) {
+    const stageChanged = stageKind !== lastStageKind;
+    lastStageKind = stageKind;
+
+    if (camSnap || stageChanged || still.matches || dt <= 0) {
+      cam.yaw = target.yaw;
+      cam.pitch = target.pitch;
+      cam.zoom = target.zoom;
+      cam.offset = [...target.offset];
+      camSnap = false;
+    } else {
+      const f = 1 - Math.exp(-dt * 4.8);
+      cam.yaw = lerp(cam.yaw, target.yaw, f);
+      cam.pitch = lerp(cam.pitch, target.pitch, f);
+      cam.zoom = lerp(cam.zoom, target.zoom, f);
+      cam.offset = [
+        lerp(cam.offset[0], target.offset[0], f),
+        lerp(cam.offset[1], target.offset[1], f),
+        lerp(cam.offset[2], target.offset[2], f),
+      ];
+    }
+
+    viewer.view.yaw = cam.yaw;
+    viewer.view.pitch = cam.pitch;
+    viewer.view.zoom = cam.zoom;
+    viewer.view.offset = cam.offset;
+  }
+
+  function draw(dt = 0) {
     if (!steps.length) return;
     const scene = SCENES[index];
     const finished = still.matches || t >= total;
@@ -259,11 +398,9 @@ export function initHero() {
 
     if (!viewer || !sceneRenderer) return;
     const renderMode = finished ? "done" : step.mode;
-    const nextGroup = stageGroup(renderMode);
-    if (nextGroup !== lastStageGroup) {
-      if (!userRotated) Object.assign(viewer.view, STAGE_VIEWS[nextGroup]);
-      lastStageGroup = nextGroup;
-    }
+    const stageKind = isMonitorMode(renderMode) ? "monitor" : "printer";
+    const targetCam = getTargetCamera(scene.id, renderMode, stepProgress);
+    applyCamera(targetCam, stageKind, dt);
 
     sceneRenderer.renderStep({
       mode: renderMode,
@@ -281,13 +418,6 @@ export function initHero() {
     });
   });
 
-  if (viewer) {
-    enableRotate(canvas, viewer, () => {
-      userRotated = true;
-      draw();
-    });
-  }
-
   whileVisible(root, (dt) => {
     if (still.matches || (picked && t >= total)) return;
     t += dt;
@@ -295,10 +425,10 @@ export function initHero() {
       loadScene(index + 1);
       return;
     }
-    draw();
+    draw(dt);
   });
   still.addEventListener("change", () => loadScene(index));
-  new ResizeObserver(draw).observe(canvas);
+  new ResizeObserver(() => draw(0)).observe(canvas);
   loadScene(0);
 
   document.fonts?.load?.('600 40px "Noto Sans JP"', "DESK HOME").then(() => loadScene(index), () => {});

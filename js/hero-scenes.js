@@ -20,7 +20,7 @@ import {
   mat4RotateX,
   mat4RotateY,
   mat4RotateZ,
-} from "./model3d.js?v=20270102-22";
+} from "./model3d.js?v=20270102-23";
 
 const BED_Z = 34; // ビルドプレート上面の高さ (mm)
 const FRAME_TOP_Z = 258;
