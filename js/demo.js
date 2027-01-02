@@ -115,7 +115,7 @@ export function initDemo() {
           if (s[f.key] === o.id) mark();
         });
       } else {
-        row.innerHTML = `<div class="field-head"><label for="f-${f.key}">${f.label}</label><output class="mono" for="f-${f.key}">${s[f.key]} ${f.unit}</output></div><input type="range" id="f-${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" value="${s[f.key]}">`;
+        row.innerHTML = `<div class="field-head"><label for="f-${f.key}">${f.label}</label><output class="tabular" for="f-${f.key}">${s[f.key]} ${f.unit}</output></div><input type="range" id="f-${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" value="${s[f.key]}">`;
         const el = row.querySelector("input");
         const paint = () => el.style.setProperty("--p", `${((el.value - f.min) / (f.max - f.min)) * 100}%`);
         paint();

@@ -26,31 +26,36 @@
     gap: 40px;
   }
 
-  .ba-after-layout {
+  .flow-bento {
     grid-template-columns: 1fr;
-    gap: 10px;
   }
 
-  .ba-connectors,
-  .ba-out-arrow {
-    display: none;
+  .flow-col {
+    border-right: 0;
+    border-bottom: 1px solid var(--line-hairline);
   }
 
-  .ba-flow-arrow {
-    display: block;
+  .flow-col:last-child {
+    border-bottom: 0;
   }
 
-  .ruled-row {
+  .arch-grid {
     grid-template-columns: 1fr;
-    gap: 8px;
   }
 
-  .cta-box {
-    padding: 28px 24px;
+  .arch-card {
+    border-right: 0;
+    border-bottom: 1px solid var(--line-hairline);
   }
-}
 
-@media (max-width: 960px) {
+  .arch-card:last-child {
+    border-bottom: 0;
+  }
+
+  .arch-notes {
+    grid-template-columns: 1fr;
+  }
+
   .demo-body {
     grid-template-columns: 1fr;
   }
@@ -64,6 +69,10 @@
     min-height: 0;
     height: 400px;
     flex: none;
+  }
+
+  .cta-box {
+    padding: 32px 28px;
   }
 }
 
@@ -79,42 +88,19 @@
   .demo-tabs {
     grid-template-columns: 1fr;
   }
-
-  .domain-tab {
-    border-right: 0;
-    border-bottom: 1px solid var(--line-hairline);
-    justify-content: flex-start;
-  }
-
-  .domain-tab:last-child {
-    border-bottom: 0;
-  }
-
-  .arch-diagram {
-    padding: 16px;
-    overflow-x: visible;
-  }
-
-  .arch-svg-desktop {
-    display: none;
-  }
-
-  .arch-flow-mobile {
-    display: flex;
-  }
 }
 
 @media (max-width: 639px) {
   .section {
-    padding: 64px 0;
+    padding: 72px 0;
   }
 
   .section-tight-top {
-    padding: 48px 0 64px;
+    padding: 52px 0 72px;
   }
 
   .cta-section {
-    padding: 56px 0 64px;
+    padding: 64px 0;
   }
 
   .ryvekt-footer-inner {
@@ -152,33 +138,36 @@
   }
 
   .hero-canvas {
-    height: 300px;
+    height: 310px;
   }
 
   .demo-canvas-wrap {
-    height: 300px;
+    height: 310px;
   }
 
   .print-bar {
     gap: 12px;
-    padding: 10px 16px;
+    padding: 10px 14px;
   }
 
   .print-play {
-    min-width: 116px;
+    min-width: 108px;
     padding: 0 10px;
   }
 
   .print-layer {
     font-size: 12px;
-    min-width: 10ch;
+    min-width: 8.5ch;
   }
 
-  .ba-controls,
-  .ba-stage,
+  .flow-col,
+  .arch-card,
   .demo-controls {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding: 20px 18px;
+  }
+
+  .cta-box {
+    padding: 28px 20px;
   }
 
   .hero-cta-row {
@@ -192,17 +181,11 @@
   .brand-sub {
     display: none;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .now-dot,
-  .specimen-pulse {
-    animation: none;
   }
 
   .skip-link,
@@ -215,7 +198,9 @@
   .rf-col a,
   .footer-canvas,
   .view-btn,
-  .notif-box {
+  .notif-box,
+  .swatch,
+  .text-input {
     transition: none;
   }
 }
