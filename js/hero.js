@@ -237,7 +237,7 @@ const SCENES = [
     steps: [
       { title: "ノズルを温める", sec: 2.2, status: "ノズル予熱中", view: "本体カメラ（予熱中）", mode: "heat" },
       { title: "古い材料を送り出す", sec: 2.4, status: "自動排出中", view: "本体カメラ（自動排出）", mode: "unload" },
-      { title: "あなたの番です", sec: 3.0, status: "青い材料をセット", view: "交換ガイド", mode: "swap_user", you: true },
+      { title: "あなたの番です", detail: "青い材料をセットして、奥まで差し込んでください", sec: 3.0, status: "青い材料をセット", view: "交換ガイド", mode: "swap_user", you: true },
       { title: "色が切り替わるまで流す", sec: 2.4, status: "色切り替え中", view: "本体カメラ（パージ中）", mode: "purge" },
       { title: "印刷して見守る", sec: 6.5, status: "印刷中", view: "本体カメラ（見守り中）", mode: "print", print: true },
     ],
@@ -298,6 +298,9 @@ export function initHero() {
       const metaEl = el("span", "demo-task-meta");
       row.append(el("span", "demo-task-title", step.title), metaEl);
       body.append(row);
+      if (step.detail) {
+        body.append(el("p", "demo-task-detail", step.detail));
+      }
 
       let meterEl = null;
       let fillEl = null;
