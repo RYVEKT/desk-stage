@@ -1,52 +1,67 @@
 :root {
-  /* Surfaces (Flat Vercel / Supabase Light Aesthetic) */
-  --bg-ground: #FFFFFF;
-  --bg-surface: #FAFAFA;
-  --bg-surface-subtle: #F5F5F5;
-  --bg-hover: #F2F2F2;
+  /* Surfaces — Warm Home Product (A) × Minimal Hardware Launch (C) */
+  --bg-ground: #F7F5F0;
+  --bg-surface: #EFECE4;
+  --bg-surface-subtle: #E7E3D8;
+  --bg-hover: #ECE8DE;
   --bg-white: #FFFFFF;
+  --bg-dark: #191817;
+  --bg-dark-card: #23211F;
   --bg-navy: #0A1230; /* Preserved for .ryvekt-footer 3D scene */
 
   /* Ink */
-  --ink-primary: #171717;
-  --ink-secondary: #525252;
-  --ink-muted: #737373;
-  --ink-subtle: #A3A3A3;
+  --ink-primary: #1C1B19;
+  --ink-secondary: #57534E;
+  --ink-muted: #78716C;
+  --ink-subtle: #A8A29E;
   --ink-on-accent: #FFFFFF;
+  --ink-on-dark: #F7F5F0;
+  --ink-on-dark-muted: #A8A29E;
 
   /* Borders & Hairlines */
-  --line-hairline: #EAEAEA;
-  --line-control: #DCDCDC;
-  --line-strong: #C4C4C4;
-  --line-swatch: rgba(23, 23, 23, 0.16);
+  --line-hairline: rgba(28, 27, 25, 0.09);
+  --line-control: rgba(28, 27, 25, 0.16);
+  --line-strong: rgba(28, 27, 25, 0.28);
+  --line-dark: rgba(247, 245, 240, 0.12);
+  --line-swatch: rgba(28, 27, 25, 0.18);
 
-  /* Interactive & Semantic Accents */
-  --accent-action: #171717;
-  --accent-action-hover: #333333;
+  /* Brand & Semantic Accents */
+  --accent-brand: #E05A36;
+  --accent-brand-hover: #C84B2A;
+  --accent-brand-soft: #FDF1EC;
+  --accent-brand-border: #F5CFC2;
+  --accent-action: #1C1B19;
+  --accent-action-hover: #33312E;
 
-  --accent-ok: #059669;
-  --accent-ok-ink: #065F46;
-  --accent-ok-soft: #ECFDF5;
-  --accent-ok-border: #A7F3D0;
+  --accent-ok: #15803D;
+  --accent-ok-ink: #14532D;
+  --accent-ok-soft: #ECFDF3;
+  --accent-ok-border: #BBF7D0;
 
-  --accent-warn: #D97706;
-  --accent-warn-ink: #92400E;
-  --accent-warn-soft: #FFFBEB;
-  --accent-warn-border: #FDE68A;
+  --accent-warn: #C2410C;
+  --accent-warn-ink: #9A3412;
+  --accent-warn-soft: #FFF7ED;
+  --accent-warn-border: #FED7AA;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(28, 27, 25, 0.05);
+  --shadow-card: 0 1px 2px rgba(28, 27, 25, 0.04), 0 14px 36px -14px rgba(28, 27, 25, 0.09);
+  --shadow-device: 0 24px 60px -22px rgba(28, 27, 25, 0.16), 0 4px 12px rgba(28, 27, 25, 0.05);
 
   /* Typography */
-  --font-sans: "Inter", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Geometry */
-  --radius-btn: 8px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-btn: 9999px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
   --radius-pill: 9999px;
 
   /* Layout */
-  --content-max: 1120px;
+  --content-max: 1140px;
   --container-max: 1360px; /* Preserved for .ryvekt-footer */
-  --header-height: 64px;
+  --header-height: 68px;
 }

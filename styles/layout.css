@@ -1,12 +1,12 @@
-/* Sticky Header (Vercel / Supabase Clean Bar) */
+/* Sticky Header — Warm Frosted Glass */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 30;
   border-bottom: 1px solid var(--line-hairline);
-  background-color: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: rgba(247, 245, 240, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .header-inner {
@@ -20,7 +20,7 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-height: 44px;
   color: var(--ink-primary);
   white-space: nowrap;
@@ -30,17 +30,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  color: var(--ink-primary);
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
 }
 
 .brand-name {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 15px;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.025em;
   line-height: 1;
 }
 
@@ -50,15 +49,15 @@
 }
 
 .brand-sub {
-  font-size: 13px;
-  font-weight: 400;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--ink-muted);
 }
 
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 24px;
   font-size: 14px;
   color: var(--ink-muted);
 }
@@ -76,21 +75,33 @@
 
 .site-nav a.is-current {
   color: var(--ink-primary);
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.site-nav a.is-current::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--accent-brand);
 }
 
 .site-nav a.nav-external {
-  padding: 6px 12px;
-  border: 1px solid var(--line-hairline);
-  border-radius: var(--radius-btn);
-  color: var(--ink-secondary);
-  font-size: 13.5px;
+  padding: 7px 14px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-white);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 500;
   transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .site-nav a.nav-external:hover {
-  color: var(--ink-primary);
-  border-color: var(--line-control);
+  border-color: var(--line-strong);
   background-color: var(--bg-surface);
 }
 
@@ -107,7 +118,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-sm);
   transition: background-color 0.15s ease;
 }
 
@@ -118,7 +129,8 @@
 .mobile-menu-btn span {
   display: block;
   width: 18px;
-  height: 1.5px;
+  height: 1.75px;
+  border-radius: 2px;
   background-color: currentColor;
   transition: transform 0.2s ease;
 }
@@ -129,8 +141,8 @@
 
 .mobile-menu-panel {
   border-top: 1px solid var(--line-hairline);
-  background-color: var(--bg-white);
-  padding: 8px clamp(20px, 3vw, 32px) 12px;
+  background-color: var(--bg-ground);
+  padding: 8px clamp(20px, 3vw, 36px) 14px;
 }
 
 .mobile-menu-panel a {
@@ -139,6 +151,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 15px;
+  font-weight: 500;
   color: var(--ink-secondary);
   border-bottom: 1px solid var(--line-hairline);
   transition: color 0.15s ease;
@@ -159,7 +172,7 @@
 
 /* Sections */
 .section {
-  padding: 104px 0;
+  padding: 112px 0;
   border-bottom: 1px solid var(--line-hairline);
   scroll-margin-top: var(--header-height);
   background-color: var(--bg-ground);
@@ -169,29 +182,43 @@
   background-color: var(--bg-surface);
 }
 
+.section-dark {
+  background-color: var(--bg-dark);
+  color: var(--ink-on-dark);
+  border-bottom-color: var(--line-dark);
+}
+
+.section-dark .section-title {
+  color: var(--ink-on-dark);
+}
+
+.section-dark .section-lead {
+  color: var(--ink-on-dark-muted);
+}
+
 .section-tight-top {
-  padding: 84px 0 104px;
+  padding: 76px 0 108px;
 }
 
 .section-title {
-  font-size: clamp(26px, 3.1vw, 36px);
-  font-weight: 600;
+  font-size: clamp(28px, 3.3vw, 40px);
+  font-weight: 700;
   line-height: 1.24;
   letter-spacing: -0.03em;
   color: var(--ink-primary);
   margin: 0 0 16px;
-  max-width: 26em;
+  max-width: 24em;
 }
 
 .section-lead {
-  font-size: 16px;
-  line-height: 1.8;
+  font-size: 16.5px;
+  line-height: 1.85;
   color: var(--ink-secondary);
-  margin: 0 0 44px;
-  max-width: 38em;
+  margin: 0 0 48px;
+  max-width: 40em;
 }
 
-/* RYVEKT-style Navy Footer + 「机の上の1日」 3D scene (three.js) — Preserved untouched */
+/* RYVEKT-style Navy Footer + 3D scene (three.js) */
 .ryvekt-footer {
   position: relative;
   isolation: isolate;
@@ -205,7 +232,7 @@
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 72px clamp(20px, 3vw, 40px) 24px;
-  pointer-events: none; /* 文字のないところは、後ろの3Dシーンをなぞれるようにする */
+  pointer-events: none;
 }
 
 .ryvekt-footer-inner a,
@@ -236,6 +263,13 @@
 .rf-sub {
   margin: 10px 0 0;
   color: #8FA0CC;
+}
+
+.rf-scene-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #A6B6DC;
+  max-width: 34em;
 }
 
 .rf-col {
@@ -286,7 +320,8 @@ ul.rf-col {
 .rf-status-dot {
   width: 6px;
   height: 6px;
-  background-color: #4D8BFF;
+  border-radius: 50%;
+  background-color: var(--accent-brand);
   flex-shrink: 0;
 }
 
@@ -314,7 +349,6 @@ ul.rf-col {
   margin: 0;
 }
 
-/* 時計を右端に固定し、行動名は左へ伸ばす（スマホでは左揃え） */
 .rf-day {
   display: flex;
   flex-direction: row-reverse;
@@ -367,7 +401,6 @@ ul.rf-col {
   opacity: 1;
 }
 
-/* 上の文字と下の行を読みやすくする暗がり。--head は文字の区画の高さで、footer.js が入れる */
 .footer-shade {
   --head: 330px;
   pointer-events: none;
@@ -395,7 +428,7 @@ ul.rf-col {
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid rgba(143, 160, 204, 0.4);
-  border-radius: 3px;
+  border-radius: 6px;
   background-color: rgba(10, 18, 48, 0.6);
   color: #C6D0EC;
   font-size: 13px;
