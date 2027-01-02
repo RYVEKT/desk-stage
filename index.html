@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Easy3DPrint — 3Dプリンターを、みんなの道具に。 | RYVEKT</title>
-  <meta name="description" content="小さくて親しみやすい家庭用3Dプリンターと、言葉から3Dデータを作れるAIアプリをひとつに。3Dプリンターの大衆化を目指すビジネス構想（仮称 Easy3DPrint）。">
+  <title>Easy3DPrint — 3Dプリンターは、AIに話すだけ。 | RYVEKT</title>
+  <meta name="description" content="3Dプリンターの操作と運用を、すべてAIを通して行えるようにする。誰もが簡単に使える3Dプリンターを目指すビジネス構想（仮称 Easy3DPrint）。">
   <link rel="icon" href="favicon.svg?v=20270102-12" type="image/svg+xml">
   <meta name="theme-color" content="#FAF7F2">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Easy3DPrint — 3Dプリンターを、みんなの道具に。">
-  <meta property="og:description" content="小型3Dプリンター × AI 3D作成アプリの一体体験で、3Dプリンターの大衆化を目指すビジネス構想。">
+  <meta property="og:title" content="Easy3DPrint — 3Dプリンターは、AIに話すだけ。">
+  <meta property="og:description" content="3Dプリンターの操作と運用をAIに任せ、誰もが簡単に使えるようにするビジネス構想。">
   <meta property="og:url" content="https://ryvekt.github.io/desk-stage/">
-  <meta property="og:image" content="https://ryvekt.github.io/desk-stage/og-image.png?v=20270102-12">
+  <meta property="og:image" content="https://ryvekt.github.io/desk-stage/og-image.png?v=20270102-14">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=20270102-13">
-  <link rel="stylesheet" href="styles/base.css?v=20270102-13">
-  <link rel="stylesheet" href="styles/layout.css?v=20270102-13">
-  <link rel="stylesheet" href="styles/sections.css?v=20270102-13">
+  <link rel="stylesheet" href="styles/tokens.css?v=20270102-14">
+  <link rel="stylesheet" href="styles/base.css?v=20270102-14">
+  <link rel="stylesheet" href="styles/layout.css?v=20270102-14">
+  <link rel="stylesheet" href="styles/sections.css?v=20270102-14">
 </head>
 <body id="top">
   <a href="#main" class="skip-link">本文へ移動</a>
@@ -31,7 +31,7 @@
         Easy3DPrint <small>by RYVEKT</small>
       </a>
       <nav class="site-nav" aria-label="ページ内ナビゲーション">
-        <a href="#why">課題</a>
+        <a href="#why">任せる</a>
         <a href="#how">仕組み</a>
         <a href="#usecases">使い道</a>
       </nav>
@@ -39,7 +39,7 @@
       <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu">メニュー</button>
     </div>
     <nav class="mobile-menu container" id="mobile-menu" aria-label="モバイルナビゲーション" hidden>
-      <a href="#why">課題</a>
+      <a href="#why">任せる</a>
       <a href="#how">仕組み</a>
       <a href="#usecases">使い道</a>
     </nav>
@@ -50,37 +50,36 @@
       <div class="container hero-grid">
         <div>
           <h1 class="hero-title" id="hero-title">
-            <span>3Dプリンターを、</span>
-            <span><em>みんなの道具</em>に。</span>
+            <span>3Dプリンターは、</span>
+            <span><em>AIに話すだけ</em>。</span>
           </h1>
-          <p class="hero-body">小さな家庭用3Dプリンターと、言葉から3Dデータを作るAIアプリをひとつに。専門知識がなくても、欲しいものを部屋でそのまま形にできる。そんな道具を構想しています。</p>
+          <p class="hero-body">作りたいものや困ったことを、言葉で伝えるだけ。設計、印刷の設定、本体の操作、見守り、手入れの案内まで、AIを通して行えるようにします。誰もが簡単に使える3Dプリンターの構想です。</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#how">仕組みを見る</a>
-            <a class="btn btn-ghost" href="#usecases">作れるものを見る</a>
+            <a class="btn btn-primary" href="#why">AIに任せられること</a>
+            <a class="btn btn-ghost" href="#how">仕組みを見る</a>
           </div>
         </div>
 
-        <div class="demo">
-          <div class="demo-request">
-            <span>頼むと</span>
-            <p id="demo-prompt">「スマホとケーブル3本を置けるスタンド」</p>
+        <div class="demo" id="demo">
+          <div class="demo-head">
+            <p class="demo-label">操作イメージ</p>
+            <p class="bubble bubble-me" id="demo-prompt">鍵と印鑑を分けて置けるトレイを作って</p>
           </div>
           <div class="demo-stage">
-            <canvas id="demo-canvas" class="demo-canvas" tabindex="0" role="img" aria-label="依頼した形の3Dモデルが、下から1層ずつ印刷される見本。ドラッグや矢印キーで回せます"></canvas>
+            <canvas id="demo-canvas" class="demo-canvas" tabindex="0" role="img" aria-label="AIが操作している本体の様子を表す3Dの見本。ドラッグや矢印キーで回せます"></canvas>
             <p id="demo-fallback" class="demo-fallback" hidden>お使いの環境では立体の見本を表示できません。</p>
-            <span class="demo-layer" id="demo-layer" aria-hidden="true"></span>
-            <span class="demo-hint" aria-hidden="true">ドラッグで回転</span>
+            <span class="demo-view" id="demo-view"></span>
+            <span class="demo-status" id="demo-status"></span>
             <div class="demo-progress" aria-hidden="true"><i id="demo-progress"></i></div>
           </div>
-          <dl class="demo-checks">
-            <div><dt>寸法</dt><dd id="demo-size">—</dd></div>
-            <div><dt>造形範囲 <span class="nw">180 mm</span></dt><dd id="demo-fit">—</dd></div>
-            <div><dt>文字の高さ</dt><dd id="demo-text">—</dd></div>
-          </dl>
-          <div class="demo-controls" role="group" aria-label="見本の切り替え">
-            <button type="button" class="chip" data-demo="stand" aria-pressed="true">スタンド</button>
-            <button type="button" class="chip" data-demo="tray" aria-pressed="false">キートレイ</button>
-            <button type="button" class="chip" data-demo="stage" aria-pressed="false">ミニ舞台</button>
+          <div class="demo-agent">
+            <p class="demo-agent-title">AIがプリンターを操作</p>
+            <ol class="demo-log" id="demo-log"></ol>
+          </div>
+          <div class="demo-controls" role="group" aria-label="場面の切り替え">
+            <button type="button" class="chip" data-demo="make" aria-pressed="true">作る</button>
+            <button type="button" class="chip" data-demo="fix" aria-pressed="false">失敗を直す</button>
+            <button type="button" class="chip" data-demo="swap" aria-pressed="false">材料を替える</button>
             <button type="button" class="chip chip-play" id="demo-play" aria-pressed="false">一時停止</button>
           </div>
         </div>
@@ -90,30 +89,24 @@
     <section class="section section-deep" id="why" aria-labelledby="why-title">
       <div class="container">
         <div class="section-head">
-          <p class="kicker">課題</p>
-          <h2 class="section-title" id="why-title"><span class="nw">本体は身近になっても、</span><span class="nw">使うまでが遠い。</span></h2>
-          <p class="section-lead">紙のプリンターは、押すだけで出てきます。3Dプリンターは印刷の前に、覚えることがいくつもあります。その手前の工程を、AIアプリと専用の本体でまとめて引き受けます。</p>
+          <p class="kicker">任せる</p>
+          <h2 class="section-title" id="why-title"><span class="nw">難しいのは、</span><span class="nw">印刷よりも「操作と運用」。</span></h2>
+          <p class="section-lead">3Dプリンターは、本体を買ったあとに覚えることがいくつもあります。その一つひとつを、AIを通して終えられるようにします。</p>
         </div>
-        <div class="compare">
-          <div class="compare-row">
-            <h3>これまで<small>5つの工程</small></h3>
-            <ol class="flow">
-              <li>CADを覚える<small>ソフトの習得</small></li>
-              <li>3D設計<small>形を描く</small></li>
-              <li>スライサー<small>印刷用に変換</small></li>
-              <li>本体調整<small>水平・温度など</small></li>
-              <li>印刷<small>ようやく出力</small></li>
-            </ol>
-          </div>
-          <div class="compare-row is-ours">
-            <h3>Easy3DPrint<small>3つのステップ</small></h3>
-            <ol class="flow">
-              <li>言葉で伝える<small>設計はAI</small></li>
-              <li>結果を確かめる<small>失敗は先に検出</small></li>
-              <li>ボタンで印刷<small>設定は自動</small></li>
-            </ol>
-          </div>
-        </div>
+        <table class="tasks">
+          <thead>
+            <tr><th scope="col">やること</th><th scope="col">これまで（自分で）</th><th scope="col">Easy3DPrint（AIを通して）</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">3Dデータを作る</th><td>CADソフトを覚えて描く</td><td>欲しい形を話すと、AIが作る</td></tr>
+            <tr><th scope="row">印刷の設定</th><td>スライサーで数値を調整</td><td>材料と形に合わせて、AIが決める</td></tr>
+            <tr><th scope="row">本体の準備と操作</th><td>水平や温度を手で合わせる</td><td>AIが本体に指示して動かす</td></tr>
+            <tr><th scope="row">印刷中の見守り</th><td>ときどき様子を見に行く</td><td>AIが見守り、異常があれば止める</td></tr>
+            <tr><th scope="row">失敗したとき</th><td>原因を調べて何度も試す</td><td>AIが原因を推定し、直してやり直す</td></tr>
+            <tr><th scope="row">手入れと材料</th><td>時期も手順も自分で調べる</td><td>AIが時期を知らせ、手順を案内する</td></tr>
+          </tbody>
+        </table>
+        <p class="tasks-note">人がするのは、話すことと、材料を差し込む・できたものを取り出すといった手作業だけです。</p>
       </div>
     </section>
 
@@ -121,44 +114,50 @@
       <div class="container">
         <div class="section-head">
           <p class="kicker">仕組み</p>
-          <h2 class="section-title" id="how-title"><span class="nw">言葉から手元まで、</span><span class="nw">3ステップ。</span></h2>
-          <p class="section-lead">玄関のキートレイを作る場合の、アプリと本体の動きです。</p>
+          <h2 class="section-title" id="how-title"><span class="nw">AIが、人と本体の</span><span class="nw">あいだに立つ。</span></h2>
+          <p class="section-lead">本体の状態を読み、判断し、操作する。この往復をAIが受け持つので、設定画面や数値と向き合う必要がありません。</p>
         </div>
         <ol class="steps">
           <li class="step">
             <div class="step-visual">
-              <p class="bubble bubble-me">玄関の鍵と印鑑を分けて置けるトレイがほしい。幅は145mmで。</p>
-              <p class="bubble bubble-ai">2つに仕切ったトレイを作りました。名前も入れられます。</p>
+              <p class="bubble bubble-me">玄関の鍵と印鑑を分けて置けるトレイがほしい。</p>
+              <p class="bubble bubble-ai">幅145mmで作りました。この形で印刷を始めますか？</p>
+              <p class="bubble bubble-me">お願い。</p>
             </div>
             <div class="step-text">
               <span class="step-num">01</span>
-              <h3>言葉で伝える</h3>
-              <p>CAD画面は開きません。欲しい形をアプリに話すと、AIが3Dデータを組み立てます。</p>
+              <h3>人は、話す</h3>
+              <p>使うのは会話だけ。AIは分からないことを聞き返し、始める前に内容を確かめます。</p>
             </div>
           </li>
           <li class="step">
             <div class="step-visual">
-              <ul class="checks">
-                <li><span>180 mm の造形範囲</span><b>145 × 97 mm</b></li>
-                <li><span>壁の厚み</span><b>4.5 mm</b></li>
-                <li><span>文字の高さ（4 mm以上）</span><b>10.0 mm</b></li>
+              <ul class="commands">
+                <li><span>台の水平を補正</span><code>本体へ指示</code></li>
+                <li><span>ノズルと台を予熱</span><code>本体へ指示</code></li>
+                <li><span>印刷データを送信</span><code>本体へ指示</code></li>
+                <li><span>印刷を開始</span><code>本体へ指示</code></li>
               </ul>
             </div>
             <div class="step-text">
               <span class="step-num">02</span>
-              <h3>失敗を先に防ぐ</h3>
-              <p>大きさ、壁の厚み、文字の読みやすさを自動で検証。無理な形は、直し方を示して止めます。</p>
+              <h3>AIが、操作する</h3>
+              <p>ボタンやメニューの代わりに、AIが本体を直接動かせる設計にします。</p>
             </div>
           </li>
           <li class="step">
             <div class="step-visual">
-              <img src="assets/tray.webp" width="720" height="540" alt="仕切りと名前が入ったトレイの完成見本" loading="lazy">
-              <p class="send"><span>Wi-Fiで本体へ送信</span><b>印刷する</b></p>
+              <dl class="readouts">
+                <div><dt>ノズル</dt><dd>215 °C</dd></div>
+                <div><dt>台</dt><dd>60 °C</dd></div>
+                <div><dt>進み具合</dt><dd>42 %</dd></div>
+                <div><dt>カメラ</dt><dd>異常なし</dd></div>
+              </dl>
             </div>
             <div class="step-text">
               <span class="step-num">03</span>
-              <h3>部屋でそのまま印刷</h3>
-              <p>机になじむ小さな本体へ直接送ります。難しい設定はなく、ボタンひとつで始まります。</p>
+              <h3>本体が、状態を返す</h3>
+              <p>温度、進み具合、カメラの映像をAIが受け取り、次の操作や人への知らせを決めます。</p>
             </div>
           </li>
         </ol>
@@ -170,6 +169,7 @@
         <div class="section-head">
           <p class="kicker">使い道</p>
           <h2 class="section-title" id="uses-title"><span class="nw">暮らしの不便から、</span><span class="nw">好きを飾る時間まで。</span></h2>
+          <p class="section-lead">どれも「こういうのを作って」と話すところから始まります。</p>
         </div>
         <ul class="uses">
           <li class="use">
@@ -246,6 +246,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/main.js?v=20270102-13"></script>
+  <script type="module" src="js/main.js?v=20270102-14"></script>
 </body>
 </html>

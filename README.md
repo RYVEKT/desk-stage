@@ -2,7 +2,9 @@
 
 Easy3DPrint landing page (`https://ryvekt.github.io/desk-stage/`).
 
-小さくて扱いやすい家庭用3Dプリンターと、AIで3Dデータを作れるアプリを抱き合わせで提供するビジネスアイデアの構想サイトです（仮称 **Easy3DPrint**）。非ギーク・非エンジニアでも気軽に扱える体験を通じて、3Dプリンターの大衆化を目指しています。推し活への活用は、その中の具体的なユースケースのひとつとして紹介しています。
+3Dプリンターの操作と運用を完全にAIを通して行えるようにし、誰もが簡単に使えるようにするビジネスアイデアの構想サイトです（仮称 **Easy3DPrint**）。推し活への活用は、具体的なユースケースのひとつとして紹介しています。
+
+ページ内のデモは体験イメージで、実際の本体やAIには接続していません。
 
 構想段階のため、ハードウェア・アプリともに販売は行っていません。
 
@@ -10,7 +12,7 @@ Static HTML + CSS + native ES Modules. No build step and no JavaScript library.
 
 ## Page
 
-Hero (live 3D sample) → 課題 → 仕組み → 使い道 → お問い合わせ
+Hero (AI operation demo) → 任せる → 仕組み → 使い道 → お問い合わせ
 
 ## Structure
 
@@ -27,7 +29,7 @@ Hero (live 3D sample) → 課題 → 仕組み → 使い道 → お問い合わ
 │   └── sections.css     # Page sections and their breakpoints
 └── js/
     ├── main.js          # Mobile menu and current-section marker
-    ├── hero.js          # Hero sample: layer-by-layer 3D model with print checks
+    ├── hero.js          # Hero demo: a request, the AI operating the printer, and a 3D camera view
     ├── viewer-ui.js     # Rotation and visibility loop
     ├── model3d.js       # Small WebGL viewer and mesh builder
     └── products.js      # Parametric models (stand, tray, stage, name tag)
