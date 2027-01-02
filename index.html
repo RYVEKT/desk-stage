@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Easy3DPrint — 3Dプリンターを、みんなの道具に。 | RYVEKT</title>
-  <meta name="description" content="小さくて親しみやすい家庭用3Dプリンターと、言葉から3DデータをつくるAIアプリを抱き合わせで提供するビジネス構想（仮称 Easy3DPrint）。">
+  <meta name="description" content="小さくて親しみやすい家庭用3Dプリンターと、AIで3Dデータを作れるアプリを抱き合わせで提供するビジネス構想（仮称 Easy3DPrint）。">
   <link rel="icon" href="favicon.svg?v=20270102-2" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Easy3DPrint — 3Dプリンターを、みんなの道具に。">
@@ -15,12 +15,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=20270102-5">
-  <link rel="stylesheet" href="styles/base.css?v=20270102-5">
-  <link rel="stylesheet" href="styles/layout.css?v=20270102-5">
-  <link rel="stylesheet" href="styles/components.css?v=20270102-5">
-  <link rel="stylesheet" href="styles/sections.css?v=20270102-5">
-  <link rel="stylesheet" href="styles/responsive.css?v=20270102-5">
+  <link rel="stylesheet" href="styles/tokens.css?v=20270102-6">
+  <link rel="stylesheet" href="styles/base.css?v=20270102-6">
+  <link rel="stylesheet" href="styles/layout.css?v=20270102-6">
+  <link rel="stylesheet" href="styles/components.css?v=20270102-6">
+  <link rel="stylesheet" href="styles/sections.css?v=20270102-6">
+  <link rel="stylesheet" href="styles/responsive.css?v=20270102-6">
   <script type="importmap">
     {
       "imports": {
@@ -51,8 +51,7 @@
 
       <nav class="site-nav" aria-label="ページ内ナビゲーション">
         <a href="#why" data-nav-target="why">Why</a>
-        <a href="#story" data-nav-target="story">How</a>
-        <a href="#demo" data-nav-target="demo">Demo</a>
+        <a href="#story" data-nav-target="story">How It Works</a>
         <a href="#usecases" data-nav-target="usecases">Use Cases</a>
         <a href="https://ryvekt-web.pages.dev/" class="nav-external" target="_blank" rel="noopener noreferrer">RYVEKT<span class="ext-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a>
       </nav>
@@ -72,8 +71,7 @@
 
     <nav id="mobile-menu-panel" class="mobile-menu-panel" aria-label="モバイルナビゲーション" hidden>
       <a href="#why"><span>Why</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2192;</span></a>
-      <a href="#story"><span>How</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2192;</span></a>
-      <a href="#demo"><span>Demo</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2192;</span></a>
+      <a href="#story"><span>How It Works</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2192;</span></a>
       <a href="#usecases"><span>Use Cases</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2192;</span></a>
       <a href="https://ryvekt-web.pages.dev/" target="_blank" rel="noopener noreferrer"><span>RYVEKT Web</span><span class="mobile-menu-arrow" aria-hidden="true">&#x2197;&#xFE0E;</span></a>
     </nav>
@@ -90,8 +88,8 @@
           </h1>
           <p class="hero-body jp-body">小さな3Dプリンターと、AIでデータを作れるアプリをセットに。専門知識がなくても、欲しいものを部屋でそのまま形にできます。</p>
           <div class="hero-cta-row">
-            <a href="#demo" class="cta-btn">デモを試す</a>
-            <a href="#story" class="cta-btn-secondary">仕組みを見る</a>
+            <a href="#story" class="cta-btn">仕組みを見る</a>
+            <a href="#why" class="cta-btn-secondary">なぜ普及しないのか</a>
           </div>
           <p class="hero-note">※ 現在は構想段階のため、販売は行っていません。</p>
         </div>
@@ -117,7 +115,7 @@
       </div>
     </section>
 
-    <!-- 01 / Why — Visual Diagrams (Minimal Text) -->
+    <!-- 01 / Why — Core Problem Diagrams -->
     <section class="section section-alt" id="why">
       <div class="container">
         <p class="section-eyebrow">01 / Why</p>
@@ -193,14 +191,14 @@
       </div>
     </section>
 
-    <!-- 02 / How — Scroll-Driven Sticky Story (Hardware × AI App × Architecture) -->
+    <!-- 02 / How It Works — Core Scroll-Driven Sticky Story -->
     <section class="section section-dark" id="story" data-active-step="1">
       <div class="container">
         <p class="section-eyebrow">02 / How It Works</p>
-        <h2 class="section-title"><span class="nw">スクロールで見る、</span><span class="nw">3ステップの一体体験。</span></h2>
+        <h2 class="section-title"><span class="nw">AIアプリと小型本体で、</span><span class="nw">3ステップの一体体験へ。</span></h2>
 
         <div class="story-grid">
-          <!-- Left: 3 Concise Steps with Vertical Scroll Progress -->
+          <!-- Left: 3 Core Steps with Vertical Scroll Progress -->
           <div class="story-steps">
             <div class="story-rail" aria-hidden="true">
               <div class="story-rail-fill" id="story-progress-fill"></div>
@@ -315,92 +313,10 @@
       </div>
     </section>
 
-    <!-- 03 / Interactive Demo -->
-    <section class="section" id="demo">
+    <!-- 03 / Use Cases — Compact 4-Tile Visual Grid -->
+    <section class="section" id="usecases">
       <div class="container">
-        <p class="section-eyebrow">03 / Interactive Demo</p>
-        <h2 class="section-title"><span class="nw">言葉を選ぶと、</span><span class="nw">形と判定がその場で変わる。</span></h2>
-        <p class="section-lead jp-body">要望をタップするだけで、AIが寸法・構造・180 mm 印刷可否を自動計算します。立体はドラッグで回せます。</p>
-
-        <div class="demo-shell" data-reveal>
-          <div class="demo-tabs" role="tablist" aria-label="ユースケースの選択">
-            <button type="button" id="tab-stand" class="domain-tab active" data-product="stand" role="tab" aria-selected="true" aria-controls="demo-panel" tabindex="0">
-              <span>デスク整理</span>
-              <span class="domain-tab-badge">スマホ＆ケーブル</span>
-            </button>
-            <button type="button" id="tab-tray" class="domain-tab" data-product="tray" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1">
-              <span>暮らしの小物</span>
-              <span class="domain-tab-badge">玄関キートレイ</span>
-            </button>
-            <button type="button" id="tab-stage" class="domain-tab" data-product="stage" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1">
-              <span>推し活</span>
-              <span class="domain-tab-badge">一例：ミニ舞台</span>
-            </button>
-          </div>
-
-          <div class="demo-prompt-panel">
-            <div class="demo-prompt-row">
-              <span class="demo-prompt-heading">AIへの要望を選ぶ</span>
-            </div>
-            <div class="prompt-chips" id="prompt-chips" role="group" aria-label="AIプロンプトの例"></div>
-            <div class="ai-note-bar">
-              <span class="ai-note-label">AI設計メモ</span>
-              <span id="ai-note-text"></span>
-            </div>
-          </div>
-
-          <div class="demo-body" id="demo-panel" role="tabpanel" aria-labelledby="tab-stand">
-            <div class="demo-view">
-              <div class="demo-canvas-wrap"><canvas id="demo-canvas" class="viewer-canvas demo-canvas" tabindex="0" role="img" aria-label="AIが設計した3Dモデルの立体プレビュー"></canvas></div>
-              <p id="demo-fallback" class="viewer-fallback" hidden>お使いの環境では立体を表示できません。寸法と印刷可否の判定はこのまま確かめられます。</p>
-              <div class="print-bar">
-                <button type="button" id="print-play" class="print-play" aria-pressed="false">
-                  <svg class="play-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>
-                  <span class="play-label">印刷を見る</span>
-                </button>
-                <input type="range" id="print-range" min="0" max="100" value="100" aria-label="印刷の進み具合">
-                <span class="print-layer" id="print-layer"></span>
-              </div>
-            </div>
-
-            <div class="demo-controls">
-              <p class="controls-kicker">微調整（オプション）</p>
-              <p class="product-note" id="product-note"></p>
-              <div class="field">
-                <div class="field-head"><label for="text-input" id="text-label">入れる文字</label></div>
-                <input type="text" id="text-input" class="text-input" autocomplete="off" spellcheck="false">
-              </div>
-              <div class="fields" id="fields"></div>
-              <div class="field">
-                <div class="field-head"><span id="color-label">フィラメントの色</span><span class="field-value" id="color-name"></span></div>
-                <div class="swatches" id="colors" role="group" aria-labelledby="color-label"></div>
-              </div>
-              <label class="goods-check"><input type="checkbox" id="goods-toggle" checked><span id="goods-label">使用イメージを合わせる</span></label>
-
-              <div class="demo-result">
-                <div class="notif-box" id="verdict" role="status">
-                  <div class="notif-kicker" id="verdict-kicker"></div>
-                  <div class="notif-title" id="verdict-title"></div>
-                  <div class="notif-reason" id="verdict-reason"></div>
-                </div>
-                <dl class="spec-list">
-                  <div><dt>仕上がり</dt><dd id="out-size"></dd></div>
-                  <div><dt>積層数</dt><dd id="out-layers"></dd></div>
-                  <div><dt>刻印文字</dt><dd id="out-text"></dd></div>
-                  <div><dt>設計チェック</dt><dd id="out-gap"></dd></div>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="demo-footnote">※ 180 mm 造形範囲・最小文字高さ 4 mm は構想デモ用の仮設定です。入力文字は外部へ送信しません。</p>
-      </div>
-    </section>
-
-    <!-- 04 / Use Cases — Compact 4-Tile Visual Grid -->
-    <section class="section section-alt" id="usecases">
-      <div class="container">
-        <p class="section-eyebrow">04 / Use Cases</p>
+        <p class="section-eyebrow">03 / Use Cases</p>
         <h2 class="section-title"><span class="nw">暮らしから趣味まで、</span><span class="nw">広がる使い道。</span></h2>
 
         <div class="usecase-tiles" data-reveal>
@@ -439,8 +355,8 @@
       </div>
     </section>
 
-    <!-- 05 / Contact -->
-    <section class="section cta-section" aria-labelledby="cta-heading">
+    <!-- 04 / Contact -->
+    <section class="section section-alt cta-section" aria-labelledby="cta-heading">
       <div class="container">
         <div class="cta-box" data-reveal>
           <div class="cta-box-copy">
@@ -476,8 +392,7 @@
         <nav aria-label="フッターナビゲーション" class="rf-col">
           <ul>
             <li><a href="#why">Why</a></li>
-            <li><a href="#story">How</a></li>
-            <li><a href="#demo">Demo</a></li>
+            <li><a href="#story">How It Works</a></li>
             <li><a href="#usecases">Use Cases</a></li>
           </ul>
         </nav>
@@ -511,6 +426,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/main.js?v=20270102-5"></script>
+  <script type="module" src="js/main.js?v=20270102-6"></script>
 </body>
 </html>
