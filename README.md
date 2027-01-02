@@ -29,7 +29,7 @@ Hero (AI operation demo) → 任せられること → 仕組み → 使い道 �
 │   └── sections.css     # Page sections and their breakpoints
 └── js/
     ├── main.js          # Entry point (initializes hero demo and 3D headings)
-    ├── titles-3d.js     # Three.js interactive 3D headings (mouse drag / touch pinch)
+    ├── titles-3d.js     # Three.js interactive 3D headings (mouse drag / 1-finger touch swipe)
     ├── title-glyphs.js  # Noto Sans CJK JP Bold glyph outlines for all main headings
     ├── hero.js          # Hero demo: a request, the AI operating the printer, and a 3D camera view
     ├── viewer-ui.js     # Rotation and visibility loop
