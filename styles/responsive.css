@@ -49,13 +49,16 @@
     display: none;
   }
 
-  .story-step {
-    min-height: auto;
-    padding: 20px;
+  .story-header {
+    margin-bottom: 32px;
   }
 
-  .story-step.is-active {
-    transform: none;
+  .story-step {
+    padding: 22px 0;
+  }
+
+  .story-step.is-active::before {
+    display: none;
   }
 
 
@@ -108,9 +111,14 @@
     padding: 22px 18px;
   }
 
-  .story-stage {
-    min-height: 380px;
-    padding: 24px 18px 48px;
+  .stage-viewport {
+    min-height: 340px;
+    padding: 24px 18px 20px;
+  }
+
+  .stage-foot {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 
   .usecase-tiles {

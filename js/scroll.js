@@ -33,10 +33,12 @@ export function initScrollStory() {
 
   const steps = Array.from(story.querySelectorAll(".story-step"));
   const scenes = Array.from(story.querySelectorAll(".story-scene"));
-  const dots = Array.from(story.querySelectorAll(".story-progress-dot"));
+  const pills = Array.from(story.querySelectorAll(".stage-pill"));
+  const labelEl = document.getElementById("stage-label");
   const barFill = document.getElementById("story-progress-fill");
   if (!steps.length || !scenes.length) return;
 
+  const LABELS = ["01 / PROMPT", "02 / VERIFY", "03 / PRINT"];
   let activeIndex = 0;
 
   function setActive(idx) {
@@ -44,6 +46,7 @@ export function initScrollStory() {
     if (next === activeIndex && story.dataset.activeStep === String(next + 1)) return;
     activeIndex = next;
     story.dataset.activeStep = String(next + 1);
+    if (labelEl) labelEl.textContent = LABELS[next] || "";
     steps.forEach((s, i) => {
       const on = i === next;
       s.classList.toggle("is-active", on);
@@ -54,19 +57,18 @@ export function initScrollStory() {
       sc.classList.toggle("is-active", on);
       sc.setAttribute("aria-hidden", String(!on));
     });
-    dots.forEach((d, i) => {
-      d.classList.toggle("is-active", i === next);
-      d.classList.toggle("is-done", i < next);
-      d.setAttribute("aria-pressed", String(i === next));
+    pills.forEach((p, i) => {
+      const on = i === next;
+      p.classList.toggle("is-active", on);
+      p.setAttribute("aria-pressed", String(on));
     });
   }
 
-  // Click on step card or indicator dot jumps smoothly
   steps.forEach((step, i) => {
     step.addEventListener("click", () => setActive(i));
   });
-  dots.forEach((dot, i) => {
-    dot.addEventListener("click", () => {
+  pills.forEach((pill, i) => {
+    pill.addEventListener("click", () => {
       setActive(i);
       if (window.innerWidth > 960) {
         steps[i].scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
@@ -82,9 +84,8 @@ export function initScrollStory() {
     requestAnimationFrame(() => {
       ticking = false;
       const vh = window.innerHeight || 800;
-      const anchor = vh * 0.44;
+      const anchor = vh * 0.45;
 
-      // Determine closest step to viewport center-upper anchor
       let bestIdx = activeIndex;
       let bestDist = Infinity;
       steps.forEach((step, i) => {
@@ -97,13 +98,11 @@ export function initScrollStory() {
         }
       });
 
-      // Only auto-switch on scroll when the story section is in view
       const sRect = story.getBoundingClientRect();
-      if (sRect.top < vh * 0.85 && sRect.bottom > vh * 0.15) {
+      if (window.innerWidth > 960 && sRect.top < vh * 0.85 && sRect.bottom > vh * 0.15) {
         setActive(bestIdx);
       }
 
-      // Smooth continuous progress bar (0..100%) across the steps
       if (barFill && steps.length > 1) {
         const firstCenter = steps[0].getBoundingClientRect().top + steps[0].offsetHeight * 0.5;
         const lastCenter = steps[steps.length - 1].getBoundingClientRect().top + steps[steps.length - 1].offsetHeight * 0.5;

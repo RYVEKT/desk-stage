@@ -15,12 +15,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/tokens.css?v=20270102-6">
-  <link rel="stylesheet" href="styles/base.css?v=20270102-6">
-  <link rel="stylesheet" href="styles/layout.css?v=20270102-6">
-  <link rel="stylesheet" href="styles/components.css?v=20270102-6">
-  <link rel="stylesheet" href="styles/sections.css?v=20270102-6">
-  <link rel="stylesheet" href="styles/responsive.css?v=20270102-6">
+  <link rel="stylesheet" href="styles/tokens.css?v=20270102-7">
+  <link rel="stylesheet" href="styles/base.css?v=20270102-7">
+  <link rel="stylesheet" href="styles/layout.css?v=20270102-7">
+  <link rel="stylesheet" href="styles/components.css?v=20270102-7">
+  <link rel="stylesheet" href="styles/sections.css?v=20270102-7">
+  <link rel="stylesheet" href="styles/responsive.css?v=20270102-7">
   <script type="importmap">
     {
       "imports": {
@@ -191,14 +191,16 @@
       </div>
     </section>
 
-    <!-- 02 / How It Works — Core Scroll-Driven Sticky Story -->
+    <!-- 02 / How It Works — Editorial Scroll-Driven Showcase -->
     <section class="section section-dark" id="story" data-active-step="1">
       <div class="container">
-        <p class="section-eyebrow">02 / How It Works</p>
-        <h2 class="section-title"><span class="nw">AIアプリと小型本体で、</span><span class="nw">3ステップの一体体験へ。</span></h2>
+        <div class="story-header">
+          <p class="section-eyebrow">02 / How It Works</p>
+          <h2 class="section-title"><span class="nw">AIアプリと小型本体で、</span><span class="nw">3ステップの一体体験へ。</span></h2>
+        </div>
 
         <div class="story-grid">
-          <!-- Left: 3 Core Steps with Vertical Scroll Progress -->
+          <!-- Left: Clean Editorial Chapters (No Clunky Boxes) -->
           <div class="story-steps">
             <div class="story-rail" aria-hidden="true">
               <div class="story-rail-fill" id="story-progress-fill"></div>
@@ -229,83 +231,128 @@
             </button>
           </div>
 
-          <!-- Right: Sticky Dynamic Visual Stage -->
+          <!-- Right: Sticky Architectural Studio Frame -->
           <div class="story-stage-col">
             <div class="story-stage">
-              <!-- Scene 1: AI App Prompt -->
-              <div class="story-scene is-active" data-scene="1" aria-hidden="false">
-                <div class="app-mockup" aria-label="AI 3D作成アプリの画面イメージ">
-                  <div class="app-mock-head">
-                    <span>Easy3DPrint App</span>
-                    <span class="mono">01 Prompt</span>
-                  </div>
-                  <div class="app-mock-bubble">「玄関の鍵と印鑑を分けて置けるトレイ。幅145mmくらい」</div>
-                  <div class="app-mock-ai">
-                    <div class="app-mock-ai-top">
-                      <span>AI が3D構造を生成</span>
-                      <span class="mono">145 × 95 mm</span>
+              <div class="stage-topbar">
+                <span class="stage-label mono" id="stage-label">01 / PROMPT</span>
+                <div class="stage-pills" role="group" aria-label="ステップ切り替え">
+                  <button type="button" class="stage-pill is-active" aria-pressed="true">01</button>
+                  <button type="button" class="stage-pill" aria-pressed="false">02</button>
+                  <button type="button" class="stage-pill" aria-pressed="false">03</button>
+                </div>
+              </div>
+
+              <div class="stage-viewport">
+                <!-- Scene 1: Sleek Smartphone Frame + Prompt-to-3D Wireframe -->
+                <div class="story-scene is-active" data-scene="1" aria-hidden="false">
+                  <div class="phone-frame" aria-label="AI 3D作成アプリの画面イメージ">
+                    <div class="phone-notch" aria-hidden="true"></div>
+                    <div class="phone-screen">
+                      <p class="phone-prompt">「玄関の鍵と印鑑を分けて置けるトレイ。幅145mm」</p>
+                      <div class="phone-preview">
+                        <svg viewBox="0 0 220 120" fill="none" aria-hidden="true">
+                          <!-- Subtle isometric tray generated from prompt -->
+                          <path d="M36 66L110 34L184 66L110 98L36 66Z" fill="#EFECE4" stroke="#1C1B19" stroke-width="1.4"/>
+                          <path d="M36 66V79L110 111L184 79V66" fill="#E4DFD4" stroke="#1C1B19" stroke-width="1.4" stroke-linejoin="round"/>
+                          <path d="M110 98V111" stroke="#1C1B19" stroke-width="1.4"/>
+                          <!-- Inner pocket + divider -->
+                          <path d="M52 66L110 41L168 66L110 91L52 66Z" fill="#F9F7F2" stroke="#E05A36" stroke-width="1.5"/>
+                          <path d="M84 52L142 77" stroke="#E05A36" stroke-width="1.6" stroke-linecap="round"/>
+                          <!-- Dimension lines -->
+                          <line x1="36" y1="24" x2="110" y2="24" stroke="#78716C" stroke-width="1" stroke-dasharray="3 3"/>
+                          <text x="148" y="28" fill="#57534E" font-family="JetBrains Mono, monospace" font-size="10">145 mm</text>
+                        </svg>
+                      </div>
+                      <div class="phone-action">AIが3D構造を生成済み</div>
                     </div>
-                    <p class="app-mock-ai-body">2分割ポケット・角丸リムで自動設計</p>
                   </div>
-                  <div class="app-mock-btn">自動でチェックへ進む</div>
-                </div>
-                <p class="scene-caption">データ作成を最初からAIに任せるUX</p>
-              </div>
-
-              <!-- Scene 2: Auto Verify Blueprint -->
-              <div class="story-scene" data-scene="2" aria-hidden="true">
-                <div class="verify-diagram" aria-label="印刷前の自動検証図">
-                  <div class="verify-bed">
-                    <span class="verify-bed-label mono">180 × 180 mm 造形エリア</span>
-                    <div class="verify-piece">
-                      <span class="mono">145 × 95 × 24 mm</span>
-                    </div>
+                  <div class="stage-foot">
+                    <span>CAD操作なし</span>
+                    <span>言葉から自動設計</span>
+                    <span>角丸・仕切りも反映</span>
                   </div>
-                  <ul class="verify-checks">
-                    <li><span class="check-dot" aria-hidden="true">✓</span><span>造形範囲に収まる</span><span class="mono">OK</span></li>
-                    <li><span class="check-dot" aria-hidden="true">✓</span><span>割れにくい壁厚 4.5 mm</span><span class="mono">OK</span></li>
-                    <li><span class="check-dot" aria-hidden="true">✓</span><span>刻印文字 4 mm 以上</span><span class="mono">OK</span></li>
-                  </ul>
                 </div>
-                <p class="scene-caption">専用ハードの条件で、失敗を印刷前に防ぐ</p>
-              </div>
 
-              <!-- Scene 3: Friendly Compact Hardware -->
-              <div class="story-scene" data-scene="3" aria-hidden="true">
-                <svg class="hw-svg" viewBox="0 0 300 220" fill="none" role="img" aria-label="丸みのある小型家庭用3Dプリンターの構想イラスト">
-                  <ellipse cx="150" cy="202" rx="94" ry="10" fill="#0D0C0B" opacity="0.55"/>
-                  <rect x="64" y="28" width="172" height="166" rx="28" fill="#F4F0E8"/>
-                  <rect x="64" y="28" width="172" height="166" rx="28" stroke="#E2DCD0" stroke-width="2"/>
-                  <path d="M92 28H208C214 28 219 33 219 39V44H81V39C81 33 86 28 92 28Z" fill="#E8E2D6"/>
-                  <circle cx="206" cy="52" r="5" fill="#E05A36"/>
-                  <rect x="86" y="64" width="128" height="92" rx="16" fill="#262422"/>
-                  <rect x="92" y="70" width="116" height="80" rx="11" fill="#322F2C"/>
-                  <rect x="98" y="84" width="104" height="5" rx="2.5" fill="#57534E"/>
-                  <g class="hw-head">
-                    <rect x="136" y="78" width="28" height="20" rx="6" fill="#F4F0E8"/>
-                    <path d="M146 98H154L151.5 106H148.5L146 98Z" fill="#E05A36"/>
-                  </g>
-                  <rect x="108" y="138" width="84" height="6" rx="3" fill="#78716C"/>
-                  <rect x="126" y="114" width="48" height="24" rx="5" fill="#E05A36"/>
-                  <line x1="126" y1="122" x2="174" y2="122" stroke="#F7F5F0" stroke-opacity="0.35" stroke-width="1.5"/>
-                  <line x1="126" y1="130" x2="174" y2="130" stroke="#F7F5F0" stroke-opacity="0.35" stroke-width="1.5"/>
-                  <rect x="116" y="169" width="68" height="12" rx="6" fill="#E6E1D6"/>
-                  <circle cx="128" cy="175" r="3.5" fill="#15803D"/>
-                  <rect x="138" y="173.5" width="34" height="3" rx="1.5" fill="#A8A29E"/>
-                </svg>
-                <div class="hw-spec-pills">
-                  <span>180 mm 角</span>
-                  <span>静音・密閉</span>
-                  <span>Wi-Fi 直結</span>
+                <!-- Scene 2: Clean Precision Build-Plate Verification Diagram -->
+                <div class="story-scene" data-scene="2" aria-hidden="true">
+                  <div class="blueprint-box" aria-label="180mm造形エリアの自動検証図">
+                    <svg class="blueprint-svg" viewBox="0 0 340 216" fill="none" aria-hidden="true">
+                      <!-- Subtle build plate grid -->
+                      <rect x="44" y="20" width="252" height="168" rx="18" fill="#181715" stroke="rgba(247,245,240,0.18)" stroke-width="1.2"/>
+                      <!-- Corner precision ticks -->
+                      <path d="M60 36H70M60 36V46M280 36H270M280 36V46M60 172H70M60 172V162M280 172H270M280 172V162" stroke="rgba(247,245,240,0.35)" stroke-width="1.4" stroke-linecap="round"/>
+                      <!-- Subtle crosshairs -->
+                      <line x1="170" y1="30" x2="170" y2="178" stroke="rgba(247,245,240,0.06)" stroke-width="1"/>
+                      <line x1="56" y1="104" x2="284" y2="104" stroke="rgba(247,245,240,0.06)" stroke-width="1"/>
+                      <!-- Verified 3D tray footprint -->
+                      <rect x="94" y="56" width="152" height="96" rx="16" fill="rgba(224,90,54,0.16)" stroke="#E05A36" stroke-width="2"/>
+                      <rect x="104" y="66" width="132" height="76" rx="10" fill="rgba(224,90,54,0.08)" stroke="rgba(224,90,54,0.55)" stroke-width="1.2" stroke-dasharray="4 3"/>
+                      <line x1="184" y1="66" x2="184" y2="142" stroke="rgba(224,90,54,0.65)" stroke-width="1.4"/>
+                      <!-- Clean dimension callouts -->
+                      <text x="170" y="109" text-anchor="middle" fill="#FAF8F5" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500">145 × 95 mm</text>
+                      <text x="170" y="205" text-anchor="middle" fill="#A8A29E" font-family="JetBrains Mono, monospace" font-size="11">BUILD AREA 180 × 180 mm</text>
+                    </svg>
+                  </div>
+                  <div class="stage-foot stage-foot-ok">
+                    <span>造形範囲 OK</span>
+                    <span>壁厚 4.5 mm OK</span>
+                    <span>文字サイズ OK</span>
+                  </div>
                 </div>
-                <p class="scene-caption">非ギークでも部屋に置きたくなる小型本体</p>
-              </div>
 
-              <!-- Stage step indicator dots -->
-              <div class="story-dots" role="group" aria-label="ステップ切り替え">
-                <button type="button" class="story-progress-dot is-active" aria-label="ステップ1" aria-pressed="true"></button>
-                <button type="button" class="story-progress-dot" aria-label="ステップ2" aria-pressed="false"></button>
-                <button type="button" class="story-progress-dot" aria-label="ステップ3" aria-pressed="false"></button>
+                <!-- Scene 3: Refined Industrial Design Desktop Printer -->
+                <div class="story-scene" data-scene="3" aria-hidden="true">
+                  <svg class="hw-svg" viewBox="0 0 340 236" fill="none" role="img" aria-label="丸みのある小型家庭用3Dプリンターの構想イラスト">
+                    <defs>
+                      <linearGradient id="bodyGrad" x1="170" y1="30" x2="170" y2="206" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#FAF7F0"/>
+                        <stop offset="100%" stop-color="#E7E1D5"/>
+                      </linearGradient>
+                      <linearGradient id="glassGrad" x1="100" y1="70" x2="240" y2="164" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#2D2A27"/>
+                        <stop offset="100%" stop-color="#191816"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- Soft studio floor shadow -->
+                    <ellipse cx="170" cy="214" rx="106" ry="11" fill="#000000" opacity="0.5"/>
+                    <!-- Wireless arc from app -->
+                    <path d="M158 18C165 13 175 13 182 18" stroke="#E05A36" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+                    <path d="M163 24C167 21 173 21 177 24" stroke="#E05A36" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+                    <!-- Compact matte enclosure -->
+                    <rect x="78" y="34" width="184" height="172" rx="30" fill="url(#bodyGrad)"/>
+                    <rect x="78.75" y="34.75" width="182.5" height="170.5" rx="29.25" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+                    <!-- Subtle top lid seam & status LED -->
+                    <line x1="94" y1="54" x2="246" y2="54" stroke="#D8D1C4" stroke-width="1"/>
+                    <circle cx="232" cy="44" r="3.5" fill="#E05A36"/>
+                    <!-- Recessed chamber window -->
+                    <rect x="100" y="68" width="140" height="98" rx="18" fill="url(#glassGrad)" stroke="#D4CCC0" stroke-width="1.5"/>
+                    <!-- Brushed rail -->
+                    <rect x="112" y="87" width="116" height="4" rx="2" fill="#57534E"/>
+                    <!-- Gliding print head -->
+                    <g class="hw-head">
+                      <rect x="155" y="80" width="30" height="22" rx="6" fill="#F7F5F0"/>
+                      <rect x="161" y="86" width="18" height="4" rx="2" fill="#D6CFC2"/>
+                      <path d="M166 102H174L171.5 110H168.5L166 102Z" fill="#E05A36"/>
+                    </g>
+                    <!-- Build plate & layered printed tray -->
+                    <rect x="122" y="148" width="96" height="5" rx="2.5" fill="#78716C"/>
+                    <rect x="142" y="124" width="56" height="24" rx="6" fill="#E05A36"/>
+                    <line x1="142" y1="132" x2="198" y2="132" stroke="#FAF7F0" stroke-opacity="0.32" stroke-width="1.4"/>
+                    <line x1="142" y1="140" x2="198" y2="140" stroke="#FAF7F0" stroke-opacity="0.32" stroke-width="1.4"/>
+                    <!-- Subtle glass highlight -->
+                    <path d="M112 76L134 76" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Minimalist bottom touch bar -->
+                    <rect x="132" y="180" width="76" height="12" rx="6" fill="#DFD9CD"/>
+                    <circle cx="144" cy="186" r="3" fill="#15803D"/>
+                    <rect x="154" y="184.5" width="40" height="3" rx="1.5" fill="#9E978C"/>
+                  </svg>
+                  <div class="stage-foot">
+                    <span>180 mm 角</span>
+                    <span>静音・密閉設計</span>
+                    <span>Wi-Fi 直結</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -426,6 +473,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/main.js?v=20270102-6"></script>
+  <script type="module" src="js/main.js?v=20270102-7"></script>
 </body>
 </html>
