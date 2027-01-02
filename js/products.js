@@ -2,7 +2,7 @@
  * Easy3DPrint のパラメトリック3Dモデル群。単位はすべて mm。
  * しきい値（文字の高さ・すき間・印刷範囲 180 mm）は構想デモ用の仮の値。
  */
-import { createMesh, circle, roundRect, GOODS } from "./model3d.js?v=20270102-21";
+import { createMesh, circle, roundRect, GOODS } from "./model3d.js?v=20270102-22";
 
 export const BED = 180; // 小型の家庭用プリンターの印刷範囲（幅・奥行き・高さ）
 export const LAYER = 0.2;
@@ -114,9 +114,12 @@ function buildStand(v, color, text, goods) {
     const phoneW = Math.min(W - padX * 2 + 12, 74);
     const px0 = (W - phoneW) / 2;
     const body = { color: "#2D3038", kind: GOODS };
-    const screen = { color: "#DCE8F7", alpha: 0.72, kind: GOODS };
+    const screen = { color: "#36455A", kind: GOODS };
+    const screenHi = { color: "#6E85A3", kind: GOODS };
     mesh.prism(roundRect(px0, baseH + 3, px0 + phoneW, baseH + 118, 9), "y", D - 35, D - 26, body);
-    mesh.box(px0 + 4, D - 35.6, baseH + 9, px0 + phoneW - 4, D - 35, baseH + 112, screen);
+    mesh.box(px0 + 4, D - 35.6, baseH + 9, px0 + phoneW - 4, D - 34.8, baseH + 112, screen);
+    mesh.box(px0 + phoneW * 0.34, D - 36.0, baseH + 105, px0 + phoneW * 0.66, D - 35.5, baseH + 108, body);
+    mesh.box(px0 + 12, D - 35.9, baseH + 22, px0 + phoneW - 12, D - 35.5, baseH + 25.5, screenHi);
 
     const cable = { color: "#E6E2D8", kind: GOODS };
     const tip = { color: "#8C877E", kind: GOODS };

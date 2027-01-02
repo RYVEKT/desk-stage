@@ -1,6 +1,6 @@
-import { createViewer } from "./model3d.js?v=20270102-21";
-import { createHeroSceneRenderer } from "./hero-scenes.js?v=20270102-21";
-import { PRODUCTS, COLORS, LAYER, drawText } from "./products.js?v=20270102-21";
+import { createViewer } from "./model3d.js?v=20270102-22";
+import { createHeroSceneRenderer } from "./hero-scenes.js?v=20270102-22";
+import { PRODUCTS, COLORS, LAYER, drawText } from "./products.js?v=20270102-22";
 import { enableRotate, still, whileVisible } from "./viewer-ui.js?v=20261231-2";
 
 const HOLD_SEC = 5;
