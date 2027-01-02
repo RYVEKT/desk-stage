@@ -477,7 +477,7 @@ export function createViewer(canvas) {
   const handles = new Set();
   let lost = false;
 
-  const view = { yaw: -0.5, pitch: 0.36, clip: 1 };
+  const view = { yaw: -0.5, pitch: 0.36, zoom: 1, offset: [0, 0, 0], clip: 1 };
 
   function makeTexture() {
     const t = gl.createTexture();
@@ -594,16 +594,21 @@ export function createViewer(canvas) {
     gl.disable(gl.CULL_FACE);
 
     const mid = bounds.min.map((v, i) => (v + bounds.max[i]) / 2);
+    const off = view.offset || [0, 0, 0];
+    const target = [mid[0] + off[0], mid[1] + off[1], mid[2] + off[2]];
     const radius = Math.hypot(...bounds.min.map((v, i) => (bounds.max[i] - v) / 2));
     const fov = 0.48;
     const aspect = w / h;
-    const dist = fitDistance(bounds, view.pitch, fov, aspect);
+    const zoom = Math.max(0.5, view.zoom || 1);
+    const dist = fitDistance(bounds, view.pitch, fov, aspect) / zoom;
     const eye = [
-      mid[0] + Math.sin(view.yaw) * Math.cos(view.pitch) * dist,
-      mid[1] - Math.cos(view.yaw) * Math.cos(view.pitch) * dist,
-      mid[2] + Math.sin(view.pitch) * dist,
+      target[0] + Math.sin(view.yaw) * Math.cos(view.pitch) * dist,
+      target[1] - Math.cos(view.yaw) * Math.cos(view.pitch) * dist,
+      target[2] + Math.sin(view.pitch) * dist,
     ];
-    const vp = mat4Mul(perspective(fov, aspect, Math.max(1, dist - radius * 2.2), dist + radius * 2.2), lookAt(eye, mid));
+    const near = Math.max(8, dist - radius * 2.4);
+    const far = dist + radius * 2.8;
+    const vp = mat4Mul(perspective(fov, aspect, near, far), lookAt(eye, target));
     gl.useProgram(program);
     gl.uniformMatrix4fv(loc.uVp, false, vp);
     gl.uniform3fv(loc.uEye, eye);

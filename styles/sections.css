@@ -41,9 +41,7 @@
   background-size: 28px 28px;
   background-position: center;
 }
-.demo-canvas { width: 100%; height: clamp(230px, 23vw, 280px); touch-action: pan-y; cursor: grab; }
-.demo-canvas.is-dragging { cursor: grabbing; }
-.demo-canvas:focus-visible { outline-offset: -4px; }
+.demo-canvas { display: block; width: 100%; height: clamp(230px, 23vw, 280px); }
 .demo-view, .demo-status {
   position: absolute;
   top: 12px;
