@@ -39,6 +39,24 @@
   background: repeating-linear-gradient(currentColor 0 2px, transparent 2px 5px);
 }
 .section-title { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: -0.02em; }
+.is-3d-title {
+  position: relative;
+  color: transparent !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.is-3d-title em { color: transparent !important; }
+.title-3d-canvas {
+  position: absolute;
+  inset: -26px -18px;
+  width: calc(100% + 36px);
+  height: calc(100% + 52px);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.title-3d-canvas.is-dragging { cursor: grabbing; }
 .section-lead { margin-top: 18px; color: var(--ink-soft); }
 
 /* フッター */

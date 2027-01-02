@@ -8,7 +8,7 @@ Easy3DPrint landing page (`https://ryvekt.github.io/desk-stage/`).
 
 構想段階のため、ハードウェア・アプリともに販売は行っていません。
 
-Static HTML + CSS + native ES Modules (Three.js via ESM CDN for the interactive 3D hero title). No build step.
+Static HTML + CSS + native ES Modules (Three.js via ESM CDN for interactive 3D headings). No build step.
 
 ## Page
 
@@ -28,9 +28,9 @@ Hero (AI operation demo) → 任せられること → 仕組み → 使い道 �
 │   ├── layout.css       # Footer, buttons, section rhythm
 │   └── sections.css     # Page sections and their breakpoints
 └── js/
-    ├── main.js          # Entry point (initializes hero demo and 3D title)
-    ├── hero-title-3d.js # Three.js interactive 3D heading (mouse drag / touch pinch)
-    ├── hero-title-glyphs.js # Noto Sans CJK JP Bold glyph outlines for the heading
+    ├── main.js          # Entry point (initializes hero demo and 3D headings)
+    ├── titles-3d.js     # Three.js interactive 3D headings (mouse drag / touch pinch)
+    ├── title-glyphs.js  # Noto Sans CJK JP Bold glyph outlines for all main headings
     ├── hero.js          # Hero demo: a request, the AI operating the printer, and a 3D camera view
     ├── viewer-ui.js     # Rotation and visibility loop
     ├── model3d.js       # Small WebGL viewer and mesh builder
