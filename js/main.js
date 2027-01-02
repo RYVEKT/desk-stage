@@ -1,5 +1,4 @@
 import { initChromeControls } from "./chrome.js?v=20261231-2";
-import { initDemo } from "./demo.js?v=20270102-2";
 import { initHero } from "./hero.js?v=20270102-2";
 import { initFooter } from "./footer.js?v=20261231-2";
 import { initScrollStory } from "./scroll.js?v=20270102-4";
@@ -7,7 +6,6 @@ import { initScrollStory } from "./scroll.js?v=20270102-4";
 initChromeControls();
 initHero();
 initScrollStory();
-initDemo();
 initFooter();
 
 /**

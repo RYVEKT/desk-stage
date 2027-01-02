@@ -58,20 +58,8 @@
     transform: none;
   }
 
-  .demo-body {
-    grid-template-columns: 1fr;
-  }
 
-  .demo-view {
-    border-right: 0;
-    border-bottom: 1px solid var(--line-hairline);
-  }
 
-  .demo-canvas-wrap {
-    min-height: 0;
-    height: 380px;
-    flex: none;
-  }
 
   .cta-box {
     padding: 36px 28px;
@@ -87,9 +75,6 @@
     display: flex;
   }
 
-  .demo-tabs {
-    grid-template-columns: 1fr;
-  }
 
   .gap-row {
     grid-template-columns: 1fr;
@@ -170,32 +155,11 @@
     height: 300px;
   }
 
-  .demo-canvas-wrap {
-    height: 300px;
-  }
 
-  .demo-prompt-panel {
-    padding: 16px 18px;
-  }
 
-  .print-bar {
-    gap: 12px;
-    padding: 12px 14px;
-  }
 
-  .print-play {
-    min-width: 108px;
-    padding: 0 12px;
-  }
 
-  .print-layer {
-    font-size: 12px;
-    min-width: 8.5ch;
-  }
 
-  .demo-controls {
-    padding: 22px 18px;
-  }
 
   .cta-box {
     padding: 28px 20px;
