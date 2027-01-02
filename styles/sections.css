@@ -41,7 +41,7 @@
   background-size: 28px 28px;
   background-position: center;
 }
-.demo-canvas { width: 100%; height: clamp(200px, 19vw, 240px); touch-action: pan-y; cursor: grab; }
+.demo-canvas { width: 100%; height: clamp(230px, 23vw, 280px); touch-action: pan-y; cursor: grab; }
 .demo-canvas.is-dragging { cursor: grabbing; }
 .demo-canvas:focus-visible { outline-offset: -4px; }
 .demo-view, .demo-status {
@@ -97,8 +97,13 @@
   grid-template-columns: 16px minmax(0, 1fr);
   gap: 0 11px;
   width: 100%;
-  padding: 6px 0;
+  padding: 6px 6px;
+  margin-inline: -6px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
+.demo-task-step:hover { background: rgba(31, 28, 25, 0.035); }
 .demo-task-rail {
   position: relative;
   display: flex;

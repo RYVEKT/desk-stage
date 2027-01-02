@@ -1,10 +1,9 @@
-import { createViewer } from "./model3d.js?v=20261231-2";
-import { PRODUCTS, COLORS, LAYER, drawText } from "./products.js?v=20270102-11";
+import { createViewer } from "./model3d.js?v=20270102-21";
+import { createHeroSceneRenderer } from "./hero-scenes.js?v=20270102-21";
+import { PRODUCTS, COLORS, LAYER, drawText } from "./products.js?v=20270102-21";
 import { enableRotate, still, whileVisible } from "./viewer-ui.js?v=20261231-2";
 
 const HOLD_SEC = 5;
-const PREVIEW = "design"; // 作った形の確認
-const CAMERA = "camera"; // 本体の中
 
 const ICONS = {
   done: `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.3L4.9 8.6L9.5 3.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -12,10 +11,21 @@ const ICONS = {
   none: "",
 };
 
+const STAGE_VIEWS = {
+  monitor: { yaw: -0.22, pitch: 0.2 },
+  printer: { yaw: -0.44, pitch: 0.34 },
+  swap: { yaw: -0.34, pitch: 0.3 },
+};
+
+const stageGroup = (mode) => {
+  if (mode === "cad" || mode === "slice" || mode === "diagnose") return "monitor";
+  if (mode === "heat" || mode === "unload" || mode === "swap_user" || mode === "purge") return "swap";
+  return "printer";
+};
+
 /**
  * 場面ごとの「頼んだこと」とAIの返答、および本体への操作。
- * step: [見出し, 秒数, 本体の状態, 画面, 追加指定]
- * 追加指定 print: 積層を進める / stuck: 失敗した状態を映す / you: 人の手作業
+ * step: { title, sec, status, view, mode, print?, you? }
  */
 const SCENES = [
   {
@@ -26,13 +36,12 @@ const SCENES = [
     values: { layout: "split", width: 145, depth: 95 },
     text: "HOME KEYS",
     colorId: "sage",
-    view: { yaw: -0.46, pitch: 0.52 },
     steps: [
-      ["3Dデータを作成", 1.6, "待機中", PREVIEW],
-      ["印刷の設定を決定", 1.6, "待機中", PREVIEW],
-      ["本体を準備", 1.8, "予熱中", CAMERA],
-      ["印刷して見守る", 7, "印刷中", CAMERA, { print: true }],
-      ["完了を知らせる", 0.6, "完了", CAMERA],
+      { title: "3Dデータを作成", sec: 2.6, status: "設計中", view: "AI設計モニター", mode: "cad" },
+      { title: "印刷の設定を決定", sec: 2.4, status: "スライス中", view: "AIスライス設定", mode: "slice" },
+      { title: "本体を準備", sec: 2.8, status: "自動整備・予熱", view: "本体カメラ（自動準備）", mode: "prep" },
+      { title: "印刷して見守る", sec: 6.5, status: "印刷中", view: "本体カメラ（見守り中）", mode: "print", print: true },
+      { title: "完了を知らせる", sec: 1.2, status: "完了", view: "本体カメラ", mode: "done" },
     ],
   },
   {
@@ -43,13 +52,12 @@ const SCENES = [
     values: { width: 120, slots: 3 },
     text: "DESK DOCK",
     colorId: "terracotta",
-    view: { yaw: -0.56, pitch: 0.4 },
     steps: [
-      ["状態を確認", 1.8, "停止中", CAMERA, { stuck: true }],
-      ["原因を判断", 1.6, "停止中", CAMERA, { stuck: true }],
-      ["設定を直す", 1.8, "予熱中", CAMERA],
-      ["もう一度印刷", 7, "印刷中", CAMERA, { print: true }],
-      ["完了を知らせる", 0.6, "完了", CAMERA],
+      { title: "状態を確認", sec: 2.4, status: "停止・スキャン中", view: "本体カメラ（異常検知）", mode: "inspect" },
+      { title: "原因を判断", sec: 2.4, status: "原因を分析中", view: "AI原因分析", mode: "diagnose" },
+      { title: "設定を直す", sec: 2.6, status: "温度・高さを再調整", view: "本体カメラ（再調整）", mode: "recal" },
+      { title: "もう一度印刷", sec: 6.5, status: "再印刷中", view: "本体カメラ（見守り中）", mode: "print", print: true },
+      { title: "完了を知らせる", sec: 1.2, status: "完了", view: "本体カメラ", mode: "done" },
     ],
   },
   {
@@ -60,13 +68,13 @@ const SCENES = [
     values: { width: 150, figure: 90 },
     text: "BIRTHDAY 05.14",
     colorId: "cobalt",
-    view: { yaw: -0.5, pitch: 0.34 },
+    prevColorId: "terracotta",
     steps: [
-      ["ノズルを温める", 1.6, "予熱中", PREVIEW],
-      ["古い材料を送り出す", 1.6, "交換中", PREVIEW],
-      ["あなたの番です", 2.6, "手作業を待機", PREVIEW, { you: true }],
-      ["色が切り替わるまで流す", 1.6, "交換中", PREVIEW],
-      ["印刷して見守る", 7, "印刷中", CAMERA, { print: true }],
+      { title: "ノズルを温める", sec: 2.2, status: "ノズル予熱中", view: "本体カメラ（予熱中）", mode: "heat" },
+      { title: "古い材料を送り出す", sec: 2.4, status: "自動排出中", view: "本体カメラ（自動排出）", mode: "unload" },
+      { title: "あなたの番です", sec: 3.0, status: "青い材料をセット", view: "交換ガイド", mode: "swap_user", you: true },
+      { title: "色が切り替わるまで流す", sec: 2.4, status: "色切り替え中", view: "本体カメラ（パージ中）", mode: "purge" },
+      { title: "印刷して見守る", sec: 6.5, status: "印刷中", view: "本体カメラ（見守り中）", mode: "print", print: true },
     ],
   },
 ];
@@ -78,7 +86,7 @@ const el = (tag, className, text) => {
   return node;
 };
 
-/** ヒーローの操作イメージ。上部にプレビュー、下部に会話と縦並びの進捗を表示する。 */
+/** ヒーローの操作イメージ。上部に具体的な3Dプレビュー、下部に会話と縦並びの進捗を表示する。 */
 export function initHero() {
   const $ = (id) => document.getElementById(id);
   const root = $("demo");
@@ -92,6 +100,7 @@ export function initHero() {
   if (!root || !canvas || !taskList) return;
 
   const viewer = createViewer(canvas);
+  const sceneRenderer = viewer ? createHeroSceneRenderer(viewer) : null;
   if (!viewer) {
     canvas.hidden = true;
     $("demo-fallback").hidden = false;
@@ -99,7 +108,6 @@ export function initHero() {
 
   const textCanvas = document.createElement("canvas");
   let index = 0;
-  let models = [];
   let steps = [];
   let stepStarts = [];
   let printAt = -1;
@@ -107,11 +115,12 @@ export function initHero() {
   let layers = 0;
   let total = 0;
   let t = 0;
-  let shownModel = -1;
   let picked = false; // 自分で選んだあとは、勝手に次へ進めない
+  let lastStageGroup = "";
+  let userRotated = false;
 
   function buildTaskItems() {
-    taskItems = steps.map(([title, , , , opt = {}]) => {
+    taskItems = steps.map((step, stepIdx) => {
       const li = el("li", "demo-task-step");
       const rail = el("span", "demo-task-rail");
       rail.setAttribute("aria-hidden", "true");
@@ -121,13 +130,13 @@ export function initHero() {
       const body = el("div", "demo-task-body");
       const row = el("div", "demo-task-row");
       const metaEl = el("span", "demo-task-meta");
-      row.append(el("span", "demo-task-title", title), metaEl);
+      row.append(el("span", "demo-task-title", step.title), metaEl);
       body.append(row);
 
       let meterEl = null;
       let fillEl = null;
       let layersEl = null;
-      if (opt.print) {
+      if (step.print) {
         meterEl = el("div", "demo-task-meter");
         meterEl.hidden = true;
         const track = el("span", "demo-task-track");
@@ -135,11 +144,18 @@ export function initHero() {
         track.appendChild(fillEl);
         layersEl = el("span", "demo-task-layers");
         meterEl.append(track, layersEl);
-        body.appendChild(meterEl);
+        body.append(meterEl);
       }
 
       li.append(rail, body);
-      return { li, node, metaEl, meterEl, fillEl, layersEl, opt, iconKey: "none" };
+      li.addEventListener("click", () => {
+        picked = true;
+        t = stepStarts[stepIdx] + 0.01;
+        userRotated = false;
+        lastStageGroup = "";
+        draw();
+      });
+      return { li, node, metaEl, meterEl, fillEl, layersEl, step, iconKey: "none" };
     });
     taskList.replaceChildren(...taskItems.map((item) => item.li));
   }
@@ -148,7 +164,7 @@ export function initHero() {
     taskItems.forEach((item, i) => {
       const done = finished || i < current;
       const active = !finished && i === current;
-      const stepYou = active && Boolean(item.opt.you);
+      const stepYou = active && Boolean(item.step.you);
 
       item.li.classList.toggle("is-done", done);
       item.li.classList.toggle("is-active", active);
@@ -166,11 +182,11 @@ export function initHero() {
         : stepYou
           ? "あなたの操作"
           : active
-            ? (item.opt.print ? `${percent}%` : "実行中")
+            ? (item.step.print ? `${percent}%` : "実行中")
             : "";
 
       if (item.meterEl) {
-        const showMeter = active && Boolean(item.opt.print);
+        const showMeter = active && Boolean(item.step.print);
         item.meterEl.hidden = !showMeter;
         if (showMeter) {
           item.fillEl.style.width = `${percent}%`;
@@ -185,20 +201,22 @@ export function initHero() {
     const scene = SCENES[index];
     const color = COLORS.find((c) => c.id === scene.colorId) || COLORS[0];
     const text = { value: scene.text, metrics: drawText(textCanvas, scene.text) };
-    models = [false, true].map((goods) => PRODUCTS[scene.product](scene.values, color, text, goods));
-    const { piece } = models[0];
-    layers = Math.ceil(piece[2] / LAYER);
-    if (viewer) Object.assign(viewer.view, scene.view);
+    const model = PRODUCTS[scene.product](scene.values, color, text, true);
+    layers = Math.ceil(model.piece[2] / LAYER);
+
+    if (sceneRenderer) {
+      sceneRenderer.setProduct(model, scene.colorId, color.main, scene.text, layers);
+    }
 
     steps = scene.steps;
     stepStarts = [];
     let acc = 0;
     for (const step of steps) {
       stepStarts.push(acc);
-      acc += step[1];
+      acc += step.sec;
     }
     total = acc;
-    printAt = steps.findIndex((step) => Boolean(step[4]?.print));
+    printAt = steps.findIndex((step) => Boolean(step.print));
 
     buildTaskItems();
     promptEl.textContent = scene.prompt;
@@ -206,39 +224,54 @@ export function initHero() {
     buttons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.demo === scene.id)));
 
     t = still.matches ? total : 0;
-    shownModel = -1;
+    lastStageGroup = "";
+    userRotated = false;
     draw();
   }
 
   function draw() {
     if (!steps.length) return;
+    const scene = SCENES[index];
     const finished = still.matches || t >= total;
     let current = 0;
-    while (current < steps.length - 1 && t >= stepStarts[current] + steps[current][1]) current++;
+    while (current < steps.length - 1 && t >= stepStarts[current] + steps[current].sec) current++;
     if (finished) current = steps.length - 1;
 
-    const [, sec, status, screen, opt = {}] = steps[current];
-    let ratio = 0; // 本体の中に積み上がった割合
-    if (finished || (printAt >= 0 && current > printAt)) ratio = 1;
-    else if (current === printAt) ratio = Math.min(1, Math.max(0, (t - stepStarts[current]) / sec));
-    const percent = Math.round(ratio * 100);
-    const currentLayers = Math.round(ratio * layers);
-    const printing = !finished && Boolean(opt.print);
+    const step = steps[current];
+    const stepProgress = finished
+      ? 1
+      : Math.min(1, Math.max(0, (t - stepStarts[current]) / step.sec));
+
+    let printRatio = 0;
+    if (finished || (printAt >= 0 && current > printAt)) printRatio = 1;
+    else if (current === printAt) printRatio = stepProgress;
+    const percent = Math.round(printRatio * 100);
+    const currentLayers = Math.round(printRatio * layers);
+    const printing = !finished && Boolean(step.print);
 
     renderTaskList(current, finished, percent, currentLayers);
-    viewEl.textContent = !finished && screen === PREVIEW ? "設計プレビュー" : "本体カメラ";
-    statusEl.textContent = finished ? "完了" : printing ? `印刷中 ${percent}%（${currentLayers} / ${layers}層）` : status;
+    viewEl.textContent = finished ? "完了プレビュー" : step.view;
+    statusEl.textContent = finished
+      ? "完了"
+      : printing
+        ? `印刷中 ${percent}%（${currentLayers} / ${layers}層）`
+        : step.status;
 
-    if (!viewer) return;
-    const which = Number(finished || status === "完了"); // 完成後は、使っている様子の小物を添える
-    if (shownModel !== which) {
-      shownModel = which;
-      viewer.setModel(models[which], textCanvas);
+    if (!viewer || !sceneRenderer) return;
+    const renderMode = finished ? "done" : step.mode;
+    const nextGroup = stageGroup(renderMode);
+    if (nextGroup !== lastStageGroup) {
+      if (!userRotated) Object.assign(viewer.view, STAGE_VIEWS[nextGroup]);
+      lastStageGroup = nextGroup;
     }
-    models[0].mesh.full = models[1].mesh.full;
-    viewer.view.clip = !finished && screen === PREVIEW ? 1 : opt.stuck ? 0.12 : ratio;
-    viewer.render();
-    canvas.style.opacity = viewer.view.clip > 0 ? "1" : "0"; // 印刷前の台には何も載っていない
+
+    sceneRenderer.renderStep({
+      mode: renderMode,
+      progress: stepProgress,
+      timeSec: t,
+      textCanvas,
+      prevColorId: scene.prevColorId || "terracotta",
+    });
   }
 
   buttons.forEach((btn) => {
@@ -248,7 +281,13 @@ export function initHero() {
     });
   });
 
-  if (viewer) enableRotate(canvas, viewer, draw);
+  if (viewer) {
+    enableRotate(canvas, viewer, () => {
+      userRotated = true;
+      draw();
+    });
+  }
+
   whileVisible(root, (dt) => {
     if (still.matches || (picked && t >= total)) return;
     t += dt;
