@@ -10,7 +10,7 @@ Static HTML + CSS + native ES Modules. No build step and no JavaScript library.
 
 ## Page
 
-Hero (live 3D sample) → 課題 → 仕組み → 使い道 → よくある質問 → お問い合わせ
+Hero (live 3D sample) → 課題 → 仕組み → 使い道 → お問い合わせ
 
 ## Structure
 
