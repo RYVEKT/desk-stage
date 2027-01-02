@@ -1,5 +1,5 @@
 /* ---------- ヒーロー：言葉（左）と、その結果（右）を同じ画面に置く ---------- */
-.hero { padding-block: clamp(28px, 5vw, 64px) var(--band); }
+.hero { padding-block: clamp(36px, 5.5vw, 72px) var(--band); }
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
