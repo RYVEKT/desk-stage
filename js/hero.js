@@ -298,8 +298,11 @@ export function initHero() {
       const metaEl = el("span", "demo-task-meta");
       row.append(el("span", "demo-task-title", step.title), metaEl);
       body.append(row);
+      let detailEl = null;
       if (step.detail) {
-        body.append(el("p", "demo-task-detail", step.detail));
+        detailEl = el("p", "demo-task-detail", step.detail);
+        detailEl.hidden = true;
+        body.append(detailEl);
       }
 
       let meterEl = null;
@@ -322,7 +325,7 @@ export function initHero() {
         t = stepStarts[stepIdx] + 0.01;
         draw(0.016);
       });
-      return { li, node, metaEl, meterEl, fillEl, layersEl, step, iconKey: "none" };
+      return { li, node, metaEl, detailEl, meterEl, fillEl, layersEl, step, iconKey: "none" };
     });
     taskList.replaceChildren(...taskItems.map((item) => item.li));
   }
@@ -351,6 +354,10 @@ export function initHero() {
           : active
             ? (item.step.print ? `${percent}%` : "実行中")
             : "";
+
+      if (item.detailEl) {
+        item.detailEl.hidden = !active;
+      }
 
       if (item.meterEl) {
         const showMeter = active && Boolean(item.step.print);
