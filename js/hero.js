@@ -40,6 +40,8 @@ export function initHero() {
   const canvas = document.getElementById("hero-canvas");
   const layer = document.getElementById("hero-layer");
   const promptEl = document.getElementById("hero-prompt-text");
+  const progressFill = document.getElementById("hero-progress-fill");
+  const playBtn = document.getElementById("hero-toggle-play");
   const buttons = Array.from(document.querySelectorAll("[data-hero-item]"));
   if (!canvas) return;
 
@@ -56,6 +58,23 @@ export function initHero() {
   let layers = 0;
   let t = 0;
   let shown = -1;
+  let paused = false;
+
+  function updatePlayButton() {
+    if (!playBtn) return;
+    playBtn.textContent = paused ? "再生" : "一時停止";
+    playBtn.setAttribute("aria-pressed", String(paused));
+  }
+
+  function setPromptText(nextText) {
+    if (!promptEl) return;
+    if (promptEl.textContent === nextText) return;
+    promptEl.classList.add("is-switching");
+    setTimeout(() => {
+      promptEl.textContent = nextText;
+      promptEl.classList.remove("is-switching");
+    }, 140);
+  }
 
   function loadItem(nextIdx) {
     index = (nextIdx + SHOWCASE.length) % SHOWCASE.length;
@@ -66,7 +85,7 @@ export function initHero() {
     models = [false, true].map((goods) => p.build(item.values, color, text, goods));
     layers = Math.ceil(models[0].piece[2] / LAYER);
     Object.assign(viewer.view, item.view);
-    if (promptEl) promptEl.textContent = item.prompt;
+    setPromptText(item.prompt);
     buttons.forEach((btn) => {
       const active = btn.dataset.heroItem === item.id;
       btn.classList.toggle("active", active);
@@ -85,10 +104,14 @@ export function initHero() {
       viewer.setModel(models[shown], textCanvas);
     }
     models[0].mesh.full = models[1].mesh.full;
-    viewer.view.clip = done ? 1 : t / PRINT_SEC;
+    const ratio = done ? 1 : Math.max(0, Math.min(1, t / PRINT_SEC));
+    viewer.view.clip = ratio;
     viewer.render();
+    if (progressFill) {
+      progressFill.style.width = `${(ratio * 100).toFixed(1)}%`;
+    }
     if (layer) {
-      layer.textContent = done ? `完了 · 全${layers}層` : `印刷中 · ${Math.round((t / PRINT_SEC) * layers)} / ${layers}層`;
+      layer.textContent = done ? `完了 · 全${layers}層` : `印刷中 · ${Math.round(ratio * layers)} / ${layers}層`;
     }
   }
 
@@ -99,9 +122,19 @@ export function initHero() {
     });
   });
 
+  if (playBtn) {
+    playBtn.addEventListener("click", () => {
+      paused = !paused;
+      if (!paused && t >= PRINT_SEC) t = 0;
+      updatePlayButton();
+      draw();
+    });
+    updatePlayButton();
+  }
+
   enableRotate(canvas, viewer, draw);
   whileVisible(canvas, (dt) => {
-    if (still.matches) return;
+    if (still.matches || paused) return;
     t += dt;
     if (t >= PRINT_SEC + HOLD_SEC) {
       loadItem(index + 1);

@@ -1,7 +1,8 @@
 /**
- * スクロール連動の視覚演出（受動的に内容が伝わる構成）。
- * - [data-reveal]: 画面に入ると静かに現れ、図解バーや比較アニメーションを開始する
- * - #story: スクロール位置に応じて「01 伝える → 02 確かめる → 03 印刷する」のステージを切り替える
+ * スクロール連動とインタラクティブ図解の制御。
+ * - [data-reveal]: 画面に入ると静かに現れ、図解バーのアニメーションを開始する
+ * - #flow-board: 「これまで（5工程）」と「Easy3DPrint（2ステップ）」の比較を切り替え
+ * - #story: スクロール位置や操作に応じて 01 → 02 → 03 のステージを切り替える
  */
 export function initScrollStory() {
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -27,7 +28,29 @@ export function initScrollStory() {
     }
   }
 
-  // 2. Scroll-driven sticky story (#story)
+  // 2. Interactive workflow compression switcher (#flow-board)
+  const flowBoard = document.getElementById("flow-board");
+  const flowCount = document.getElementById("flow-count");
+  const flowButtons = Array.from(document.querySelectorAll("[data-flow-mode]"));
+  if (flowBoard && flowButtons.length) {
+    const setFlowMode = (mode) => {
+      flowBoard.dataset.mode = mode;
+      flowButtons.forEach((btn) => {
+        const active = btn.dataset.flowMode === mode;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      if (flowCount) {
+        flowCount.textContent = mode === "before" ? "5 工程の壁" : "2 ステップへ圧縮";
+      }
+    };
+    flowButtons.forEach((btn) => {
+      btn.addEventListener("click", () => setFlowMode(btn.dataset.flowMode));
+    });
+    setFlowMode(flowBoard.dataset.mode || "after");
+  }
+
+  // 3. Scroll-driven sticky story (#story)
   const story = document.getElementById("story");
   if (!story) return;
 
@@ -72,6 +95,19 @@ export function initScrollStory() {
       setActive(i);
       if (window.innerWidth > 960) {
         steps[i].scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      }
+    });
+    pill.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        const next = (i + 1) % pills.length;
+        setActive(next);
+        pills[next].focus();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        const prev = (i - 1 + pills.length) % pills.length;
+        setActive(prev);
+        pills[prev].focus();
       }
     });
   });

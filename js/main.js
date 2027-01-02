@@ -1,12 +1,10 @@
 import { initChromeControls } from "./chrome.js?v=20261231-2";
-import { initHero } from "./hero.js?v=20270102-8";
-import { initFooter } from "./footer.js?v=20261231-2";
-import { initScrollStory } from "./scroll.js?v=20270102-4";
+import { initHero } from "./hero.js?v=20270102-10";
+import { initScrollStory } from "./scroll.js?v=20270102-10";
 
 initChromeControls();
 initHero();
 initScrollStory();
-initFooter();
 
 /**
  * 見えている章に合わせて、ヘッダーの現在地を示す。
