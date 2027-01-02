@@ -19,17 +19,33 @@
   <link rel="stylesheet" href="styles/tokens.css?v=20270102-21">
   <link rel="stylesheet" href="styles/base.css?v=20270102-15">
   <link rel="stylesheet" href="styles/layout.css?v=20270102-15">
-  <link rel="stylesheet" href="styles/sections.css?v=20270102-25">
+  <link rel="stylesheet" href="styles/sections.css?v=20270102-26">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+  }
+  </script>
 </head>
 <body id="top">
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div>
-          <h1 class="hero-title" id="hero-title">
-            <span><em>AIに話すだけ</em>で使える</span>
-            <span>3Dプリンター</span>
-          </h1>
+          <div class="hero-title-wrap" id="hero-title-wrap">
+            <h1 class="hero-title" id="hero-title">
+              <span><em>AIに話すだけ</em>で使える</span>
+              <span>3Dプリンター</span>
+            </h1>
+            <div class="hero-title-stage" id="hero-title-stage" hidden>
+              <canvas id="hero-title-canvas" class="hero-title-canvas" aria-hidden="true"></canvas>
+              <p class="hero-title-hint" aria-hidden="true">
+                <span class="hint-mouse">ドラッグで回転</span>
+                <span class="hint-touch">ピンチで回転</span>
+              </p>
+            </div>
+          </div>
           <p class="hero-body">作りたいものや困りごとを言葉で伝えるだけで、設計や印刷設定から本体の操作・見守り・手入れの案内までAIに任せられます。誰もが簡単に使える3Dプリンターの構想です。</p>
           <div class="hero-scenes">
             <p class="hero-scenes-label" id="hero-scenes-label">イメージを見てみる</p>
@@ -221,6 +237,6 @@
     </div>
   </footer>
 
-  <script type="module" src="js/main.js?v=20270102-30"></script>
+  <script type="module" src="js/main.js?v=20270102-31"></script>
 </body>
 </html>
