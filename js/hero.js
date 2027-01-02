@@ -1,5 +1,5 @@
-import { createViewer } from "./model3d.js?v=20270102-23";
-import { createHeroSceneRenderer } from "./hero-scenes.js?v=20270102-23";
+import { createViewer } from "./model3d.js?v=20270102-24";
+import { createHeroSceneRenderer } from "./hero-scenes.js?v=20270102-24";
 import { PRODUCTS, COLORS, LAYER, drawText } from "./products.js?v=20270102-23";
 import { still, whileVisible } from "./viewer-ui.js?v=20261231-2";
 
@@ -21,117 +21,180 @@ const smooth = (t) => {
 const isMonitorMode = (mode) => mode === "cad" || mode === "slice" || mode === "diagnose";
 
 /**
- * 工程ごとのカメラワーク（開始姿勢 → 終了姿勢）。
+ * キーフレーム配列 [{ p, yaw, pitch, zoom, offset }, ...] を滑らかに補間する。
+ */
+function sampleTrack(frames, progress) {
+  const p = clamp(progress, 0, 1);
+  if (p <= frames[0].p) {
+    const f0 = frames[0];
+    return { yaw: f0.yaw, pitch: f0.pitch, zoom: f0.zoom, offset: [...f0.offset] };
+  }
+  for (let i = 0; i < frames.length - 1; i++) {
+    const a = frames[i];
+    const b = frames[i + 1];
+    if (p <= b.p) {
+      const span = b.p - a.p || 1;
+      const k = smooth((p - a.p) / span);
+      return {
+        yaw: lerp(a.yaw, b.yaw, k),
+        pitch: lerp(a.pitch, b.pitch, k),
+        zoom: lerp(a.zoom, b.zoom, k),
+        offset: [
+          lerp(a.offset[0], b.offset[0], k),
+          lerp(a.offset[1], b.offset[1], k),
+          lerp(a.offset[2], b.offset[2], k),
+        ],
+      };
+    }
+  }
+  const last = frames[frames.length - 1];
+  return { yaw: last.yaw, pitch: last.pitch, zoom: last.zoom, offset: [...last.offset] };
+}
+
+/**
+ * 工程ごとのシネマティックなカメラワーク。
+ * 引きの導入 → 注目箇所への大胆な寄り＆回り込み → 次の工程への繋ぎをキーフレームで表現する。
  * yaw: 水平角度 / pitch: 見下ろし角 / zoom: 拡大倍率 / offset: 注視点の移動 [x, y, z] (mm)
  */
-function getTargetCamera(sceneId, mode, progress) {
-  const k = smooth(progress);
-  const blend = (a, b) => ({
-    yaw: lerp(a.yaw, b.yaw, k),
-    pitch: lerp(a.pitch, b.pitch, k),
-    zoom: lerp(a.zoom, b.zoom, k),
-    offset: [
-      lerp(a.offset[0], b.offset[0], k),
-      lerp(a.offset[1], b.offset[1], k),
-      lerp(a.offset[2], b.offset[2], k),
-    ],
-  });
-
+function getTargetCamera(sceneId, mode, progress, timeSec, holdElapsed) {
   if (mode === "cad") {
-    return blend(
-      { yaw: -0.26, pitch: 0.22, zoom: 1.02, offset: [0, 0, 0] },
-      { yaw: -0.1, pitch: 0.16, zoom: 1.32, offset: [-12, 0, 8] }
+    return sampleTrack(
+      [
+        { p: 0.0, yaw: -0.58, pitch: 0.32, zoom: 0.96, offset: [8, 0, -6] },
+        { p: 0.55, yaw: -0.16, pitch: 0.16, zoom: 1.54, offset: [-20, -10, -4] },
+        { p: 1.0, yaw: 0.26, pitch: 0.2, zoom: 1.44, offset: [-8, -6, 2] },
+      ],
+      progress
     );
   }
   if (mode === "slice") {
-    return blend(
-      { yaw: -0.1, pitch: 0.17, zoom: 1.28, offset: [-4, 0, 8] },
-      { yaw: 0.16, pitch: 0.22, zoom: 1.18, offset: [6, 0, 6] }
+    return sampleTrack(
+      [
+        { p: 0.0, yaw: 0.48, pitch: 0.1, zoom: 1.54, offset: [-18, -10, -10] },
+        { p: 0.5, yaw: -0.04, pitch: 0.24, zoom: 1.68, offset: [-18, -10, 6] },
+        { p: 1.0, yaw: -0.52, pitch: 0.34, zoom: 1.2, offset: [4, -4, 4] },
+      ],
+      progress
     );
   }
   if (mode === "diagnose") {
-    return blend(
-      { yaw: -0.22, pitch: 0.2, zoom: 1.05, offset: [0, 0, 4] },
-      { yaw: 0.08, pitch: 0.18, zoom: 1.28, offset: [-2, 0, 8] }
+    return sampleTrack(
+      [
+        { p: 0.0, yaw: -0.48, pitch: 0.28, zoom: 1.02, offset: [6, 0, -4] },
+        { p: 0.45, yaw: -0.24, pitch: 0.14, zoom: 1.68, offset: [-26, -12, -8] },
+        { p: 1.0, yaw: 0.24, pitch: 0.22, zoom: 1.36, offset: [6, -6, 2] },
+      ],
+      progress
     );
   }
   if (mode === "prep") {
-    return blend(
-      { yaw: -0.5, pitch: 0.34, zoom: 1.02, offset: [0, 0, -10] },
-      { yaw: -0.26, pitch: 0.46, zoom: 1.3, offset: [-10, 0, -56] }
+    return sampleTrack(
+      [
+        { p: 0.0, yaw: -0.74, pitch: 0.38, zoom: 0.98, offset: [-8, 0, -24] },
+        { p: 0.42, yaw: -0.18, pitch: 0.54, zoom: 1.66, offset: [-18, 0, -82] },
+        { p: 0.72, yaw: 0.38, pitch: 0.42, zoom: 1.76, offset: [-30, 8, -88] },
+        { p: 1.0, yaw: -0.24, pitch: 0.28, zoom: 1.9, offset: [10, 14, -92] },
+      ],
+      progress
     );
   }
   if (mode === "inspect") {
-    return blend(
-      { yaw: -0.44, pitch: 0.34, zoom: 1.06, offset: [-8, 0, -28] },
-      { yaw: -0.58, pitch: 0.44, zoom: 1.5, offset: [-28, -10, -58] }
+    return sampleTrack(
+      [
+        { p: 0.0, yaw: -0.22, pitch: 0.3, zoom: 1.0, offset: [-12, 0, -14] },
+        { p: 0.48, yaw: -0.68, pitch: 0.26, zoom: 1.92, offset: [-46, -16, -86] },
+        { p: 1.0, yaw: -0.92, pitch: 0.16, zoom: 2.1, offset: [-50, -18, -90] },
+      ],
+      progress
     );
   }
   if (mode === "recal") {
-    return blend(
-      { yaw: -0.34, pitch: 0.42, zoom: 1.22, offset: [-10, 0, -56] },
-      { yaw: -0.5, pitch: 0.48, zoom: 1.34, offset: [-10, 0, -56] }
+    return sampleTrack(
+      [
+        { p: 0.0, yaw: -0.78, pitch: 0.44, zoom: 1.48, offset: [-26, 0, -82] },
+        { p: 0.5, yaw: -0.08, pitch: 0.26, zoom: 1.86, offset: [-18, -4, -90] },
+        { p: 1.0, yaw: 0.56, pitch: 0.46, zoom: 1.54, offset: [-16, 0, -84] },
+      ],
+      progress
     );
   }
   if (mode === "heat") {
-    return blend(
-      { yaw: -0.42, pitch: 0.32, zoom: 1.04, offset: [-4, 0, -8] },
-      { yaw: -0.24, pitch: 0.22, zoom: 1.54, offset: [-10, 0, -18] }
+    return sampleTrack(
+      [
+        { p: 0.0, yaw: -0.66, pitch: 0.34, zoom: 0.98, offset: [-6, 0, -10] },
+        { p: 0.55, yaw: -0.14, pitch: 0.14, zoom: 1.84, offset: [-18, 0, -32] },
+        { p: 1.0, yaw: 0.28, pitch: 0.18, zoom: 1.98, offset: [-16, 0, -28] },
+      ],
+      progress
     );
   }
   if (mode === "unload") {
-    return blend(
-      { yaw: -0.24, pitch: 0.22, zoom: 1.44, offset: [-8, 0, -14] },
-      { yaw: -0.18, pitch: 0.24, zoom: 1.16, offset: [28, 4, 24] }
+    return sampleTrack(
+      [
+        { p: 0.0, yaw: 0.24, pitch: 0.18, zoom: 1.86, offset: [-14, 0, -18] },
+        { p: 0.45, yaw: 0.56, pitch: 0.24, zoom: 1.48, offset: [46, 2, 58] },
+        { p: 1.0, yaw: 0.92, pitch: 0.22, zoom: 1.6, offset: [84, 6, 14] },
+      ],
+      progress
     );
   }
   if (mode === "swap_user") {
-    return blend(
-      { yaw: -0.18, pitch: 0.24, zoom: 1.18, offset: [28, 4, 22] },
-      { yaw: -0.3, pitch: 0.28, zoom: 1.24, offset: [22, 2, 16] }
+    return sampleTrack(
+      [
+        { p: 0.0, yaw: 0.96, pitch: 0.22, zoom: 1.64, offset: [96, 6, 14] },
+        { p: 0.52, yaw: 0.74, pitch: 0.26, zoom: 1.56, offset: [82, 4, 18] },
+        { p: 1.0, yaw: 0.04, pitch: 0.28, zoom: 1.22, offset: [16, 0, 10] },
+      ],
+      progress
     );
   }
   if (mode === "purge") {
-    return blend(
-      { yaw: -0.32, pitch: 0.3, zoom: 1.2, offset: [8, 0, -6] },
-      { yaw: -0.5, pitch: 0.42, zoom: 1.58, offset: [-44, -6, -64] }
+    return sampleTrack(
+      [
+        { p: 0.0, yaw: 0.06, pitch: 0.3, zoom: 1.26, offset: [-16, 0, -36] },
+        { p: 0.45, yaw: -0.56, pitch: 0.24, zoom: 2.04, offset: [-64, -4, -80] },
+        { p: 1.0, yaw: -0.92, pitch: 0.16, zoom: 2.18, offset: [-66, -4, -84] },
+      ],
+      progress
     );
   }
   if (mode === "print") {
-    if (sceneId === "make") {
-      return blend(
-        { yaw: -0.28, pitch: 0.46, zoom: 1.34, offset: [-10, 0, -58] },
-        { yaw: -0.5, pitch: 0.34, zoom: 1.14, offset: [-10, 0, -44] }
-      );
-    }
-    if (sceneId === "fix") {
-      return blend(
-        { yaw: -0.5, pitch: 0.44, zoom: 1.32, offset: [-10, 0, -54] },
-        { yaw: -0.32, pitch: 0.3, zoom: 1.08, offset: [-10, 0, -24] }
-      );
-    }
-    return blend(
-      { yaw: -0.46, pitch: 0.34, zoom: 1.22, offset: [-12, 0, -34] },
-      { yaw: -0.3, pitch: 0.26, zoom: 1.04, offset: [-10, 0, -14] }
+    // 造形物の高さに合わせて注視点を持ち上げつつ、大きく回り込んで積層を追う
+    const zStart = sceneId === "make" ? -92 : sceneId === "fix" ? -88 : -84;
+    const zMid = sceneId === "make" ? -84 : sceneId === "fix" ? -68 : -54;
+    const zEnd = sceneId === "make" ? -78 : sceneId === "fix" ? -52 : -34;
+    const cam = sampleTrack(
+      [
+        { p: 0.0, yaw: -0.78, pitch: 0.22, zoom: 1.88, offset: [-22, -4, zStart] },
+        { p: 0.34, yaw: 0.44, pitch: 0.34, zoom: 1.62, offset: [-14, -2, zMid] },
+        { p: 0.68, yaw: -0.62, pitch: 0.46, zoom: 1.2, offset: [-16, 0, lerp(zMid, zEnd, 0.5)] },
+        { p: 1.0, yaw: -0.16, pitch: 0.28, zoom: 1.44, offset: [-18, -6, zEnd] },
+      ],
+      progress
     );
+    // ノズルの往復に合わせてわずかに注視点を追従させ、ライブ感を高める
+    cam.offset[0] += Math.sin(timeSec * 5.2) * 5;
+    return cam;
   }
-  // done
-  if (sceneId === "make") {
-    return blend(
-      { yaw: -0.44, pitch: 0.36, zoom: 1.22, offset: [-10, -10, -46] },
-      { yaw: -0.3, pitch: 0.32, zoom: 1.28, offset: [-10, -12, -46] }
-    );
-  }
-  if (sceneId === "fix") {
-    return blend(
-      { yaw: -0.36, pitch: 0.28, zoom: 1.16, offset: [-10, -10, -24] },
-      { yaw: -0.22, pitch: 0.26, zoom: 1.2, offset: [-10, -10, -22] }
-    );
-  }
-  return blend(
-    { yaw: -0.36, pitch: 0.26, zoom: 1.12, offset: [-10, -10, -16] },
-    { yaw: -0.24, pitch: 0.24, zoom: 1.16, offset: [-10, -10, -16] }
+
+  // done：完成品（グッズ付き）を主役にしたヒーローターンテーブルショット
+  const zFocus = sceneId === "make" ? -74 : sceneId === "fix" ? -46 : -28;
+  const baseZoom = sceneId === "make" ? 1.62 : sceneId === "fix" ? 1.44 : 1.32;
+  const basePitch = sceneId === "make" ? 0.38 : sceneId === "fix" ? 0.3 : 0.26;
+  const intro = sampleTrack(
+    [
+      { p: 0.0, yaw: -0.22, pitch: basePitch - 0.04, zoom: baseZoom - 0.14, offset: [-18, -14, zFocus] },
+      { p: 1.0, yaw: 0.46, pitch: basePitch + 0.04, zoom: baseZoom + 0.08, offset: [-18, -22, zFocus] },
+    ],
+    progress
   );
+  if (holdElapsed > 0) {
+    // 完了後の余韻でも静止せず、完成品の周囲を大きくゆったり回り込む
+    intro.yaw = 0.46 * Math.cos(holdElapsed * 1.1) - 0.56 * Math.sin(holdElapsed * 1.1);
+    intro.pitch = basePitch + 0.04 + Math.sin(holdElapsed * 0.85) * 0.08;
+    intro.zoom = baseZoom + 0.08 + Math.sin(holdElapsed * 0.65) * 0.09;
+  }
+  return intro;
 }
 
 /**
@@ -229,7 +292,7 @@ export function initHero() {
   let picked = false; // 自分で選んだあとは、勝手に次へ進めない
   let lastStageKind = "";
   let camSnap = true;
-  const cam = { yaw: -0.26, pitch: 0.22, zoom: 1, offset: [0, 0, 0] };
+  const cam = { yaw: -0.58, pitch: 0.32, zoom: 0.96, offset: [8, 0, -6] };
 
   function buildTaskItems() {
     taskItems = steps.map((step, stepIdx) => {
@@ -263,8 +326,8 @@ export function initHero() {
       li.addEventListener("click", () => {
         picked = true;
         t = stepStarts[stepIdx] + 0.01;
-        camSnap = true;
-        draw(0);
+        // 同じ空間（プリンター内・モニター内）の移動は滑らかにカメラを運ぶ
+        draw(0.016);
       });
       return { li, node, metaEl, meterEl, fillEl, layersEl, step, iconKey: "none" };
     });
@@ -351,7 +414,7 @@ export function initHero() {
       cam.offset = [...target.offset];
       camSnap = false;
     } else {
-      const f = 1 - Math.exp(-dt * 4.8);
+      const f = 1 - Math.exp(-dt * 6.5);
       cam.yaw = lerp(cam.yaw, target.yaw, f);
       cam.pitch = lerp(cam.pitch, target.pitch, f);
       cam.zoom = lerp(cam.zoom, target.zoom, f);
@@ -380,6 +443,7 @@ export function initHero() {
     const stepProgress = finished
       ? 1
       : Math.min(1, Math.max(0, (t - stepStarts[current]) / step.sec));
+    const holdElapsed = !still.matches && finished ? Math.max(0, t - total) : 0;
 
     let printRatio = 0;
     if (finished || (printAt >= 0 && current > printAt)) printRatio = 1;
@@ -399,7 +463,7 @@ export function initHero() {
     if (!viewer || !sceneRenderer) return;
     const renderMode = finished ? "done" : step.mode;
     const stageKind = isMonitorMode(renderMode) ? "monitor" : "printer";
-    const targetCam = getTargetCamera(scene.id, renderMode, stepProgress);
+    const targetCam = getTargetCamera(scene.id, renderMode, stepProgress, t, holdElapsed);
     applyCamera(targetCam, stageKind, dt);
 
     sceneRenderer.renderStep({
@@ -418,15 +482,19 @@ export function initHero() {
     });
   });
 
-  whileVisible(root, (dt) => {
-    if (still.matches || (picked && t >= total)) return;
-    t += dt;
-    if (!picked && t >= total + HOLD_SEC) {
-      loadScene(index + 1);
-      return;
-    }
-    draw(dt);
-  });
+  whileVisible(
+    root,
+    (dt) => {
+      if (still.matches) return;
+      t += dt;
+      if (!picked && t >= total + HOLD_SEC) {
+        loadScene(index + 1);
+        return;
+      }
+      draw(dt);
+    },
+    60
+  );
   still.addEventListener("change", () => loadScene(index));
   new ResizeObserver(() => draw(0)).observe(canvas);
   loadScene(0);
