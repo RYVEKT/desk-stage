@@ -67,7 +67,6 @@ export function initHero() {
   const $ = (id) => document.getElementById(id);
   const root = $("demo");
   const canvas = $("demo-canvas");
-  const playBtn = $("demo-play");
   const log = $("demo-log");
   const buttons = Array.from(document.querySelectorAll("[data-demo]"));
   if (!root || !canvas) return;
@@ -87,7 +86,6 @@ export function initHero() {
   let total = 0;
   let t = 0;
   let shownModel = -1;
-  let paused = false;
   let picked = false; // 自分で選んだあとは、勝手に次へ進めない
 
   function loadScene(nextIdx) {
@@ -116,7 +114,7 @@ export function initHero() {
     $("demo-prompt").textContent = scene.prompt;
     buttons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.demo === scene.id)));
 
-    t = still.matches || paused ? total : 0; // 停止中に選んだら結果を見せる
+    t = still.matches ? total : 0;
     shownModel = -1;
     draw();
   }
@@ -165,21 +163,9 @@ export function initHero() {
     });
   });
 
-  playBtn.addEventListener("click", () => {
-    paused = !paused;
-    if (!paused && t >= total) t = 0;
-    playBtn.textContent = paused ? "再生" : "一時停止";
-    playBtn.setAttribute("aria-pressed", String(paused));
-    root.classList.toggle("is-paused", paused);
-    draw();
-  });
-
-  const syncMotion = () => (playBtn.hidden = still.matches);
-  syncMotion();
-
   if (viewer) enableRotate(canvas, viewer, draw);
   whileVisible(root, (dt) => {
-    if (still.matches || paused || (picked && t >= total)) return;
+    if (still.matches || (picked && t >= total)) return;
     t += dt;
     if (!picked && t >= total + HOLD_SEC) {
       loadScene(index + 1);
@@ -187,10 +173,7 @@ export function initHero() {
     }
     draw();
   });
-  still.addEventListener("change", () => {
-    syncMotion();
-    loadScene(index);
-  });
+  still.addEventListener("change", () => loadScene(index));
   new ResizeObserver(draw).observe(canvas);
   loadScene(0);
 
