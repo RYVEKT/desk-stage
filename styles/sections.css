@@ -8,27 +8,6 @@
   align-items: center;
 }
 
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  margin-bottom: 24px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--accent-brand-border);
-  background-color: var(--accent-brand-soft);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--accent-brand-hover);
-}
-
-.hero-badge::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--accent-brand);
-}
 
 .hero-title {
   font-size: clamp(34px, 4.4vw, 54px);
@@ -255,22 +234,6 @@
   box-shadow: var(--shadow-card);
 }
 
-.barrier-tag {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background-color: var(--bg-surface);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.barrier-card.is-solution .barrier-tag {
-  background-color: var(--accent-brand);
-  color: var(--ink-on-accent);
-}
 
 .barrier-title {
   margin: 0;
@@ -406,15 +369,6 @@
   display: block;
 }
 
-.duo-kicker {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--accent-brand);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin: 0 0 6px;
-}
 
 .duo-title {
   margin: 0 0 12px;
@@ -496,11 +450,8 @@
 }
 
 .domain-tab-badge {
-  font-size: 11px;
-  font-weight: 500;
-  padding: 2px 7px;
-  border-radius: var(--radius-pill);
-  background-color: rgba(28, 27, 25, 0.06);
+  font-size: 12px;
+  font-weight: 400;
   color: var(--ink-muted);
 }
 
@@ -516,8 +467,7 @@
 }
 
 .domain-tab.active .domain-tab-badge {
-  background-color: var(--accent-brand-soft);
-  color: var(--accent-brand-hover);
+  color: var(--ink-secondary);
 }
 
 /* AI Prompt Selection Bar */
@@ -924,17 +874,6 @@ input[type="range"]:focus-visible {
   gap: 10px;
 }
 
-.usecase-tag {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background-color: var(--bg-surface);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--ink-muted);
-}
 
 .usecase-title {
   margin: 2px 0 0;
@@ -983,17 +922,11 @@ input[type="range"]:focus-visible {
 }
 
 .arch-step {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  background-color: var(--accent-brand-soft);
-  border: 1px solid var(--accent-brand-border);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--accent-brand-hover);
+  color: var(--accent-brand);
+  font-variant-numeric: tabular-nums;
 }
 
 .arch-title {
