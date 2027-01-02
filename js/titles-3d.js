@@ -61,6 +61,10 @@ function wrapAngleDelta(delta) {
   return d;
 }
 
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
 /** Range API でノード群の実際の画面上テキスト矩形を取得する */
 function measureNodesRect(nodes) {
   const range = document.createRange();
@@ -161,8 +165,6 @@ function buildTitleMesh(rows, { fontSize, trackingEm, lineHeightRatio, textAlign
     curveSegments: 24,
   };
 
-  // Compute each line's natural advance width and per-line tracking adjustment
-  // so every line matches the exact measured DOM text width without stretching glyphs.
   const lineMetrics = rows.map((row) => {
     let advSum = 0;
     let charCount = 0;
@@ -181,7 +183,6 @@ function buildTitleMesh(rows, { fontSize, trackingEm, lineHeightRatio, textAlign
     if (row.rect && row.rect.width > 0 && charCount > 1) {
       const targetUnits = (row.rect.width / fontSize) * 1000;
       const diffPerGap = (targetUnits - naturalW) / (charCount - 1);
-      // Clamp per-gap tracking tweak to a subtle typographic range (-160..+160 units)
       const clampedDiff = clamp(diffPerGap, -160, 160);
       lineTracking = baseTracking + clampedDiff;
       finalW = naturalW + clampedDiff * (charCount - 1);
@@ -290,20 +291,39 @@ function attach3DTitle(heading) {
 
   let built = null;
   let lastLayoutKey = "";
+  let basePosX = 0;
+  let basePosY = 0;
   let rotX = 0;
   let rotY = 0;
+  let depthScale = 1;
   let velX = 0;
   let velY = 0;
   let isDragging = false;
   let is3DActive = false;
   let resetting = false;
+  let resetStartTime = 0;
+  let resetDuration = 340;
+  let resetStartX = 0;
+  let resetStartY = 0;
+  let lastFrameTime = 0;
   let visible = true;
   let rafId = 0;
   let dirty = true;
 
+  function setMix(mix) {
+    heading.style.setProperty("--title-3d-mix", String(mix));
+  }
+
   function set3DActive(active) {
     if (is3DActive === active) return;
     is3DActive = active;
+    if (active) {
+      depthScale = 1;
+      setMix(1);
+    } else {
+      depthScale = 1;
+      heading.style.removeProperty("--title-3d-mix");
+    }
     heading.classList.toggle("is-3d-active", active);
   }
 
@@ -345,7 +365,6 @@ function attach3DTitle(heading) {
     const hostW = Math.max(1, hRect.width);
     const hostH = Math.max(1, hRect.height);
 
-    // Compute exact DOM text bounding box across all measured rows
     let domLeft = Infinity;
     let domRight = -Infinity;
     let domTop = Infinity;
@@ -358,7 +377,6 @@ function attach3DTitle(heading) {
       if (r.rect.bottom > domBottom) domBottom = r.rect.bottom;
     }
 
-    // Lock CSS pixel dimensions to exact integers matching the WebGL buffer
     const w = Math.round(hostW + PAD_X * 2);
     const h = Math.round(hostH + PAD_Y * 2);
     canvas.style.left = `${-PAD_X}px`;
@@ -370,7 +388,6 @@ function attach3DTitle(heading) {
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
 
-    // Place front face (z = +EXTRUDE_DEPTH/2) at exact 1em = fontSize CSS px plane
     const worldW = w / fontSize;
     const worldH = h / fontSize;
     const vFov = THREE.MathUtils.degToRad(FOV_DEG);
@@ -381,59 +398,84 @@ function attach3DTitle(heading) {
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
 
-    // Align 3D mesh center directly to the measured DOM text center (zero jump on swap)
-    pivot.scale.setScalar(1);
     if (Number.isFinite(domLeft) && Number.isFinite(domRight)) {
       const canvasLeft = hRect.left - PAD_X;
       const canvasTop = hRect.top - PAD_Y;
       const domCenterX = (domLeft + domRight) * 0.5;
       const domCenterY = (domTop + domBottom) * 0.5;
-      const offsetX = (domCenterX - (canvasLeft + w * 0.5)) / fontSize;
-      const offsetY = ((canvasTop + h * 0.5) - domCenterY) / fontSize;
-      pivot.position.set(offsetX, offsetY, 0);
+      basePosX = (domCenterX - (canvasLeft + w * 0.5)) / fontSize;
+      basePosY = ((canvasTop + h * 0.5) - domCenterY) / fontSize;
     } else if (textAlign === "center") {
-      pivot.position.set(0, 0, 0);
+      basePosX = 0;
+      basePosY = 0;
     } else {
       const leftEdge = -worldW * 0.5 + PAD_X / fontSize;
-      pivot.position.set(leftEdge + built.size.x * 0.5, 0, 0);
+      basePosX = leftEdge + built.size.x * 0.5;
+      basePosY = 0;
     }
 
     if (is3DActive) render();
   }
 
   function render() {
+    // Keep front face locked at z = +EXTRUDE_DEPTH/2 even while depthScale flattens near reset end
+    const zOffset = EXTRUDE_DEPTH * 0.5 * (1 - depthScale);
+    pivot.position.set(basePosX, basePosY, zOffset);
+    pivot.scale.set(1, 1, depthScale);
     pivot.rotation.set(rotX, rotY, 0, "YXZ");
     renderer.render(scene, camera);
     dirty = false;
   }
 
-  function tick() {
+  function tick(now) {
     rafId = 0;
     if (!visible) return;
 
+    const dt = lastFrameTime ? clamp(now - lastFrameTime, 1, 50) : 16.667;
+    lastFrameTime = now;
+
     let keepGoing = false;
 
-    if (resetting && !isDragging) {
-      const dx = -rotX;
-      const dy = -rotY;
-      rotX += dx * 0.18;
-      rotY += dy * 0.18;
+    if (resetting && !(isDragging && moved)) {
+      const t = clamp((now - resetStartTime) / resetDuration, 0, 1);
+      const eased = easeInOutCubic(t);
+      rotX = resetStartX * (1 - eased);
+      rotY = resetStartY * (1 - eased);
+
+      // Smoothly flatten side depth in the final 40% so perspective side peeking vanishes before swap
+      if (t > 0.6) {
+        const dtDepth = (t - 0.6) / 0.4;
+        depthScale = Math.max(0.001, 1 - easeInOutCubic(dtDepth));
+      } else {
+        depthScale = 1;
+      }
+
+      // Seamless crossfade back to native HTML text over the final 22%
+      if (t > 0.78) {
+        const dtFade = (t - 0.78) / 0.22;
+        setMix(1 - easeInOutCubic(dtFade));
+      } else {
+        setMix(1);
+      }
+
       dirty = true;
-      if (Math.abs(dx) < 0.002 && Math.abs(dy) < 0.002) {
+      if (t >= 1) {
         rotX = 0;
         rotY = 0;
+        depthScale = 1;
         resetting = false;
-        render();
         set3DActive(false);
         return;
       }
       keepGoing = true;
     } else if (!isDragging) {
+      const step = dt / 16.667;
       if (Math.abs(velX) > 0.0002 || Math.abs(velY) > 0.0002) {
-        rotX = clamp(rotX + velX, -MAX_ROT_X, MAX_ROT_X);
-        rotY += velY;
-        velX *= 0.91;
-        velY *= 0.91;
+        rotX = clamp(rotX + velX * step, -MAX_ROT_X, MAX_ROT_X);
+        rotY += velY * step;
+        const decay = Math.pow(0.91, step);
+        velX *= decay;
+        velY *= decay;
         dirty = true;
         keepGoing = true;
       } else {
@@ -448,14 +490,22 @@ function attach3DTitle(heading) {
 
   function scheduleFrame() {
     if (!visible || rafId) return;
+    lastFrameTime = 0;
     rafId = requestAnimationFrame(tick);
   }
 
   function triggerReset() {
-    if (!is3DActive) return;
+    if (!is3DActive || resetting) return;
     velX = 0;
     velY = 0;
-    rotY = wrapAngleDelta(rotY);
+    resetStartX = rotX;
+    resetStartY = wrapAngleDelta(rotY);
+    rotY = resetStartY;
+    const dist = Math.hypot(resetStartX, resetStartY);
+    resetDuration = clamp(260 + dist * 130, 280, 460);
+    resetStartTime = performance.now();
+    depthScale = 1;
+    setMix(1);
     resetting = true;
     scheduleFrame();
   }
@@ -467,7 +517,9 @@ function attach3DTitle(heading) {
   let startY = 0;
   let moved = false;
   let activePointerId = null;
-  let lastTapTime = 0;
+  let lastTapUpTime = 0;
+  let isSecondTap = false;
+  let dragThreshold = 2;
 
   canvas.addEventListener("pointerdown", (e) => {
     if (!e.isPrimary) return;
@@ -475,8 +527,12 @@ function attach3DTitle(heading) {
 
     if (!is3DActive) syncLayout();
 
+    const now = performance.now();
+    isSecondTap = lastTapUpTime > 0 && now - lastTapUpTime < 380;
+    // Use a slightly larger drag threshold on rapid 2nd tap/click to prevent micro-jitter before double-click reset
+    dragThreshold = isSecondTap ? 8 : 2;
+
     isDragging = true;
-    resetting = false;
     moved = false;
     velX = 0;
     velY = 0;
@@ -494,8 +550,16 @@ function attach3DTitle(heading) {
     lastX = e.clientX;
     lastY = e.clientY;
 
-    if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) < 2) return;
+    if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) < dragThreshold) return;
     moved = true;
+    lastTapUpTime = 0;
+    isSecondTap = false;
+
+    if (resetting) {
+      resetting = false;
+      depthScale = 1;
+      setMix(1);
+    }
 
     if (!is3DActive) {
       set3DActive(true);
@@ -521,13 +585,14 @@ function attach3DTitle(heading) {
     }
     canvas.classList.remove("is-dragging");
 
-    if (!moved && e.pointerType === "touch") {
-      const now = performance.now();
-      if (now - lastTapTime < 300) {
+    if (!moved) {
+      if (isSecondTap) {
         triggerReset();
-        lastTapTime = 0;
+        lastTapUpTime = 0;
+        isSecondTap = false;
       } else {
-        lastTapTime = now;
+        lastTapUpTime = performance.now();
+        if (resetting) scheduleFrame();
       }
       return;
     }
@@ -537,6 +602,7 @@ function attach3DTitle(heading) {
 
   canvas.addEventListener("pointerup", endDrag);
   canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("dblclick", triggerReset);
 
   // Prevent iOS Safari scroll/selection takeover on 1-finger swipe over headings
   canvas.addEventListener(
@@ -553,8 +619,6 @@ function attach3DTitle(heading) {
     },
     { passive: false }
   );
-
-  canvas.addEventListener("dblclick", triggerReset);
 
   if (typeof ResizeObserver === "function") {
     const ro = new ResizeObserver(syncLayout);
