@@ -2,7 +2,7 @@
  * Easy3DPrint のパラメトリック3Dモデル群。単位はすべて mm。
  * しきい値（文字の高さ・すき間・印刷範囲 180 mm）は構想デモ用の仮の値。
  */
-import { createMesh, circle, roundRect, GOODS } from "./model3d.js?v=20261231-2";
+import { createMesh, circle, roundRect, GOODS } from "./model3d.js?v=20270102-21";
 
 export const BED = 180; // 小型の家庭用プリンターの印刷範囲（幅・奥行き・高さ）
 export const LAYER = 0.2;
